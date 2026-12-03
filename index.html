@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>PTTLNG IT Support — บันทึกงานรายวัน</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PTTLNG IT">
+  <meta name="theme-color" content="#0B5D8C">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--primary:#0B5D8C;--primary-dark:#08476B;--primary-light:#E8F3FA;--bg:#F1F5F9;--card:#FFF;--text:#1E293B;--muted:#64748B;--border:#CBD5E1;--border-soft:#E2E8F0;--green-bg:#E6F4EA;--green-tx:#137333;--amber-bg:#FEF3C7;--amber-tx:#B45309;--red-bg:#FCE8E6;--red-tx:#C5221F;--radius:14px}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;padding:0 0 88px;font-family:'Sarabun',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45}
+    .header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(8,71,107,.22)}
+    .header-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+    .brand .sub{font-size:12px;opacity:.88}
+    .header-actions{display:flex;gap:6px}
+    .icon-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:10px;padding:6px 10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+    .icon-btn:active{background:rgba(255,255,255,.28)}
+    .stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .stat-pill{background:rgba(255,255,255,.14);border-radius:10px;padding:6px 4px;text-align:center}
+    .stat-pill .val{font-size:16px;font-weight:700;line-height:1.15}
+    .stat-pill .lbl{font-size:11px;opacity:.88}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 4px;max-width:640px;margin:0 auto}
+    .tab-btn{background:#fff;color:var(--muted);border:1.5px solid var(--border-soft);border-radius:12px;padding:10px 8px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+    .tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 3px 8px rgba(11,93,140,.22)}
+    .badge-count{background:#F59E0B;color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;min-width:22px;text-align:center}
+    .tab-btn.active .badge-count{background:#fff;color:var(--primary)}
+    .container{max-width:640px;margin:0 auto;padding:8px 14px 20px}
+    .card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;border:1px solid var(--border-soft);box-shadow:0 1px 3px rgba(15,23,42,.04)}
+    .section-label{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--primary-dark);margin-bottom:8px}
+    .req{color:#DC2626;margin-left:2px}
+    input[type="text"],input[type="date"],input[type="search"],select,textarea{width:100%;padding:11px 12px;font-family:inherit;font-size:16px;color:var(--text);background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;outline:none;transition:border-color .15s,background .15s}
+    input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(11,93,140,.12)}
+    textarea{resize:vertical;min-height:70px}
+    .date-row{display:flex;gap:8px;align-items:center}
+    .date-row input[type="date"]{flex:1}
+    .mini-chip{padding:9px 11px;font-family:inherit;font-size:13px;font-weight:600;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--text);cursor:pointer;white-space:nowrap}
+    .mini-chip.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark)}
+    .search-wrap{position:relative}
+    .clear-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:none;border-radius:50%;background:#E2E8F0;color:#475569;font-size:16px;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center}
+    .clear-btn.show{display:flex}
+    .dropdown-list{margin-top:6px;background:#fff;border:1.5px solid var(--primary);border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,42,.12);display:none}
+    .dropdown-list.show{display:block}
+    .dd-item{padding:10px 12px;border-bottom:1px solid var(--border-soft);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .dd-item:last-child{border-bottom:none}
+    .dd-item:active{background:var(--primary-light)}
+    .dd-name{font-weight:700;font-size:15px}
+    .dd-meta{font-size:12px;color:var(--muted)}
+    .dd-id{background:var(--primary-light);color:var(--primary-dark);font-weight:700;font-size:13px;padding:3px 8px;border-radius:8px;white-space:nowrap}
+    .emp-card{margin-top:10px;background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:10px;padding:10px 12px;display:none}
+    .emp-card.show{display:block}
+    .emp-card-name{font-weight:700;color:#166534;font-size:15px}
+    .device-chips{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+    .dev-chip{text-align:left;padding:8px 10px;border-radius:8px;border:1.5px solid #BBF7D0;background:#fff;font-family:inherit;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}
+    .dev-chip.active{border-color:#16A34A;background:#DCFCE7;font-weight:700;color:#14532D}
+    .dev-model{font-size:11px;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+    .manual-toggle{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--primary);font-weight:600;cursor:pointer;user-select:none}
+    .manual-box{margin-top:8px;display:none;grid-template-columns:1fr 1fr;gap:8px}
+    .manual-box.show{display:grid}
+    .chip-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+    .chip{padding:8px 12px;border-radius:999px;border:1.5px solid var(--border);background:#fff;color:var(--text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .12s}
+    .chip.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 2px 6px rgba(11,93,140,.25)}
+    .extra-loc-wrap{margin-top:8px;display:none}
+    .extra-loc-wrap.show{display:block}
+    .status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .status-btn{padding:11px 6px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center;color:var(--muted)}
+    .status-btn[data-val="Complete"].active{background:var(--green-bg);border-color:var(--green-tx);color:var(--green-tx)}
+    .status-btn[data-val="Inprogress"].active{background:var(--amber-bg);border-color:var(--amber-tx);color:var(--amber-tx)}
+    .status-btn[data-val="Pending"].active{background:var(--red-bg);border-color:var(--red-tx);color:var(--red-tx)}
+    .submit-bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--border-soft);padding:10px 14px;z-index:50}
+    .submit-inner{max-width:640px;margin:0 auto;display:flex;gap:8px}
+    .btn-primary{flex:1;background:var(--primary);color:#fff;border:none;border-radius:12px;padding:13px 16px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(11,93,140,.28)}
+    .btn-primary:disabled{opacity:.6;cursor:not-allowed}
+    .btn-secondary{background:#E2E8F0;color:#334155;border:none;border-radius:12px;padding:13px 14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+    .list-heading{font-size:15px;font-weight:700;color:var(--primary-dark);margin:6px 2px 10px;display:flex;align-items:center;justify-content:space-between}
+    .case-card{background:#fff;border-radius:var(--radius);padding:13px 14px;margin-bottom:10px;border:1px solid var(--border-soft);border-left:4px solid var(--primary);box-shadow:0 1px 3px rgba(15,23,42,.04)}
+    .case-card.open{border-left-color:#D97706}
+    .case-card.done{border-left-color:#16A34A}
+    .case-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+    .case-meta{font-size:12px;color:var(--muted);font-weight:600}
+    .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+    .pill.Complete{background:var(--green-bg);color:var(--green-tx)}
+    .pill.Inprogress{background:var(--amber-bg);color:var(--amber-tx)}
+    .pill.Pending,.pill.ยังไม่ระบุ{background:var(--red-bg);color:var(--red-tx)}
+    .pill.today{background:var(--primary-light);color:var(--primary-dark);margin-left:4px}
+    .case-who{font-weight:700;font-size:15px;margin-bottom:3px}
+    .case-tags{font-size:13px;color:var(--primary-dark);margin-bottom:6px;font-weight:600}
+    .case-detail{font-size:14px;color:var(--text);margin-bottom:4px}
+    .case-sol{font-size:13px;color:#475569;background:#F8FAFC;padding:7px 10px;border-radius:8px;margin-top:6px}
+    .case-actions{margin-top:10px;display:flex;gap:8px}
+    .btn-close-case{flex:1;background:var(--green-bg);color:var(--green-tx);border:1.5px solid #86EFAC;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+    .inline-edit{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none}
+    .inline-edit.show{display:block}
+    .empty-state{text-align:center;padding:26px 14px;background:#fff;border-radius:var(--radius);color:var(--green-tx);font-weight:700;border:1px dashed #86EFAC;margin-bottom:14px}
+    .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-120px);background:#0F172A;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(15,23,42,.3);z-index:100;transition:transform .25s ease;max-width:92vw;text-align:center}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+    .toast.success{background:#15803D}
+    .toast.error{background:#B91C1C}
+    .loading-screen{text-align:center;padding:50px 20px;color:var(--muted);font-weight:600}
+    .spinner{width:30px;height:30px;border:3px solid #CBD5E1;border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .hidden{display:none!important}
+    .pin-screen{position:fixed;inset:0;background:linear-gradient(160deg,#0B5D8C 0%,#063552 100%);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+    .pin-card{width:100%;max-width:340px;background:#fff;border-radius:20px;padding:24px 20px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+    .pin-logo{width:54px;height:54px;border-radius:16px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px}
+    .pin-title{margin:0;font-size:19px;font-weight:700;color:var(--text)}
+    .pin-sub{font-size:13px;color:var(--muted);margin:4px 0 16px}
+    .pin-dots{display:flex;justify-content:center;gap:14px;margin:10px 0 10px}
+    .pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);background:#fff;transition:all .12s}
+    .pin-dot.filled{background:var(--primary);border-color:var(--primary);transform:scale(1.1)}
+    .pin-err{min-height:20px;font-size:13px;font-weight:600;color:#DC2626;margin-bottom:8px}
+    .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+    .pin-key{height:56px;border-radius:14px;border:1.5px solid var(--border-soft);background:#F8FAFC;color:var(--text);font-family:inherit;font-size:22px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .pin-key:active{background:var(--primary-light);border-color:var(--primary);transform:scale(.96)}
+    .pin-key.muted{font-size:15px;color:var(--muted);background:#fff}
+    .pin-remember{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div id="pinScreen" class="pin-screen">
+    <div class="pin-card">
+      <div class="pin-logo">🔒</div>
+      <h2 class="pin-title" id="pinTitle">PTTLNG IT Support</h2>
+      <div class="pin-sub" id="pinSub">กำลังตรวจสอบสิทธิ์เข้าใช้งาน...</div>
+      <div id="pinUiWrap" class="hidden">
+        <div class="pin-dots">
+          <div class="pin-dot" id="dot0"></div>
+          <div class="pin-dot" id="dot1"></div>
+          <div class="pin-dot" id="dot2"></div>
+          <div class="pin-dot" id="dot3"></div>
+        </div>
+        <div class="pin-err" id="pinErr"></div>
+        <div class="pin-pad">
+          <button type="button" class="pin-key" onclick="pinTap('1')">1</button>
+          <button type="button" class="pin-key" onclick="pinTap('2')">2</button>
+          <button type="button" class="pin-key" onclick="pinTap('3')">3</button>
+          <button type="button" class="pin-key" onclick="pinTap('4')">4</button>
+          <button type="button" class="pin-key" onclick="pinTap('5')">5</button>
+          <button type="button" class="pin-key" onclick="pinTap('6')">6</button>
+          <button type="button" class="pin-key" onclick="pinTap('7')">7</button>
+          <button type="button" class="pin-key" onclick="pinTap('8')">8</button>
+          <button type="button" class="pin-key" onclick="pinTap('9')">9</button>
+          <button type="button" class="pin-key muted" onclick="pinClear()">ล้าง</button>
+          <button type="button" class="pin-key" onclick="pinTap('0')">0</button>
+          <button type="button" class="pin-key muted" onclick="pinBack()">⌫</button>
+        </div>
+        <label class="pin-remember">
+          <input type="checkbox" id="chkRememberPin" checked> จำรหัส PIN ไว้ในเครื่องนี้
+        </label>
+      </div>
+    </div>
+  </div>
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <h1>PTTLNG IT Support</h1>
+        <div class="sub" id="monthLabel">กำลังโหลดข้อมูล...</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" type="button" onclick="loadData(true)">↻ รีเฟรช</button>
+        <a id="sheetLink" class="icon-btn" href="#" target="_blank" rel="noopener">📊 ชีต</a>
+        <button class="icon-btn" type="button" onclick="lockApp()" title="ล็อกหน้าจอ">🔒</button>
+      </div>
+    </div>
+    <div class="stats-strip">
+      <div class="stat-pill"><div class="val" id="stToday">-</div><div class="lbl">วันนี้</div></div>
+      <div class="stat-pill"><div class="val" id="stTotal">-</div><div class="lbl">เดือนนี้</div></div>
+      <div class="stat-pill"><div class="val" id="stDone">-</div><div class="lbl">ปิดแล้ว</div></div>
+      <div class="stat-pill"><div class="val" id="stOpen">-</div><div class="lbl">ค้างอยู่</div></div>
+    </div>
+  </header>
+  <nav class="tabs">
+    <button id="tabBtnNew" class="tab-btn active" type="button" onclick="switchTab('new')">➕ ลงเคสใหม่</button>
+    <button id="tabBtnList" class="tab-btn" type="button" onclick="switchTab('list')">📋 งานค้าง &amp; ล่าสุด <span id="openBadge" class="badge-count">0</span></button>
+  </nav>
+  <main class="container">
+    <div id="loadingBox" class="loading-screen"><div class="spinner"></div>กำลังดึงข้อมูลจาก Google Sheets...</div>
+    <section id="panelNew" class="hidden">
+      <form id="caseForm" onsubmit="submitCase(event)">
+        <div class="card">
+          <div class="section-label"><span>📅 วันที่รับงาน <span class="req">*</span></span></div>
+          <div class="date-row">
+            <input type="date" id="inpDate" required onchange="syncDateChips()">
+            <button type="button" id="btnToday" class="mini-chip active" onclick="setQuickDate(0)">วันนี้</button>
+            <button type="button" id="btnYesterday" class="mini-chip" onclick="setQuickDate(-1)">เมื่อวาน</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-label"><span>👤 รหัสพนักงาน / ผู้แจ้ง</span></div>
+          <div class="search-wrap">
+            <input type="search" id="inpEmpSearch" placeholder="พิมพ์รหัสพนักงาน (เช่น 560002) หรือชื่อ..." autocomplete="off" oninput="onEmpSearch()">
+            <button type="button" id="btnClearEmp" class="clear-btn" onclick="clearEmployee()">×</button>
+          </div>
+          <div id="empDropdown" class="dropdown-list"></div>
+          <div id="empCard" class="emp-card">
+            <div class="emp-card-name" id="empCardName"></div>
+            <div id="deviceChips" class="device-chips"></div>
+          </div>
+          <label class="manual-toggle">
+            <input type="checkbox" id="chkManual" onchange="toggleManualBox()">
+            กรอกชื่อ / รหัสเครื่องเอง (เครื่องส่วนกลาง หรือไม่มีรหัสพนักงาน)
+          </label>
+          <div id="manualBox" class="manual-box">
+            <input type="text" id="inpManualName" placeholder="ชื่อผู้แจ้ง / ห้องประชุม">
+            <input type="text" id="inpManualDevice" placeholder="รหัสเครื่อง (ถ้ามี)">
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-label"><span>📍 สถานที่ (Location) <span class="req">*</span></span></div>
+          <div id="locChips" class="chip-wrap"></div>
+          <select id="selLocation" required onchange="onLocationChange()"></select>
+          <div id="extraLocWrap" class="extra-loc-wrap">
+            <input type="text" id="inpExtraLoc" placeholder="ระบุจุดย่อยเพิ่มเติม เช่น CCR T2, Instrument (จะต่อท้ายรายละเอียดให้อัตโนมัติ)">
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-label"><span>🛠️ หมวดงาน (Case) &amp; ประเภท (Type) <span class="req">*</span></span></div>
+          <div id="caseChips" class="chip-wrap"></div>
+          <select id="selType" required></select>
+        </div>
+        <div class="card">
+          <div class="section-label"><span>📝 รายละเอียดปัญหา <span class="req">*</span></span></div>
+          <textarea id="inpDetail" placeholder="อาการหรือปัญหาที่ได้รับแจ้ง..." required></textarea>
+          <div class="section-label" style="margin-top:12px;"><span>✅ วิธีแก้ไข / ผลลัพธ์</span></div>
+          <textarea id="inpSolution" placeholder="สิ่งที่ดำเนินการแก้ไขหรือผลการตรวจสอบ..."></textarea>
+        </div>
+        <div class="card">
+          <div class="section-label"><span>📌 สถานะงาน <span class="req">*</span></span></div>
+          <div class="status-grid">
+            <button type="button" class="status-btn active" data-val="Complete" onclick="selectStatus('Complete')">✓ Complete</button>
+            <button type="button" class="status-btn" data-val="Inprogress" onclick="selectStatus('Inprogress')">⏳ Inprogress</button>
+            <button type="button" class="status-btn" data-val="Pending" onclick="selectStatus('Pending')">⚠ Pending</button>
+          </div>
+        </div>
+      </form>
+    </section>
+    <section id="panelList" class="hidden">
+      <div class="list-heading"><span>⏳ งานค้างที่ต้องติดตาม</span><span id="openCountLabel" style="font-size:13px;color:var(--amber-tx);"></span></div>
+      <div id="openCasesContainer"></div>
+      <div class="list-heading" style="margin-top:18px;"><span>🕒 เคสล่าสุด (15 รายการ)</span></div>
+      <div id="recentCasesContainer"></div>
+    </section>
+  </main>
+  <div id="submitBar" class="submit-bar hidden">
+    <div class="submit-inner">
+      <button type="button" class="btn-secondary" onclick="resetForm()">ล้าง</button>
+      <button type="button" id="btnSubmit" class="btn-primary" onclick="document.getElementById('caseForm').requestSubmit()">บันทึกเคสลงชีต</button>
+    </div>
+  </div>
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyjrk8MeOVboSfmlTJWA5_t-xPjdL8IWxE8xwtaPWNXOYZ97Ds1595RNcnNzRcEKmY/exec';
+    let APP = null;
+    let groupedEmployees = [];
+    let selectedEmp = null;
+    let selectedDeviceIdx = 0;
+    let selectedCase = '';
+    let selectedStatus = 'Complete';
+    let ACTIVE_PIN = '';
+    const PIN_STORAGE_KEY = 'pttlng_pin_v1';
+    let pinMode = 'unlock';
+    let pinBuffer = '';
+    let setupFirstPin = '';
+    let pinBusy = false;
+    const QUICK_LOCATIONS = ['Admin fl.1', 'Admin fl.2', 'Admin fl.3', 'CCR', 'Lab', 'Fire station', 'อื่นๆ'];
+
+    function apiCall(action, payload, pin) {
+      return fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload || null, pin: pin || '' })
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (json) {
+        if (!json || !json.ok) {
+          const msg = (json && json.error) ? json.error : 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้';
+          if (msg.indexOf('AUTH_REQUIRED') >= 0) {
+            safeSetPin('');
+            ACTIVE_PIN = '';
+            showPinScreen('unlock', 'กรุณากรอกรหัส PIN ใหม่อีกครั้ง');
+          }
+          throw new Error(msg.replace('AUTH_REQUIRED: ', ''));
+        }
+        return json.data;
+      });
+    }
+
+    function safeGetPin() { try { return localStorage.getItem(PIN_STORAGE_KEY) || ''; } catch (e) { return ''; } }
+    function safeSetPin(v) { try { if (v) localStorage.setItem(PIN_STORAGE_KEY, v); else localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {} }
+
+    function bootAuth() {
+      const saved = safeGetPin();
+      apiCall('checkAuthStatus', null, saved)
+        .then(function (res) {
+          if (res && res.authenticated && res.appData) {
+            ACTIVE_PIN = saved;
+            unlockWithData(res.appData);
+            return;
+          }
+          if (res && res.needsSetup) {
+            showPinScreen('setup1', '');
+          } else {
+            if (saved) safeSetPin('');
+            showPinScreen('unlock', res && res.invalid ? 'รหัส PIN เดิมไม่ถูกต้อง กรุณากรอกใหม่' : '');
+          }
+        })
+        .catch(function (err) {
+          document.getElementById('pinSub').textContent = 'เชื่อมต่อไม่สำเร็จ: ' + (err.message || String(err));
+        });
+    }
+
+    function showPinScreen(mode, errMsg) {
+      pinMode = mode;
+      pinBuffer = '';
+      pinBusy = false;
+      updatePinDots();
+      document.getElementById('pinErr').textContent = errMsg || '';
+      document.getElementById('pinUiWrap').classList.remove('hidden');
+      document.getElementById('pinScreen').classList.remove('hidden');
+      if (mode === 'setup1') {
+        document.getElementById('pinTitle').textContent = 'ตั้งรหัส PIN 4 หลัก';
+        document.getElementById('pinSub').textContent = 'ใช้งานครั้งแรก — กำหนดรหัสผ่านส่วนตัว 4 หลัก';
+      } else if (mode === 'setup2') {
+        document.getElementById('pinTitle').textContent = 'ยืนยันรหัส PIN อีกครั้ง';
+        document.getElementById('pinSub').textContent = 'กรอกตัวเลข 4 หลักเดิมซ้ำเพื่อยืนยัน';
+      } else {
+        document.getElementById('pinTitle').textContent = 'PTTLNG IT Support';
+        document.getElementById('pinSub').textContent = 'กรอกรหัส PIN 4 หลักเพื่อเข้าใช้งาน';
+      }
+    }
+
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById('dot' + i);
+        if (el) el.classList.toggle('filled', i < pinBuffer.length);
+      }
+    }
+
+    function pinTap(d) {
+      if (pinBusy || pinBuffer.length >= 4) return;
+      pinBuffer += d;
+      document.getElementById('pinErr').textContent = '';
+      updatePinDots();
+      if (pinBuffer.length === 4) setTimeout(handlePinComplete, 120);
+    }
+
+    function pinBack() { if (!pinBusy && pinBuffer.length) { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); } }
+    function pinClear() { if (!pinBusy) { pinBuffer = ''; document.getElementById('pinErr').textContent = ''; updatePinDots(); } }
+
+    function handlePinComplete() {
+      if (pinMode === 'setup1') {
+        setupFirstPin = pinBuffer;
+        showPinScreen('setup2', '');
+        return;
+      }
+      if (pinMode === 'setup2') {
+        if (pinBuffer !== setupFirstPin) {
+          setupFirstPin = '';
+          showPinScreen('setup1', 'รหัส PIN ทั้งสองครั้งไม่ตรงกัน กรุณาตั้งใหม่');
+          return;
+        }
+        pinBusy = true;
+        document.getElementById('pinSub').textContent = 'กำลังบันทึกรหัส PIN...';
+        const chosen = pinBuffer;
+        apiCall('setupPin', null, chosen)
+          .then(function (res) {
+            ACTIVE_PIN = chosen;
+            if (document.getElementById('chkRememberPin').checked) safeSetPin(chosen);
+            unlockWithData(res.appData);
+            showToast('✓ ตั้งรหัส PIN เรียบร้อยแล้ว', 'success');
+          })
+          .catch(function (err) {
+            showPinScreen('setup1', err.message || String(err));
+          });
+        return;
+      }
+      pinBusy = true;
+      document.getElementById('pinSub').textContent = 'กำลังตรวจสอบรหัส PIN...';
+      const attempt = pinBuffer;
+      apiCall('checkAuthStatus', null, attempt)
+        .then(function (res) {
+          if (res && res.authenticated && res.appData) {
+            ACTIVE_PIN = attempt;
+            if (document.getElementById('chkRememberPin').checked) safeSetPin(attempt);
+            unlockWithData(res.appData);
+          } else {
+            showPinScreen('unlock', 'รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง');
+          }
+        })
+        .catch(function (err) {
+          showPinScreen('unlock', 'เกิดข้อผิดพลาด: ' + (err.message || String(err)));
+        });
+    }
+
+    function unlockWithData(data) {
+      pinBusy = false;
+      document.getElementById('pinScreen').classList.add('hidden');
+      applyLoadedData(data, false);
+    }
+
+    function lockApp() {
+      ACTIVE_PIN = '';
+      safeSetPin('');
+      showPinScreen('unlock', '');
+    }
+
+    window.addEventListener('keydown', function (e) {
+      if (document.getElementById('pinScreen').classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) pinTap(e.key);
+      else if (e.key === 'Backspace') pinBack();
+    });
+
+    function applyLoadedData(data, showFeedback) {
+      APP = data;
+      buildEmployeeIndex(data.employees || []);
+      renderHeader(data);
+      renderMasterControls(data.master);
+      renderCaseLists(data);
+      if (!document.getElementById('inpDate').value) {
+        document.getElementById('inpDate').value = data.todayIso;
+        syncDateChips();
+      }
+      document.getElementById('loadingBox').classList.add('hidden');
+      if (document.getElementById('panelList').classList.contains('hidden')) {
+        document.getElementById('panelNew').classList.remove('hidden');
+        document.getElementById('submitBar').classList.remove('hidden');
+      }
+      if (showFeedback) showToast('อัปเดตข้อมูลล่าสุดแล้ว', 'success');
+    }
+
+    window.addEventListener('DOMContentLoaded', function () { bootAuth(); });
+
+    function loadData(showFeedback) {
+      if (!APP) document.getElementById('loadingBox').classList.remove('hidden');
+      apiCall('getAppData', null, ACTIVE_PIN)
+        .then(function (data) { applyLoadedData(data, showFeedback); })
+        .catch(function (err) {
+          document.getElementById('loadingBox').innerHTML =
+            '<div style="color:#B91C1C;">โหลดข้อมูลไม่สำเร็จ: ' + escapeHtml(err.message || String(err)) + '</div>' +
+            '<button class="btn-secondary" style="margin-top:12px;" onclick="loadData(false)">ลองใหม่</button>';
+        });
+    }
+
+    function buildEmployeeIndex(rows) {
+      const map = new Map();
+      rows.forEach(function (r) {
+        const key = r.id || ('NAME:' + r.name);
+        if (!map.has(key)) map.set(key, { id: r.id, name: r.name, devices: [] });
+        const entry = map.get(key);
+        if (r.device && !entry.devices.some(function (d) { return d.device === r.device; })) {
+          entry.devices.push({ device: r.device, model: r.model || '' });
+        }
+      });
+      groupedEmployees = Array.from(map.values());
+    }
+
+    function renderHeader(data) {
+      document.getElementById('monthLabel').textContent = 'ประจำเดือน ' + (data.currentMonthLabel || '');
+      document.getElementById('sheetLink').href = data.sheetUrl || '#';
+      const s = data.summary || {};
+      document.getElementById('stToday').textContent = s.todayCount ?? 0;
+      document.getElementById('stTotal').textContent = s.monthTotal ?? 0;
+      document.getElementById('stDone').textContent = (s.monthComplete ?? 0) + ' (' + (s.monthRate || '0%') + ')';
+      document.getElementById('stOpen').textContent = s.monthOpen ?? 0;
+      const openCount = (data.openCases || []).length;
+      document.getElementById('openBadge').textContent = openCount;
+      document.getElementById('openCountLabel').textContent = openCount + ' รายการ';
+    }
+
+    function renderMasterControls(master) {
+      const selLoc = document.getElementById('selLocation');
+      const prevLoc = selLoc.value;
+      selLoc.innerHTML = '<option value="">-- เลือกสถานที่ --</option>' +
+        (master.locations || []).map(function (loc) { return '<option value="' + escapeAttr(loc) + '">' + escapeHtml(loc) + '</option>'; }).join('');
+      if (prevLoc) selLoc.value = prevLoc;
+
+      const locChipsEl = document.getElementById('locChips');
+      const quickAvailable = QUICK_LOCATIONS.filter(function (l) { return (master.locations || []).indexOf(l) >= 0; });
+      locChipsEl.innerHTML = quickAvailable.map(function (loc) {
+        const active = selLoc.value === loc ? ' active' : '';
+        return '<button type="button" class="chip' + active + '" onclick="pickLocation(\'' + escapeJs(loc) + '\')">' + escapeHtml(loc) + '</button>';
+      }).join('');
+
+      const caseChipsEl = document.getElementById('caseChips');
+      if (!selectedCase && master.cases && master.cases.length) {
+        selectedCase = master.cases.indexOf('Hardware') >= 0 ? 'Hardware' : master.cases[0];
+      }
+      caseChipsEl.innerHTML = (master.cases || []).map(function (c) {
+        const active = c === selectedCase ? ' active' : '';
+        return '<button type="button" class="chip' + active + '" onclick="pickCase(\'' + escapeJs(c) + '\')">' + escapeHtml(c) + '</button>';
+      }).join('');
+      populateTypesForCase(selectedCase);
+    }
+
+    function pickLocation(loc) { document.getElementById('selLocation').value = loc; onLocationChange(); }
+
+    function onLocationChange() {
+      const val = document.getElementById('selLocation').value;
+      document.querySelectorAll('#locChips .chip').forEach(function (btn) { btn.classList.toggle('active', btn.textContent === val); });
+      const showExtra = (val === 'อื่นๆ' || val === 'CCR');
+      document.getElementById('extraLocWrap').classList.toggle('show', showExtra);
+      if (!showExtra) document.getElementById('inpExtraLoc').value = '';
+    }
+
+    function pickCase(caseName) {
+      selectedCase = caseName;
+      document.querySelectorAll('#caseChips .chip').forEach(function (btn) { btn.classList.toggle('active', btn.textContent === caseName); });
+      populateTypesForCase(caseName);
+    }
+
+    function populateTypesForCase(caseName) {
+      const selType = document.getElementById('selType');
+      const types = (APP && APP.master && APP.master.typesByCase && APP.master.typesByCase[caseName]) || ['Other'];
+      selType.innerHTML = '<option value="">-- เลือกประเภท (' + escapeHtml(caseName) + ') --</option>' +
+        types.map(function (t) { return '<option value="' + escapeAttr(t) + '">' + escapeHtml(t) + '</option>'; }).join('');
+      if (types.length === 1) selType.value = types[0];
+    }
+
+    function selectStatus(status) {
+      selectedStatus = status;
+      document.querySelectorAll('.status-btn').forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-val') === status); });
+    }
+
+    function offsetIsoDate(baseIso, deltaDays) {
+      const parts = baseIso.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+
+    function setQuickDate(deltaDays) {
+      if (!APP) return;
+      document.getElementById('inpDate').value = offsetIsoDate(APP.todayIso, deltaDays);
+      syncDateChips();
+    }
+
+    function syncDateChips() {
+      if (!APP) return;
+      const val = document.getElementById('inpDate').value;
+      document.getElementById('btnToday').classList.toggle('active', val === APP.todayIso);
+      document.getElementById('btnYesterday').classList.toggle('active', val === offsetIsoDate(APP.todayIso, -1));
+    }
+
+    function onEmpSearch() {
+      const q = document.getElementById('inpEmpSearch').value.trim();
+      document.getElementById('btnClearEmp').classList.toggle('show', q.length > 0);
+      if (!q) {
+        selectedEmp = null;
+        document.getElementById('empCard').classList.remove('show');
+        document.getElementById('empDropdown').classList.remove('show');
+        return;
+      }
+      const qLow = q.toLowerCase();
+      const exact = groupedEmployees.find(function (e) { return e.id && e.id.toLowerCase() === qLow; });
+      if (exact) {
+        chooseEmployee(exact, false);
+        document.getElementById('empDropdown').classList.remove('show');
+        return;
+      }
+      const matches = groupedEmployees.filter(function (e) {
+        return (e.id && e.id.toLowerCase().indexOf(qLow) >= 0) ||
+               (e.name && e.name.toLowerCase().indexOf(qLow) >= 0) ||
+               e.devices.some(function (d) { return d.device.toLowerCase().indexOf(qLow) >= 0; });
+      }).slice(0, 6);
+
+      const dd = document.getElementById('empDropdown');
+      if (!matches.length) {
+        dd.innerHTML = '<div class="dd-item"><span class="dd-meta">ไม่พบในรายชื่อพนักงาน (สามารถติ๊กกรอกเองด้านล่างได้)</span></div>';
+        dd.classList.add('show');
+        selectedEmp = null;
+        document.getElementById('empCard').classList.remove('show');
+        return;
+      }
+      dd.innerHTML = matches.map(function (e, idx) {
+        const devLabel = e.devices.length > 1 ? e.devices[0].device + ' (+' + (e.devices.length - 1) + ' เครื่อง)' : (e.devices[0] ? e.devices[0].device : '-');
+        return '<div class="dd-item" data-idx="' + idx + '">' +
+          '<div><div class="dd-name">' + escapeHtml(e.name) + '</div><div class="dd-meta">' + escapeHtml(devLabel) + '</div></div>' +
+          '<span class="dd-id">' + escapeHtml(e.id || '-') + '</span></div>';
+      }).join('');
+      dd.querySelectorAll('.dd-item').forEach(function (el, idx) { el.onclick = function () { chooseEmployee(matches[idx], true); }; });
+      dd.classList.add('show');
+    }
+
+    function chooseEmployee(emp, fillSearchInput) {
+      selectedEmp = emp;
+      selectedDeviceIdx = 0;
+      if (fillSearchInput) {
+        document.getElementById('inpEmpSearch').value = emp.id || emp.name;
+        document.getElementById('btnClearEmp').classList.add('show');
+      }
+      document.getElementById('empDropdown').classList.remove('show');
+      document.getElementById('empCardName').textContent = '✓ ' + emp.name + (emp.id ? ' (' + emp.id + ')' : '');
+      const devBox = document.getElementById('deviceChips');
+      if (emp.devices.length > 0) {
+        devBox.innerHTML = emp.devices.map(function (d, i) {
+          const active = i === 0 ? ' active' : '';
+          const tag = i === 0 && emp.devices.length > 1 ? ' (ค่าเริ่มต้น)' : '';
+          return '<button type="button" class="dev-chip' + active + '" onclick="pickDevice(' + i + ')">' +
+            '<span>💻 ' + escapeHtml(d.device) + tag + '</span><span class="dev-model">' + escapeHtml(d.model) + '</span></button>';
+        }).join('');
+      } else {
+        devBox.innerHTML = '<div class="dd-meta">ไม่มีรหัสเครื่องในฐานข้อมูล</div>';
+      }
+      document.getElementById('empCard').classList.add('show');
+    }
+
+    function pickDevice(idx) {
+      selectedDeviceIdx = idx;
+      document.querySelectorAll('#deviceChips .dev-chip').forEach(function (btn, i) { btn.classList.toggle('active', i === idx); });
+    }
+
+    function clearEmployee() {
+      document.getElementById('inpEmpSearch').value = '';
+      document.getElementById('btnClearEmp').classList.remove('show');
+      document.getElementById('empDropdown').classList.remove('show');
+      document.getElementById('empCard').classList.remove('show');
+      selectedEmp = null;
+      selectedDeviceIdx = 0;
+    }
+
+    function toggleManualBox() {
+      document.getElementById('manualBox').classList.toggle('show', document.getElementById('chkManual').checked);
+    }
+
+    function submitCase(e) {
+      e.preventDefault();
+      const date = document.getElementById('inpDate').value;
+      const location = document.getElementById('selLocation').value;
+      const subType = document.getElementById('selType').value;
+      const detail = document.getElementById('inpDetail').value.trim();
+      const solution = document.getElementById('inpSolution').value.trim();
+      const extraLocation = document.getElementById('inpExtraLoc').value.trim();
+      const manualOn = document.getElementById('chkManual').checked;
+      const manualName = document.getElementById('inpManualName').value.trim();
+      const manualDevice = document.getElementById('inpManualDevice').value.trim();
+
+      if (!date || !location || !selectedCase || !subType || !detail) {
+        showToast('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบครับ', 'error');
+        return;
+      }
+
+      let empId = '', device = '', name = '', overrideDevice = false, overrideName = false;
+      if (selectedEmp) {
+        empId = selectedEmp.id || '';
+        if (selectedEmp.devices[selectedDeviceIdx]) {
+          device = selectedEmp.devices[selectedDeviceIdx].device;
+          overrideDevice = selectedDeviceIdx > 0;
+        }
+        name = selectedEmp.name || '';
+        overrideName = !empId;
+      } else {
+        const rawSearch = document.getElementById('inpEmpSearch').value.trim();
+        if (/^\d{4,}$/.test(rawSearch)) empId = rawSearch;
+        else if (rawSearch) { name = rawSearch; overrideName = true; }
+      }
+
+      if (manualOn) {
+        if (manualName) { name = manualName; overrideName = true; }
+        if (manualDevice) { device = manualDevice; overrideDevice = true; }
+      }
+
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      apiCall('addCase', {
+        date: date, empId: empId, device: device, name: name,
+        overrideDevice: overrideDevice, overrideName: overrideName,
+        caseType: selectedCase, subType: subType, location: location,
+        extraLocation: extraLocation, detail: detail, solution: solution, status: selectedStatus
+      }, ACTIVE_PIN)
+        .then(function (res) {
+          btn.disabled = false;
+          btn.textContent = 'บันทึกเคสลงชีต';
+          if (res && res.appData) {
+            APP = res.appData;
+            renderHeader(APP);
+            renderCaseLists(APP);
+          }
+          const noStr = res && res.saved && res.saved.no ? ('เคสที่ ' + res.saved.no) : 'เคสใหม่';
+          const sortNote = res && res.wasSorted ? ' (จัดเรียงตามวันที่แล้ว)' : '';
+          showToast('✓ บันทึก' + noStr + ' เรียบร้อย' + sortNote, 'success');
+          resetForm(true);
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = 'บันทึกเคสลงชีต';
+          showToast('บันทึกไม่สำเร็จ: ' + (err.message || String(err)), 'error');
+        });
+    }
+
+    function resetForm(keepDate) {
+      const prevDate = document.getElementById('inpDate').value;
+      clearEmployee();
+      document.getElementById('chkManual').checked = false;
+      toggleManualBox();
+      document.getElementById('inpManualName').value = '';
+      document.getElementById('inpManualDevice').value = '';
+      document.getElementById('selLocation').value = '';
+      onLocationChange();
+      document.getElementById('inpDetail').value = '';
+      document.getElementById('inpSolution').value = '';
+      selectStatus('Complete');
+      if (keepDate && prevDate) document.getElementById('inpDate').value = prevDate;
+      else if (APP) document.getElementById('inpDate').value = APP.todayIso;
+      syncDateChips();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tab) {
+      const isNew = tab === 'new';
+      document.getElementById('tabBtnNew').classList.toggle('active', isNew);
+      document.getElementById('tabBtnList').classList.toggle('active', !isNew);
+      document.getElementById('panelNew').classList.toggle('hidden', !isNew);
+      document.getElementById('submitBar').classList.toggle('hidden', !isNew);
+      document.getElementById('panelList').classList.toggle('hidden', isNew);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCaseLists(data) {
+      const openBox = document.getElementById('openCasesContainer');
+      const openCases = data.openCases || [];
+      openBox.innerHTML = !openCases.length
+        ? '<div class="empty-state">✓ เยี่ยมเลย! ไม่มีงานค้างในระบบตอนนี้</div>'
+        : openCases.map(function (c, i) { return renderCaseCard(c, 'open-' + i, true); }).join('');
+
+      const recentBox = document.getElementById('recentCasesContainer');
+      const recentCases = data.recentCases || [];
+      recentBox.innerHTML = !recentCases.length
+        ? '<div class="card" style="text-align:center;color:var(--muted);">ยังไม่มีรายการเคส</div>'
+        : recentCases.map(function (c, i) { return renderCaseCard(c, 'rec-' + i, false); }).join('');
+    }
+
+    function renderCaseCard(c, uid, isOpenSection) {
+      const isToday = APP && c.dateIso === APP.todayIso;
+      const cardCls = c.status === 'Complete' ? 'done' : 'open';
+      const who = (c.name || c.empId || 'ไม่ระบุชื่อ') + (c.device ? ' · ' + c.device : '');
+      const btnText = c.status === 'Complete' ? '✎ แก้ไขวิธีแก้ไข / สถานะ' : '✓ อัปเดต / ปิดงาน (Complete)';
+
+      return '<div class="case-card ' + cardCls + '" id="card-' + uid + '">' +
+        '<div class="case-top"><div class="case-meta">#' + escapeHtml(c.no) + ' · ' + escapeHtml(c.dateDisplay) + ' · ' + escapeHtml(c.location) +
+        (isToday ? '<span class="pill today">วันนี้</span>' : '') + '</div>' +
+        '<span class="pill ' + escapeAttr(c.status) + '">' + escapeHtml(c.status) + '</span></div>' +
+        '<div class="case-who">' + escapeHtml(who) + '</div>' +
+        '<div class="case-tags">' + escapeHtml(c.caseType) + ' / ' + escapeHtml(c.subType) + '</div>' +
+        '<div class="case-detail">' + escapeHtml(c.detail) + '</div>' +
+        (c.solution ? '<div class="case-sol"><strong>วิธีแก้ไข:</strong> ' + escapeHtml(c.solution) + '</div>' : '') +
+        '<div class="case-actions"><button type="button" class="btn-close-case" onclick="toggleInlineEdit(\'' + uid + '\')">' + btnText + '</button></div>' +
+        '<div class="inline-edit" id="edit-' + uid + '">' +
+          '<div class="section-label" style="margin-bottom:6px;"><span>เปลี่ยนสถานะ</span></div>' +
+          '<select id="edit-st-' + uid + '" style="margin-bottom:8px;">' +
+            '<option value="Complete"' + (isOpenSection || c.status === 'Complete' ? ' selected' : '') + '>Complete (ปิดงานแล้ว)</option>' +
+            '<option value="Inprogress"' + (!isOpenSection && c.status === 'Inprogress' ? ' selected' : '') + '>Inprogress (กำลังดำเนินการ)</option>' +
+            '<option value="Pending"' + (!isOpenSection && c.status === 'Pending' ? ' selected' : '') + '>Pending (รอติดตาม)</option>' +
+          '</select>' +
+          '<div class="section-label" style="margin-bottom:6px;"><span>วิธีแก้ไข / ผลลัพธ์ล่าสุด</span></div>' +
+          '<textarea id="edit-sol-' + uid + '" style="min-height:60px;">' + escapeHtml(c.solution || '') + '</textarea>' +
+          '<div class="case-actions">' +
+            '<button type="button" class="btn-secondary" style="padding:9px 12px;" onclick="toggleInlineEdit(\'' + uid + '\')">ยกเลิก</button>' +
+            '<button type="button" class="btn-primary" style="padding:9px 12px;font-size:14px;" id="save-' + uid + '" onclick="saveCaseUpdate(\'' + uid + '\', ' + c.rowNumber + ', \'' + escapeJs(c.empId) + '\', \'' + escapeJs(c.detail) + '\')">บันทึกการอัปเดต</button>' +
+          '</div></div></div>';
+    }
+
+    function toggleInlineEdit(uid) { document.getElementById('edit-' + uid).classList.toggle('show'); }
+
+    function saveCaseUpdate(uid, rowNumber, expectedEmpId, expectedDetail) {
+      const status = document.getElementById('edit-st-' + uid).value;
+      const solution = document.getElementById('edit-sol-' + uid).value.trim();
+      const btn = document.getElementById('save-' + uid);
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+      apiCall('updateCaseStatus', { rowNumber: rowNumber, expectedEmpId: expectedEmpId, expectedDetail: expectedDetail, status: status, solution: solution }, ACTIVE_PIN)
+        .then(function (res) {
+          if (res && res.appData) {
+            APP = res.appData;
+            renderHeader(APP);
+            renderCaseLists(APP);
+          }
+          showToast('✓ อัปเดตสถานะเป็น ' + status + ' เรียบร้อย', 'success');
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = 'บันทึกการอัปเดต';
+          showToast('อัปเดตไม่สำเร็จ: ' + (err.message || String(err)), 'error');
+        });
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + (type || '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+    function escapeJs(s) {
+      return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '');
+    }
+  </script>
+</body>
+</html>
