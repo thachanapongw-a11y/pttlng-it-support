@@ -1,0 +1,15 @@
+{
+  "name": "PTTLNG IT Service Desk — แจ้งซ่อมออนไลน์",
+  "short_name": "แจ้งซ่อม IT",
+  "start_url": "./report.html",
+  "display": "standalone",
+  "background_color": "#063552",
+  "theme_color": "#0B5D8C",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
