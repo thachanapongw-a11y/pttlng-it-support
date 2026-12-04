@@ -34,20 +34,29 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
 margin: 0;
-padding: 0 0 80px 0;
+padding: 0 0 40px 0;
 font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 background: var(--bg);
 color: var(--text);
 font-size: 16px;
 line-height: 1.45;
 }
+/* Hero Header */
 .hero {
 background: radial-gradient(circle at top right, #0E7490 0%, var(--primary) 45%, var(--primary-dark) 100%);
 color: #fff;
 padding: 18px 16px 52px;
 }
-.hero-inner { max-width: 580px; margin: 0 auto; }
-.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.hero-inner {
+max-width: 580px;
+margin: 0 auto;
+}
+.hero-top {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+gap: 10px;
+}
 .hero-badge {
 display: inline-block;
 background: rgba(255, 255, 255, 0.16);
@@ -60,8 +69,17 @@ letter-spacing: 0.6px;
 text-transform: uppercase;
 margin-bottom: 6px;
 }
-.hero h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.2px; }
-.hero p { margin: 3px 0 0; font-size: 13px; opacity: 0.88; }
+.hero h1 {
+margin: 0;
+font-size: 22px;
+font-weight: 800;
+letter-spacing: 0.2px;
+}
+.hero p {
+margin: 3px 0 0;
+font-size: 13px;
+opacity: 0.88;
+}
 .refresh-btn {
 background: rgba(255, 255, 255, 0.16);
 color: #fff;
@@ -75,7 +93,13 @@ cursor: pointer;
 white-space: nowrap;
 }
 .refresh-btn:active { background: rgba(255, 255, 255, 0.28); }
-.wrap { max-width: 580px; margin: -38px auto 0; padding: 0 14px; }
+/* Main Wrapper overlapping Hero */
+.wrap {
+max-width: 580px;
+margin: -38px auto 0;
+padding: 0 14px;
+}
+/* Live Onsite Status Card */
 .status-card {
 background: #fff;
 border-radius: var(--radius);
@@ -84,9 +108,25 @@ box-shadow: 0 10px 28px rgba(6, 53, 82, 0.12);
 border: 1px solid var(--border-soft);
 margin-bottom: 14px;
 }
-.status-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.status-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.pulse-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; position: relative; }
+.status-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+}
+.status-left {
+display: flex;
+align-items: center;
+gap: 10px;
+min-width: 0;
+}
+.pulse-dot {
+width: 12px;
+height: 12px;
+border-radius: 50%;
+flex-shrink: 0;
+position: relative;
+}
 .pulse-dot.free { background: #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22); }
 .pulse-dot.busy { background: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25); animation: pulse 1.8s infinite; }
 .pulse-dot.away { background: #EF4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.22); }
@@ -94,7 +134,11 @@ margin-bottom: 14px;
 0%, 100% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3); }
 50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.05); }
 }
-.status-title { font-size: 16px; font-weight: 800; line-height: 1.2; }
+.status-title {
+font-size: 16px;
+font-weight: 800;
+line-height: 1.2;
+}
 .status-title.free { color: var(--green-tx); }
 .status-title.busy { color: var(--amber-tx); }
 .status-title.away { color: var(--red-tx); }
@@ -120,15 +164,60 @@ border-left: 3px solid var(--border);
 .status-detail.free { background: var(--green-bg); border-left-color: #10B981; color: #065F46; }
 .status-detail.busy { background: var(--amber-bg); border-left-color: #F59E0B; color: #92400E; }
 .status-detail.away { background: var(--red-bg); border-left-color: #EF4444; color: #991B1B; }
-.queue-preview { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-soft); }
-.qp-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
-.qp-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; border-bottom: 1px solid #F1F5F9; }
+.queue-preview {
+margin-top: 10px;
+padding-top: 10px;
+border-top: 1px dashed var(--border-soft);
+}
+.qp-title {
+font-size: 12px;
+font-weight: 700;
+color: var(--muted);
+margin-bottom: 6px;
+display: flex;
+justify-content: space-between;
+}
+.qp-row {
+display: flex;
+align-items: center;
+gap: 8px;
+font-size: 13px;
+padding: 5px 0;
+border-bottom: 1px solid #F1F5F9;
+}
 .qp-row:last-child { border-bottom: none; }
-.qp-num { background: #E2E8F0; color: #334155; font-weight: 800; font-size: 11px; padding: 2px 7px; border-radius: 6px; flex-shrink: 0; }
+.qp-num {
+background: #E2E8F0;
+color: #334155;
+font-weight: 800;
+font-size: 11px;
+padding: 2px 7px;
+border-radius: 6px;
+flex-shrink: 0;
+}
 .qp-num.active { background: #FEF3C7; color: #B45309; }
-.qp-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #334155; }
-.sla-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.qp-text {
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+color: #334155;
+}
+.sla-strip {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 8px;
+font-size: 12px;
+color: var(--muted);
+font-weight: 600;
+}
+/* Navigation Tabs */
+.tabs {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 8px;
+margin-bottom: 12px;
+}
 .tab-btn {
 background: #fff;
 color: var(--muted);
@@ -145,9 +234,30 @@ justify-content: center;
 gap: 6px;
 transition: all 0.15s;
 }
-.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(11, 93, 140, 0.25); }
-.card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border-soft); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04); }
-.sec-title { font-size: 14px; font-weight: 800; color: var(--primary-dark); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.tab-btn.active {
+background: var(--primary);
+color: #fff;
+border-color: var(--primary);
+box-shadow: 0 4px 12px rgba(11, 93, 140, 0.25);
+}
+/* Cards & Form Controls */
+.card {
+background: var(--card);
+border-radius: var(--radius);
+padding: 16px;
+margin-bottom: 12px;
+border: 1px solid var(--border-soft);
+box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+.sec-title {
+font-size: 14px;
+font-weight: 800;
+color: var(--primary-dark);
+margin-bottom: 10px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
 .req { color: #DC2626; }
 input[type="text"], input[type="tel"], input[type="search"], select, textarea {
 width: 100%;
@@ -161,9 +271,18 @@ border-radius: 11px;
 outline: none;
 transition: border-color 0.15s, background 0.15s;
 }
-input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(11, 93, 140, 0.12); }
+input:focus, select:focus, textarea:focus {
+border-color: var(--primary);
+background: #fff;
+box-shadow: 0 0 0 3px rgba(11, 93, 140, 0.12);
+}
 textarea { resize: vertical; min-height: 82px; }
-.row-2 { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.row-2 {
+display: grid;
+grid-template-columns: 1fr auto;
+gap: 8px;
+align-items: center;
+}
 .btn-lookup {
 background: var(--primary-soft);
 color: var(--primary-dark);
@@ -176,75 +295,316 @@ font-weight: 700;
 cursor: pointer;
 white-space: nowrap;
 }
-.emp-verified { margin-top: 10px; background: var(--green-bg); border: 1.5px solid var(--green-bd); border-radius: 11px; padding: 10px 12px; display: none; }
+.emp-verified {
+margin-top: 10px;
+background: var(--green-bg);
+border: 1.5px solid var(--green-bd);
+border-radius: 11px;
+padding: 10px 12px;
+display: none;
+}
 .emp-verified.show { display: block; }
 .emp-v-name { font-weight: 800; color: var(--green-tx); font-size: 15px; }
 .dev-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.dev-btn { text-align: left; padding: 8px 10px; border-radius: 9px; border: 1.5px solid #A7F3D0; background: #fff; font-family: inherit; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.dev-btn {
+text-align: left;
+padding: 8px 10px;
+border-radius: 9px;
+border: 1.5px solid #A7F3D0;
+background: #fff;
+font-family: inherit;
+font-size: 13px;
+cursor: pointer;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 6px;
+}
 .dev-btn.active { border-color: #059669; background: #D1FAE5; font-weight: 700; color: #065F46; }
 .dev-mod { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52%; }
 .helper-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+/* Location & Category Chips */
 .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
-.chip { padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.chip.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(11, 93, 140, 0.24); }
-.cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.cat-btn { text-align: left; padding: 10px 11px; border-radius: 12px; border: 1.5px solid var(--border-soft); background: #F8FAFC; color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.12s; }
-.cat-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); box-shadow: 0 2px 6px rgba(11, 93, 140, 0.14); }
+.chip {
+padding: 8px 12px;
+border-radius: 999px;
+border: 1.5px solid var(--border);
+background: #fff;
+color: var(--text);
+font-family: inherit;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+}
+.chip.active {
+background: var(--primary);
+border-color: var(--primary);
+color: #fff;
+box-shadow: 0 2px 6px rgba(11, 93, 140, 0.24);
+}
+.cat-grid {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 8px;
+}
+.cat-btn {
+text-align: left;
+padding: 10px 11px;
+border-radius: 12px;
+border: 1.5px solid var(--border-soft);
+background: #F8FAFC;
+color: var(--text);
+font-family: inherit;
+font-size: 13.5px;
+font-weight: 700;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 8px;
+transition: all 0.12s;
+}
+.cat-btn.active {
+background: var(--primary-soft);
+border-color: var(--primary);
+color: var(--primary-dark);
+box-shadow: 0 2px 6px rgba(11, 93, 140, 0.14);
+}
 .cat-ico { font-size: 18px; flex-shrink: 0; }
+/* Urgency */
 .urg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.urg-btn { padding: 10px 6px; border-radius: 11px; border: 1.5px solid var(--border); background: #fff; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; text-align: center; }
+.urg-btn {
+padding: 10px 6px;
+border-radius: 11px;
+border: 1.5px solid var(--border);
+background: #fff;
+font-family: inherit;
+font-size: 14px;
+font-weight: 700;
+color: var(--muted);
+cursor: pointer;
+text-align: center;
+}
 .urg-btn[data-val="ปกติ"].active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
 .urg-btn[data-val="ด่วน"].active { background: var(--amber-bg); border-color: #F59E0B; color: var(--amber-tx); }
 .urg-btn[data-val="ด่วนมาก"].active { background: var(--red-bg); border-color: #EF4444; color: var(--red-tx); }
-.photo-box { border: 1.5px dashed #94A3B8; border-radius: 12px; padding: 14px; text-align: center; background: #F8FAFC; cursor: pointer; position: relative; }
+/* Photo Dropzone */
+.photo-box {
+border: 1.5px dashed #94A3B8;
+border-radius: 12px;
+padding: 14px;
+text-align: center;
+background: #F8FAFC;
+cursor: pointer;
+position: relative;
+}
 .photo-box input[type="file"] { display: none; }
 .photo-lbl { font-size: 14px; font-weight: 700; color: var(--primary); }
 .photo-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .photo-preview-wrap { margin-top: 10px; display: none; position: relative; }
 .photo-preview-wrap.show { display: block; }
 .photo-preview-wrap img { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--border-soft); }
-.photo-rm { margin-top: 6px; background: #FEE2E2; color: #B91C1C; border: none; border-radius: 8px; padding: 6px 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.btn-submit { width: 100%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; border: none; border-radius: 14px; padding: 15px 18px; font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(11, 93, 140, 0.3); }
+.photo-rm {
+margin-top: 6px;
+background: #FEE2E2;
+color: #B91C1C;
+border: none;
+border-radius: 8px;
+padding: 6px 12px;
+font-family: inherit;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
+}
+/* Primary CTA */
+.btn-submit {
+width: 100%;
+background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+color: #fff;
+border: none;
+border-radius: 14px;
+padding: 15px 18px;
+font-family: inherit;
+font-size: 17px;
+font-weight: 800;
+cursor: pointer;
+box-shadow: 0 6px 18px rgba(11, 93, 140, 0.3);
+}
 .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-.ticket-card { background: #fff; border-radius: var(--radius); padding: 15px; margin-bottom: 12px; border: 1px solid var(--border-soft); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
-.tc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+/* Track Tickets Tab */
+.ticket-card {
+background: #fff;
+border-radius: var(--radius);
+padding: 15px;
+margin-bottom: 12px;
+border: 1px solid var(--border-soft);
+box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.tc-top {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 8px;
+margin-bottom: 8px;
+}
 .tc-id { font-weight: 800; font-size: 15px; color: var(--primary-dark); }
 .tc-time { font-size: 12px; color: var(--muted); }
-.badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.badge {
+padding: 3px 10px;
+border-radius: 999px;
+font-size: 12px;
+font-weight: 700;
+white-space: nowrap;
+}
 .badge.wait { background: #E0F2FE; color: #0369A1; }
 .badge.active { background: var(--amber-bg); color: var(--amber-tx); }
 .badge.done { background: var(--green-bg); color: var(--green-tx); }
 .badge.cancel { background: #F1F5F9; color: #64748B; }
-.stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 10px 0 12px; text-align: center; }
+/* 3-Step Timeline */
+.stepper {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 4px;
+margin: 10px 0 12px;
+text-align: center;
+}
 .step-item { position: relative; font-size: 11.5px; font-weight: 700; color: #94A3B8; }
-.step-bar { height: 5px; border-radius: 999px; background: #E2E8F0; margin-bottom: 5px; }
+.step-bar {
+height: 5px;
+border-radius: 999px;
+background: #E2E8F0;
+margin-bottom: 5px;
+}
 .step-item.done { color: var(--green-tx); }
 .step-item.done .step-bar { background: #10B981; }
 .step-item.curr { color: var(--primary); }
 .step-item.curr .step-bar { background: var(--primary); }
-.eta-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; color: #0C4A6E; margin: 8px 0; }
-.sol-box { background: var(--green-bg); border: 1px solid var(--green-bd); border-radius: 10px; padding: 9px 11px; font-size: 13.5px; color: #065F46; margin: 8px 0; }
+.eta-box {
+background: #F0F9FF;
+border: 1px solid #BAE6FD;
+border-radius: 10px;
+padding: 9px 11px;
+font-size: 13.5px;
+color: #0C4A6E;
+margin: 8px 0;
+}
+.sol-box {
+background: var(--green-bg);
+border: 1px solid var(--green-bd);
+border-radius: 10px;
+padding: 9px 11px;
+font-size: 13.5px;
+color: #065F46;
+margin: 8px 0;
+}
 .sla-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.sla-chip { background: #F1F5F9; color: #475569; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
-.btn-cancel-q { margin-top: 10px; width: 100%; background: #FFF1F2; color: #BE123C; border: 1.5px solid #FECDD3; border-radius: 10px; padding: 9px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-.csat-box { margin-top: 10px; padding: 12px; background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 12px; text-align: center; }
+.sla-chip {
+background: #F1F5F9;
+color: #475569;
+font-size: 11.5px;
+font-weight: 700;
+padding: 3px 8px;
+border-radius: 6px;
+}
+.btn-cancel-q {
+margin-top: 10px;
+width: 100%;
+background: #FFF1F2;
+color: #BE123C;
+border: 1.5px solid #FECDD3;
+border-radius: 10px;
+padding: 9px;
+font-family: inherit;
+font-size: 13.5px;
+font-weight: 700;
+cursor: pointer;
+}
+/* CSAT Rating Box */
+.csat-box {
+margin-top: 10px;
+padding: 12px;
+background: #FFFBEB;
+border: 1.5px solid #FDE68A;
+border-radius: 12px;
+text-align: center;
+}
 .csat-title { font-size: 13.5px; font-weight: 700; color: #92400E; margin-bottom: 6px; }
 .stars { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
-.star-btn { background: none; border: none; font-size: 30px; cursor: pointer; color: #CBD5E1; padding: 0 2px; line-height: 1; }
+.star-btn {
+background: none;
+border: none;
+font-size: 30px;
+cursor: pointer;
+color: #CBD5E1;
+padding: 0 2px;
+line-height: 1;
+}
 .star-btn.lit { color: #F59E0B; }
-.modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 150; display: none; align-items: center; justify-content: center; padding: 18px; }
+/* Receipt Modal */
+.modal-bg {
+position: fixed;
+inset: 0;
+background: rgba(15, 23, 42, 0.65);
+backdrop-filter: blur(4px);
+z-index: 150;
+display: none;
+align-items: center;
+justify-content: center;
+padding: 18px;
+}
 .modal-bg.show { display: flex; }
-.modal-card { width: 100%; max-width: 380px; background: #fff; border-radius: 20px; padding: 22px 20px; text-align: center; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); }
-.receipt-code { display: inline-block; background: var(--primary-soft); color: var(--primary-dark); font-size: 22px; font-weight: 800; padding: 8px 18px; border-radius: 12px; letter-spacing: 1px; margin: 10px 0; }
-.receipt-meta { text-align: left; background: #F8FAFC; border-radius: 12px; padding: 11px 13px; font-size: 13.5px; margin: 12px 0 16px; color: #334155; }
-.toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-120px); background: #0F172A; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.3); z-index: 200; transition: transform 0.25s ease; max-width: 92vw; text-align: center; }
+.modal-card {
+width: 100%;
+max-width: 380px;
+background: #fff;
+border-radius: 20px;
+padding: 22px 20px;
+text-align: center;
+box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+}
+.receipt-code {
+display: inline-block;
+background: var(--primary-soft);
+color: var(--primary-dark);
+font-size: 22px;
+font-weight: 800;
+padding: 8px 18px;
+border-radius: 12px;
+letter-spacing: 1px;
+margin: 10px 0;
+}
+.receipt-meta {
+text-align: left;
+background: #F8FAFC;
+border-radius: 12px;
+padding: 11px 13px;
+font-size: 13.5px;
+margin: 12px 0 16px;
+color: #334155;
+}
+.toast {
+position: fixed;
+top: 14px;
+left: 50%;
+transform: translateX(-50%) translateY(-120px);
+background: #0F172A;
+color: #fff;
+padding: 12px 18px;
+border-radius: 12px;
+font-size: 14px;
+font-weight: 600;
+box-shadow: 0 8px 24px rgba(15, 23, 42, 0.3);
+z-index: 200;
+transition: transform 0.25s ease;
+max-width: 92vw;
+text-align: center;
+}
 .toast.show { transform: translateX(-50%) translateY(0); }
 .toast.success { background: #047857; }
 .toast.error { background: #B91C1C; }
 .hidden { display: none !important; }
 
 /* Floating Modern Quick-Fix IT Assistant Chat Widget */
-.help-fab{position:fixed;right:16px;bottom:20px;z-index:900;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#0B3B69 0%,#0089B5 100%);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(11,59,105,.32);transition:transform .16s,box-shadow .16s}
+.help-fab{position:fixed;right:16px;bottom:84px;z-index:900;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#0B3B69 0%,#0089B5 100%);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(11,59,105,.32);transition:transform .16s,box-shadow .16s}
 .help-fab:active{transform:scale(.95)}
 .help-fab-dot{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 4px rgba(52,211,153,.28)}
 .help-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.46);backdrop-filter:blur(4px);z-index:1100;display:none;align-items:flex-end;justify-content:center;padding:10px}
@@ -274,11 +634,15 @@ white-space: nowrap;
 .help-inbar{padding:10px 12px;background:#fff;border-top:1px solid #E2E8F0;display:flex;gap:8px;flex-shrink:0}
 .help-inbar input{flex:1;padding:9px 13px;border-radius:999px;border:1.5px solid #CBD5E1;font-family:inherit;font-size:14px;outline:none}
 .help-inbar input:focus{border-color:#0089B5}
+.ai-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#0369A1;background:#E0F2FE;padding:2px 8px;border-radius:999px;margin-bottom:5px}
+.ai-typing{color:#64748B;font-style:italic;display:flex;align-items:center;gap:6px}
 .help-send{padding:0 15px;border-radius:999px;border:none;background:#0B3B69;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+
 </style>
 </head>
 <body>
 
+<!-- Floating Quick-Fix IT Assistant Chat -->
 <button type="button" id="helpFab" class="help-fab" onclick="openHelpChat()" aria-label="ผู้ช่วยแก้ปัญหา IT เบื้องต้น">
   <span class="help-fab-dot"></span>
   <span>💬 ผู้ช่วย IT ด่วน</span>
@@ -289,8 +653,8 @@ white-space: nowrap;
       <div class="help-head-l">
         <div class="help-ava">🤖</div>
         <div>
-          <div class="help-htitle">ผู้ช่วย IT เบื้องต้น · PTTLNG</div>
-          <div class="help-hsub"><span class="live-g"></span>แนะนำวิธีแก้เอง 24 ชม. + ส่งต่อเปิดคิวได้ทันที</div>
+          <div class="help-htitle">LNG-HelpDesk-AI · ผู้ช่วย IT PTTLNG</div>
+          <div class="help-hsub"><span class="live-g"></span>ถามตอบ AI อิสระ + คู่มือแก้เอง 24 ชม.</div>
         </div>
       </div>
       <button type="button" class="help-x" onclick="closeHelpChat()">✕</button>
@@ -312,6 +676,7 @@ white-space: nowrap;
 </div>
 
 <div id="toast" class="toast"></div>
+<!-- Ticket Receipt Modal -->
 <div id="receiptModal" class="modal-bg">
 <div class="modal-card">
 <div style="font-size:40px;">✅</div>
@@ -339,6 +704,7 @@ white-space: nowrap;
 </div>
 </header>
 <main class="wrap">
+<!-- Live Onsite Status Card -->
 <section class="status-card">
 <div class="status-head">
 <div class="status-left">
@@ -354,12 +720,15 @@ white-space: nowrap;
 <div id="queuePreviewBox" class="queue-preview hidden"></div>
 <div id="slaStrip" class="sla-strip hidden"></div>
 </section>
+<!-- Tabs -->
 <nav class="tabs">
 <button id="tabReport" class="tab-btn active" type="button" onclick="switchTab('report')">🛠️ แจ้งซ่อม / รับคิว</button>
 <button id="tabTrack" class="tab-btn" type="button" onclick="switchTab('track')">🔍 ติดตามคิวของฉัน</button>
 </nav>
+<!-- TAB 1: REPORT FORM -->
 <section id="panelReport">
 <form id="ticketForm" onsubmit="submitTicket(event)">
+<!-- 1. Requester Info -->
 <div class="card">
 <div class="sec-title"><span>1. ข้อมูลผู้แจ้ง <span class="req">*</span></span></div>
 <div class="row-2">
@@ -380,6 +749,7 @@ white-space: nowrap;
 </div>
 <div class="helper-note">ระบบจะจำรหัสพนักงานและเบอร์ติดต่อไว้ในมือถือให้ เพื่อความสะดวกครั้งถัดไป</div>
 </div>
+<!-- 2. Location -->
 <div class="card">
 <div class="sec-title"><span>2. สถานที่พบปัญหา <span class="req">*</span></span></div>
 <div id="locChips" class="chip-wrap"></div>
@@ -390,10 +760,12 @@ white-space: nowrap;
 <input type="text" id="inpExtraLoc" placeholder="ระบุจุดย่อยเพิ่มเติม เช่น CCR T2, Instrument, ห้องประชุม...">
 </div>
 </div>
+<!-- 3. Problem Category -->
 <div class="card">
 <div class="sec-title"><span>3. หมวดปัญหา <span class="req">*</span></span></div>
 <div id="catGrid" class="cat-grid"></div>
 </div>
+<!-- 4. Urgency & Detail & Photo -->
 <div class="card">
 <div class="sec-title"><span>4. ความเร่งด่วน <span class="req">*</span></span></div>
 <div class="urg-grid" style="margin-bottom:14px;">
@@ -417,6 +789,7 @@ white-space: nowrap;
 <button type="submit" id="btnSubmitTicket" class="btn-submit">ส่งใบแจ้งซ่อมและรับบัตรคิว</button>
 </form>
 </section>
+<!-- TAB 2: TRACK MY TICKETS -->
 <section id="panelTrack" class="hidden">
 <div class="card">
 <div class="sec-title"><span>ค้นหาคิวงานของคุณ</span></div>
@@ -491,9 +864,12 @@ apiCall('getPublicPortalInfo')
 PORTAL = data;
 renderOnsiteStatus(data);
 renderLocations(data.locations || []);
+// Support ?loc=... URL parameter for location QR codes
 const params = new URLSearchParams(window.location.search);
 const preLoc = params.get('loc');
-if (preLoc && !document.getElementById('selLocation').value) pickLocation(preLoc);
+if (preLoc && !document.getElementById('selLocation').value) {
+pickLocation(preLoc);
+}
 if (showFeedback) showToast('อัปเดตสถานะล่าสุดแล้ว', 'success');
 })
 .catch(function (err) {
@@ -502,14 +878,16 @@ document.getElementById('statusDetail').textContent = 'โหลดสถาน�
 }
 function renderOnsiteStatus(data) {
 const st = data.onsite || { state: 'free', label: 'พร้อมให้บริการ', detail: '' };
-document.getElementById('statusDot').className = 'pulse-dot ' + st.state;
+const dot = document.getElementById('statusDot');
 const title = document.getElementById('statusTitle');
-title.className = 'status-title ' + st.state;
-title.textContent = st.label;
 const detail = document.getElementById('statusDetail');
+dot.className = 'pulse-dot ' + st.state;
+title.className = 'status-title ' + st.state;
 detail.className = 'status-detail ' + st.state;
+title.textContent = st.label;
 detail.textContent = st.detail || '';
 document.getElementById('queuePill').textContent = 'คิวรอ ' + (data.waitingCount || 0) + ' คิว';
+// Show current active jobs + waiting queue preview (location + category + short symptom, NO personal names)
 const qpBox = document.getElementById('queuePreviewBox');
 const activeJobs = st.activeJobs || [];
 const waiting = data.waitingPreview || [];
@@ -553,7 +931,10 @@ const act = sel.value === l ? ' active' : '';
 return '<button type="button" class="chip' + act + '" onclick="pickLocation(\'' + escapeJs(l) + '\')">' + escapeHtml(l) + '</button>';
 }).join('');
 }
-function pickLocation(loc) { document.getElementById('selLocation').value = loc; onLocationChange(); }
+function pickLocation(loc) {
+document.getElementById('selLocation').value = loc;
+onLocationChange();
+}
 function onLocationChange() {
 const val = document.getElementById('selLocation').value;
 document.querySelectorAll('#locChips .chip').forEach(function (b) { b.classList.toggle('active', b.textContent === val); });
@@ -568,24 +949,34 @@ return '<button type="button" class="cat-btn' + act + '" onclick="pickCategory(\
 '<span class="cat-ico">' + c.icon + '</span><span>' + escapeHtml(c.label) + '</span></button>';
 }).join('');
 }
-function pickCategory(catId) { selectedCategory = catId; renderCategories(); }
+function pickCategory(catId) {
+selectedCategory = catId;
+renderCategories();
+}
 function pickUrgency(val) {
 selectedUrgency = val;
 document.querySelectorAll('.urg-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-val') === val); });
 }
+/* ==================== Employee Self-Lookup ==================== */
 function onEmpIdInput() {
 const v = document.getElementById('inpEmpId').value.trim();
 clearTimeout(lookupTimer);
 if (v.length < 5) {
-verifiedEmp = null; selectedDevice = '';
+verifiedEmp = null;
+selectedDevice = '';
 document.getElementById('empVerified').classList.remove('show');
 return;
 }
-if (v.length >= 6) lookupTimer = setTimeout(function () { lookupEmployee(true); }, 350);
+if (v.length >= 6) {
+lookupTimer = setTimeout(function () { lookupEmployee(true); }, 350);
+}
 }
 function lookupEmployee(silent) {
 const empId = document.getElementById('inpEmpId').value.trim();
-if (!empId) { if (!silent) showToast('กรุณากรอกรหัสพนักงานก่อนครับ', 'error'); return; }
+if (!empId) {
+if (!silent) showToast('กรุณากรอกรหัสพนักงานก่อนครับ', 'error');
+return;
+}
 apiCall('lookupEmployeePublic', { empId: empId })
 .then(function (res) {
 if (res && res.found) {
@@ -593,25 +984,31 @@ verifiedEmp = res;
 selectedDevice = res.devices && res.devices.length ? res.devices[0].device : '';
 document.getElementById('empVName').textContent = '✓ ' + res.name + ' (' + res.empId + ')';
 const devEl = document.getElementById('empVDevices');
-devEl.innerHTML = (res.devices && res.devices.length)
-? res.devices.map(function (d, i) {
+if (res.devices && res.devices.length) {
+devEl.innerHTML = res.devices.map(function (d, i) {
 const act = i === 0 ? ' active' : '';
 return '<button type="button" class="dev-btn' + act + '" onclick="pickEmpDevice(\'' + escapeJs(d.device) + '\', this)">' +
 '<span>💻 ' + escapeHtml(d.device) + '</span><span class="dev-mod">' + escapeHtml(d.model) + '</span></button>';
-}).join('') : '';
+}).join('');
+} else {
+devEl.innerHTML = '';
+}
 document.getElementById('empVerified').classList.add('show');
 } else {
-verifiedEmp = null; selectedDevice = '';
+verifiedEmp = null;
+selectedDevice = '';
 document.getElementById('empVerified').classList.remove('show');
 if (!silent) showToast('ไม่พบรหัสพนักงานนี้ สามารถกรอกชื่อผู้แจ้งด้านล่างแทนได้ครับ', 'error');
 }
-}).catch(function () {});
+})
+.catch(function () {});
 }
 function pickEmpDevice(dev, el) {
 selectedDevice = dev;
 document.querySelectorAll('#empVDevices .dev-btn').forEach(function (b) { b.classList.remove('active'); });
 if (el) el.classList.add('active');
 }
+/* ==================== Photo Compression ==================== */
 function onPhotoSelected(e) {
 const file = e.target.files && e.target.files[0];
 if (!file) return;
@@ -641,6 +1038,7 @@ photoBase64 = '';
 document.getElementById('inpPhoto').value = '';
 document.getElementById('photoPreviewWrap').classList.remove('show');
 }
+/* ==================== Submit Ticket ==================== */
 function submitTicket(e) {
 e.preventDefault();
 const empId = document.getElementById('inpEmpId').value.trim();
@@ -650,17 +1048,30 @@ const location = document.getElementById('selLocation').value;
 const extraLocation = document.getElementById('inpExtraLoc').value.trim();
 const detail = document.getElementById('inpDetail').value.trim();
 const finalName = customName || (verifiedEmp ? verifiedEmp.name : '');
-if (!empId && !finalName) { showToast('กรุณากรอกรหัสพนักงาน หรือชื่อผู้แจ้งครับ', 'error'); return; }
-if (!location || !detail) { showToast('กรุณาเลือกสถานที่และกรอกรายละเอียดอาการครับ', 'error'); return; }
+if (!empId && !finalName) {
+showToast('กรุณากรอกรหัสพนักงาน หรือชื่อผู้แจ้งครับ', 'error');
+return;
+}
+if (!location || !detail) {
+showToast('กรุณาเลือกสถานที่และกรอกรายละเอียดอาการครับ', 'error');
+return;
+}
 if (empId) safeSet(STORAGE_EMP, empId);
 if (contact) safeSet(STORAGE_CONTACT, contact);
 const btn = document.getElementById('btnSubmitTicket');
 btn.disabled = true;
 btn.textContent = photoBase64 ? 'กำลังอัปโหลดรูปและออกบัตรคิว...' : 'กำลังบันทึกและออกบัตรคิว...';
 apiCall('submitPublicTicket', {
-empId: empId, name: finalName, device: selectedDevice, contact: contact,
-location: location, extraLocation: extraLocation, category: selectedCategory,
-urgency: selectedUrgency, detail: detail, photoBase64: photoBase64
+empId: empId,
+name: finalName,
+device: selectedDevice,
+contact: contact,
+location: location,
+extraLocation: extraLocation,
+category: selectedCategory,
+urgency: selectedUrgency,
+detail: detail,
+photoBase64: photoBase64
 }).then(function (res) {
 btn.disabled = false;
 btn.textContent = 'ส่งใบแจ้งซ่อมและรับบัตรคิว';
@@ -668,7 +1079,11 @@ const t = res.ticket;
 lastReceiptTicketId = t.ticketId;
 safeSet(STORAGE_LAST_TICKET, t.ticketId);
 document.getElementById('inpTrackQuery').value = empId || t.ticketId;
-if (res.portalInfo) { PORTAL = res.portalInfo; renderOnsiteStatus(res.portalInfo); }
+if (res.portalInfo) {
+PORTAL = res.portalInfo;
+renderOnsiteStatus(res.portalInfo);
+}
+// Show Ticket Receipt Modal
 document.getElementById('rcTicketId').textContent = t.ticketId;
 document.getElementById('rcQueuePos').textContent = 'ลำดับคิวปัจจุบัน: คิวที่ ' + (t.queuePos || 1);
 document.getElementById('rcMeta').innerHTML =
@@ -677,6 +1092,7 @@ document.getElementById('rcMeta').innerHTML =
 '<div><strong>หมวด:</strong> ' + escapeHtml(t.category) + '</div>' +
 '<div><strong>อาการ:</strong> ' + escapeHtml(t.detail) + '</div>';
 document.getElementById('receiptModal').classList.add('show');
+// Reset symptom & photo fields (keep employee & contact)
 document.getElementById('inpDetail').value = '';
 document.getElementById('inpExtraLoc').value = '';
 pickUrgency('ปกติ');
@@ -691,13 +1107,16 @@ function closeReceipt(goTrack) {
 document.getElementById('receiptModal').classList.remove('show');
 if (goTrack) switchTab('track');
 }
+/* ==================== Tab 2: Track My Tickets ==================== */
 function switchTab(tab) {
 const isRep = tab === 'report';
 document.getElementById('tabReport').classList.toggle('active', isRep);
 document.getElementById('tabTrack').classList.toggle('active', !isRep);
 document.getElementById('panelReport').classList.toggle('hidden', !isRep);
 document.getElementById('panelTrack').classList.toggle('hidden', isRep);
-if (!isRep && document.getElementById('inpTrackQuery').value.trim()) loadMyTickets();
+if (!isRep && document.getElementById('inpTrackQuery').value.trim()) {
+loadMyTickets();
+}
 }
 function loadMyTickets() {
 const q = document.getElementById('inpTrackQuery').value.trim();
@@ -745,7 +1164,9 @@ actionHtml = '<div class="csat-box" style="background:var(--green-bg);border-col
 } else {
 const cur = ratingDraft[t.ticketId] || 0;
 let starBtns = '';
-for (let i = 1; i <= 5; i++) starBtns += '<button type="button" class="star-btn' + (i <= cur ? ' lit' : '') + '" onclick="setStar(\'' + escapeJs(t.ticketId) + '\', ' + i + ')">★</button>';
+for (let i = 1; i <= 5; i++) {
+starBtns += '<button type="button" class="star-btn' + (i <= cur ? ' lit' : '') + '" onclick="setStar(\'' + escapeJs(t.ticketId) + '\', ' + i + ')">★</button>';
+}
 actionHtml = '<div class="csat-box" id="csat-' + escapeAttr(t.ticketId) + '">' +
 '<div class="csat-title">⭐ ประเมินความพึงพอใจในการให้บริการ</div>' +
 '<div class="stars" id="stars-' + escapeAttr(t.ticketId) + '">' + starBtns + '</div>' +
@@ -756,31 +1177,50 @@ actionHtml = '<div class="csat-box" id="csat-' + escapeAttr(t.ticketId) + '">' +
 return '<div class="ticket-card">' +
 '<div class="tc-top"><div><div class="tc-id">' + escapeHtml(t.ticketId) + '</div><div class="tc-time">แจ้งเมื่อ ' + escapeHtml(t.createdAt) + '</div></div>' +
 '<span class="badge ' + badgeCls + '">' + escapeHtml(st) + '</span></div>' +
-'<div class="stepper"><div class="step-item ' + s1 + '"><div class="step-bar"></div>① รับแจ้ง</div><div class="step-item ' + s2 + '"><div class="step-bar"></div>② กำลังทำ</div><div class="step-item ' + s3 + '"><div class="step-bar"></div>③ เสร็จสิ้น</div></div>' +
+'<div class="stepper">' +
+'<div class="step-item ' + s1 + '"><div class="step-bar"></div>① รับแจ้ง</div>' +
+'<div class="step-item ' + s2 + '"><div class="step-bar"></div>② กำลังทำ</div>' +
+'<div class="step-item ' + s3 + '"><div class="step-bar"></div>③ เสร็จสิ้น</div>' +
+'</div>' +
 '<div style="font-size:14px;font-weight:700;color:var(--primary-dark);">📍 ' + escapeHtml(t.location) + ' · ' + escapeHtml(t.category) + '</div>' +
 '<div style="font-size:14px;margin-top:4px;">' + escapeHtml(t.detail) + '</div>' +
 (t.etaNote ? '<div class="eta-box"><strong>💬 อัปเดตจากเจ้าหน้าที่:</strong> ' + escapeHtml(t.etaNote) + '</div>' : '') +
 (t.solution ? '<div class="sol-box"><strong>✅ วิธีแก้ไข:</strong> ' + escapeHtml(t.solution) + '</div>' : '') +
-slaHtml + actionHtml + '</div>';
+slaHtml + actionHtml +
+'</div>';
 }
 function cancelMyTicket(ticketId, empId) {
 if (!confirm('ยืนยันยกเลิกคิว ' + ticketId + ' ใช่ไหมครับ?')) return;
 apiCall('cancelPublicTicket', { ticketId: ticketId, empId: empId })
-.then(function () { showToast('ยกเลิกคิว ' + ticketId + ' เรียบร้อยแล้ว', 'success'); loadMyTickets(); })
-.catch(function (err) { showToast(err.message || String(err), 'error'); });
+.then(function () {
+showToast('ยกเลิกคิว ' + ticketId + ' เรียบร้อยแล้ว', 'success');
+loadMyTickets();
+})
+.catch(function (err) {
+showToast(err.message || String(err), 'error');
+});
 }
 function setStar(ticketId, val) {
 ratingDraft[ticketId] = val;
 const box = document.getElementById('stars-' + ticketId);
-if (box) box.querySelectorAll('.star-btn').forEach(function (b, idx) { b.classList.toggle('lit', idx < val); });
+if (box) {
+box.querySelectorAll('.star-btn').forEach(function (b, idx) {
+b.classList.toggle('lit', idx < val);
+});
+}
 }
 function submitRating(ticketId) {
 const rating = ratingDraft[ticketId] || 0;
 if (!rating) { showToast('กรุณาแตะเลือกจำนวนดาว 1–5 ก่อนครับ', 'error'); return; }
 const comment = (document.getElementById('cmt-' + ticketId)?.value || '').trim();
 apiCall('ratePublicTicket', { ticketId: ticketId, rating: rating, comment: comment })
-.then(function () { showToast('ขอบคุณสำหรับการประเมิน ' + rating + ' ดาวครับ!', 'success'); loadMyTickets(); })
-.catch(function (err) { showToast(err.message || String(err), 'error'); });
+.then(function () {
+showToast('ขอบคุณสำหรับการประเมิน ' + rating + ' ดาวครับ!', 'success');
+loadMyTickets();
+})
+.catch(function (err) {
+showToast(err.message || String(err), 'error');
+});
 }
 let toastTimer = null;
 function showToast(msg, type) {
@@ -794,6 +1234,7 @@ function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;'
 function escapeAttr(s) { return escapeHtml(s); }
 function escapeJs(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, ''); }
 
+/* ==================== Floating Quick-Fix IT Assistant ==================== */
 const HELP_KB = {
   printer: {
     q: '🖨️ เครื่องพิมพ์ / สแกนไม่ออก',
@@ -856,48 +1297,71 @@ const HELP_KB = {
     ]
   }
 };
+
 let helpChatInited = false;
+
 function openHelpChat() {
   document.getElementById('helpBackdrop').classList.add('show');
   if (!helpChatInited) {
     helpChatInited = true;
-    addHelpBotMsg('สวัสดีครับ 👋 แตะเลือกปัญหาด้านล่างเพื่อดูวิธีแก้เบื้องต้นทันที หรือพิมพ์อาการสั้นๆ ได้เลยครับ<br><span style="font-size:12px;color:#64748B;">หากลองแล้วยังไม่หาย กดปุ่มเปิดใบแจ้งซ่อมได้ทันที ระบบจะแจ้งเตือนตรงถึงเจ้าหน้าที่ออนไซต์ผ่าน OpenBot ครับ</span>');
+    addHelpBotMsg(
+      'สวัสดีครับ 👋 แตะเลือกปัญหาด้านล่างเพื่อดูวิธีแก้เบื้องต้นทันที หรือพิมพ์อาการสั้นๆ ได้เลยครับ<br><span style="font-size:12px;color:#64748B;">หากลองแล้วยังไม่หาย กดปุ่มเปิดใบแจ้งซ่อมได้ทันที ระบบจะแจ้งเตือนตรงถึงเจ้าหน้าที่ออนไซต์ผ่าน OpenBot ครับ</span>'
+    );
   }
-  setTimeout(function () { const inp = document.getElementById('inpHelpChat'); if (inp) inp.focus(); }, 180);
+  setTimeout(function () {
+    const inp = document.getElementById('inpHelpChat');
+    if (inp) inp.focus();
+  }, 180);
 }
-function closeHelpChat() { document.getElementById('helpBackdrop').classList.remove('show'); }
+
+function closeHelpChat() {
+  document.getElementById('helpBackdrop').classList.remove('show');
+}
+
 function addHelpUserMsg(text) {
   const box = document.getElementById('helpMsgs');
-  const d = document.createElement('div'); d.className = 'h-msg user'; d.textContent = text;
-  box.appendChild(d); box.scrollTop = box.scrollHeight;
+  const d = document.createElement('div');
+  d.className = 'h-msg user';
+  d.textContent = text;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
 }
+
 function addHelpBotMsg(htmlContent) {
   const box = document.getElementById('helpMsgs');
-  const d = document.createElement('div'); d.className = 'h-msg bot'; d.innerHTML = htmlContent;
-  box.appendChild(d); box.scrollTop = box.scrollHeight;
+  const d = document.createElement('div');
+  d.className = 'h-msg bot';
+  d.innerHTML = htmlContent;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
 }
+
 function askHelpTopic(key) {
   if (key === 'onsite') {
     addHelpUserMsg('🟢 เช็กสถานะเจ้าหน้าที่ออนไซต์ตอนนี้');
     const st = (PORTAL && PORTAL.onsite) ? PORTAL.onsite : null;
     const waitN = PORTAL ? (PORTAL.waitingCount || 0) : 0;
+    const stNote = st ? (st.detail || st.summary || '') : '';
     const msg = st
       ? '<strong>สถานะตอนนี้:</strong> ' + escapeHtml(st.label) + '<br><strong>คิวรอดำเนินการ:</strong> ' + waitN + ' คิว' +
-        (st.detail ? '<br><span style="color:#475569;font-size:12.5px;">' + escapeHtml(st.detail) + '</span>' : '')
+        (stNote ? '<br><span style="color:#475569;font-size:12.5px;">' + escapeHtml(stNote) + '</span>' : '')
       : 'กำลังโหลดสถานะล่าสุดจากเซิร์ฟเวอร์ครับ ลองดูการ์ดสถานะด้านบนสุดของหน้าเว็บได้เลย';
     addHelpBotMsg(msg + '<button type="button" class="h-cta" onclick="jumpToReportForm(\'\', \'\')">🛠️ ไปที่ฟอร์มแจ้งซ่อม / รับคิว</button>');
     return;
   }
-  const kb = HELP_KB[key]; if (!kb) return;
+  const kb = HELP_KB[key];
+  if (!kb) return;
   addHelpUserMsg(kb.q);
   const list = '<ol class="h-steps">' + kb.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
-  addHelpBotMsg('<strong>' + escapeHtml(kb.title) + '</strong>' + list + '<button type="button" class="h-cta" onclick="jumpToReportForm(\'' + escapeJs(kb.cat) + '\', \'\')">🛠️ ลองแล้วยังไม่หาย — เปิดใบแจ้งซ่อมหมวดนี้เลย</button>');
+  addHelpBotMsg(
+    '<strong>' + escapeHtml(kb.title) + '</strong>' + list +
+    '<button type="button" class="h-cta" onclick="jumpToReportForm(\'' + escapeJs(kb.cat) + '\', \'\')">🛠️ ลองแล้วยังไม่หาย — เปิดใบแจ้งซ่อมหมวดนี้เลย</button>'
+  );
 }
-function submitHelpInput(e) {
-  e.preventDefault();
-  const inp = document.getElementById('inpHelpChat');
-  const q = inp.value.trim(); if (!q) return;
-  inp.value = ''; addHelpUserMsg(q);
+
+let HELP_CHAT_SESSION_ID = 'web_' + Date.now();
+
+function fallbackReply_(q) {
   const low = q.toLowerCase();
   if (/ปริ้น|พิมพ์|สแกน|print|scan/.test(low)) return replyMatchedKb_('printer', q);
   if (/ไวไฟ|เน็ต|wifi|wlan|lan|vpn|internet/.test(low)) return replyMatchedKb_('wifi', q);
@@ -905,21 +1369,98 @@ function submitHelpInput(e) {
   if (/ess|เงินเดือน|pop|ป็อป|sap/.test(low)) return replyMatchedKb_('ess', q);
   if (/เมล|outlook|mail/.test(low)) return replyMatchedKb_('outlook', q);
   if (/ค้าง|ช้า|คีย์บอร์ด|เมาส์|จอ|เปิดไม่ติด|ไดร์ c|คอม/.test(low)) return replyMatchedKb_('pc', q);
-  if (/ว่าง|สถานะ|คิว|ออนไซต์|อยู่ไหม/.test(low)) return askHelpTopic('onsite');
-  addHelpBotMsg('รับทราบอาการครับ กรณีนี้แนะนำให้เปิดใบแจ้งซ่อมเพื่อให้เจ้าหน้าที่ออนไซต์เข้าช่วยตรวจสอบโดยตรงได้เลย (ระบบจะแจ้งเตือนเข้า OpenBot ทันทีหลังกดส่งครับ)<button type="button" class="h-cta" onclick="jumpToReportForm(\'\', \'' + escapeJs(q) + '\')">🛠️ นำข้อความนี้ไปเปิดใบแจ้งซ่อมทันที</button>');
+  addHelpBotMsg(
+    'รับทราบอาการครับ กรณีนี้แนะนำให้เปิดใบแจ้งซ่อมเพื่อให้เจ้าหน้าที่ออนไซต์เข้าช่วยตรวจสอบโดยตรงได้เลย (ระบบจะแจ้งเตือนเข้า OpenBot ทันทีหลังกดส่งครับ)' +
+    '<button type="button" class="h-cta" onclick="jumpToReportForm(\'\', \'' + escapeJs(q) + '\')">🛠️ นำข้อความนี้ไปเปิดใบแจ้งซ่อมทันที</button>'
+  );
 }
+
+function submitHelpInput(e) {
+  e.preventDefault();
+  const inp = document.getElementById('inpHelpChat');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  addHelpUserMsg(q);
+  const low = q.toLowerCase();
+  if (/^(ว่าง|สถานะ|เช็กสถานะ|ออนไซต์)/.test(low)) return askHelpTopic('onsite');
+
+  const box = document.getElementById('helpMsgs');
+  const waitEl = document.createElement('div');
+  waitEl.className = 'h-msg bot';
+  waitEl.innerHTML = '<div class="ai-typing">✨ <span>LNG-HelpDesk-AI กำลังวิเคราะห์คำตอบให้ครับ...</span></div>';
+  box.appendChild(waitEl);
+  box.scrollTop = box.scrollHeight;
+
+  apiCall('submitChatQuestion', { chatId: HELP_CHAT_SESSION_ID, question: q })
+    .then(function (res) {
+      if (res && res.mode === 'ai_pending' && res.msgId) {
+        pollForAiAnswer_(res.msgId, q, waitEl, 0);
+      } else {
+        waitEl.remove();
+        fallbackReply_(q);
+      }
+    })
+    .catch(function () {
+      waitEl.remove();
+      fallbackReply_(q);
+    });
+}
+
+function pollForAiAnswer_(msgId, origQuestion, waitEl, tries) {
+  if (tries >= 22) {
+    waitEl.remove();
+    fallbackReply_(origQuestion);
+    return;
+  }
+  setTimeout(function () {
+    apiCall('pollChatReply', { msgId: msgId })
+      .then(function (res) {
+        if (res && res.status === 'replied' && res.replyText) {
+          const formatted = escapeHtml(res.replyText).replace(/\n/g, '<br>');
+          waitEl.innerHTML =
+            '<div class="ai-badge">✨ LNG-HelpDesk-AI (GPT-6.2-Sol)</div>' +
+            '<div>' + formatted + '</div>' +
+            '<button type="button" class="h-cta" onclick="jumpToReportForm(\'\', \'' + escapeJs(origQuestion) + '\')">🛠️ ยังไม่หาย — นำอาการนี้เปิดใบแจ้งซ่อมเลย</button>';
+          const box = document.getElementById('helpMsgs');
+          box.scrollTop = box.scrollHeight;
+        } else if (res && res.status === 'expired') {
+          waitEl.remove();
+          fallbackReply_(origQuestion);
+        } else {
+          pollForAiAnswer_(msgId, origQuestion, waitEl, tries + 1);
+        }
+      })
+      .catch(function () {
+        pollForAiAnswer_(msgId, origQuestion, waitEl, tries + 1);
+      });
+  }, 2000);
+}
+
 function replyMatchedKb_(key, originalText) {
   const kb = HELP_KB[key];
   const list = '<ol class="h-steps">' + kb.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
-  addHelpBotMsg('<strong>' + escapeHtml(kb.title) + '</strong>' + list + '<button type="button" class="h-cta" onclick="jumpToReportForm(\'' + escapeJs(kb.cat) + '\', \'' + escapeJs(originalText) + '\')">🛠️ ยังไม่หาย — นำอาการนี้เปิดใบแจ้งซ่อมเลย</button>');
+  addHelpBotMsg(
+    '<strong>' + escapeHtml(kb.title) + '</strong>' + list +
+    '<button type="button" class="h-cta" onclick="jumpToReportForm(\'' + escapeJs(kb.cat) + '\', \'' + escapeJs(originalText) + '\')">🛠️ ยังไม่หาย — นำอาการนี้เปิดใบแจ้งซ่อมเลย</button>'
+  );
 }
+
 function jumpToReportForm(catId, prefillText) {
-  closeHelpChat(); switchTab('report');
+  closeHelpChat();
+  switchTab('report');
   if (catId) pickCategory(catId);
-  if (prefillText) { const d = document.getElementById('inpDetail'); if (d && !d.value.trim()) d.value = prefillText; }
+  if (prefillText) {
+    const d = document.getElementById('inpDetail');
+    if (d && !d.value.trim()) d.value = prefillText;
+  }
   const el = document.getElementById(prefillText ? 'inpDetail' : 'catGrid');
-  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (prefillText && el.focus) el.focus(); }
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (prefillText && el.focus) el.focus();
+  }
 }
+
 </script>
 </body>
 </html>
