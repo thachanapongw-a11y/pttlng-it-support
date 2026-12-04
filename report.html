@@ -1408,14 +1408,15 @@ function submitHelpInput(e) {
 }
 
 function pollForAiAnswer_(msgId, origQuestion, waitEl, tries) {
-  if (tries >= 45) {
+  if (tries >= 55) {
     waitEl.remove();
     fallbackReply_(origQuestion);
     return;
   }
-  if (tries === 8) {
-    waitEl.innerHTML = '<div class="ai-typing">✨ <span>LNG-HelpDesk-AI กำลังวิเคราะห์และเรียบเรียงคำตอบให้อย่างละเอียด รอสักครู่นะครับ...</span></div>';
+  if (tries === 12) {
+    waitEl.innerHTML = '<div class="ai-typing">✨ <span>LNG-HelpDesk-AI กำลังเรียบเรียงคำตอบให้ครับ รอสักครู่...</span></div>';
   }
+  const delayMs = tries < 20 ? 1000 : 2000;
   setTimeout(function () {
     apiCall('pollChatReply', { msgId: msgId })
       .then(function (res) {
@@ -1437,7 +1438,7 @@ function pollForAiAnswer_(msgId, origQuestion, waitEl, tries) {
       .catch(function () {
         pollForAiAnswer_(msgId, origQuestion, waitEl, tries + 1);
       });
-  }, 2000);
+  }, delayMs);
 }
 
 function replyMatchedKb_(key, originalText) {
