@@ -1,549 +1,925 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>PTTLNG IT Service Desk — แจ้งซ่อมและติดตามคิว</title>
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="แจ้งซ่อม IT">
-  <meta name="theme-color" content="#0B5D8C">
-  <link rel="manifest" href="report-manifest.json">
-  <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root{--primary:#0B5D8C;--primary-dark:#063552;--primary-soft:#E8F4FA;--bg:#F1F5F9;--card:#FFF;--text:#0F172A;--muted:#64748B;--border:#CBD5E1;--border-soft:#E2E8F0;--green-bg:#ECFDF5;--green-bd:#6EE7B7;--green-tx:#047857;--amber-bg:#FFFBEB;--amber-bd:#FCD34D;--amber-tx:#B45309;--red-bg:#FEF2F2;--red-bd:#FCA5A5;--red-tx:#B91C1C;--radius:16px}
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{margin:0;padding:0 0 40px;font-family:'Sarabun',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45}
-    .hero{background:radial-gradient(circle at top right,#0E7490 0%,var(--primary) 45%,var(--primary-dark) 100%);color:#fff;padding:18px 16px 52px}
-    .hero-inner{max-width:580px;margin:0 auto}
-    .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-    .hero-badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
-    .hero h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.2px}
-    .hero p{margin:3px 0 0;font-size:13px;opacity:.88}
-    .refresh-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:8px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-    .refresh-btn:active{background:rgba(255,255,255,.28)}
-    .wrap{max-width:580px;margin:-38px auto 0;padding:0 14px}
-    .status-card{background:#fff;border-radius:var(--radius);padding:15px 16px;box-shadow:0 10px 28px rgba(6,53,82,.12);border:1px solid var(--border-soft);margin-bottom:14px}
-    .status-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .status-left{display:flex;align-items:center;gap:10px;min-width:0}
-    .pulse-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
-    .pulse-dot.free{background:#10B981;box-shadow:0 0 0 4px rgba(16,185,129,.22)}
-    .pulse-dot.busy{background:#F59E0B;box-shadow:0 0 0 4px rgba(245,158,11,.25);animation:pulse 1.8s infinite}
-    .pulse-dot.away{background:#EF4444;box-shadow:0 0 0 4px rgba(239,68,68,.22)}
-    @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(245,158,11,.3)}50%{box-shadow:0 0 0 8px rgba(245,158,11,.05)}}
-    .status-title{font-size:16px;font-weight:800;line-height:1.2}
-    .status-title.free{color:var(--green-tx)}.status-title.busy{color:var(--amber-tx)}.status-title.away{color:var(--red-tx)}
-    .queue-pill{background:var(--primary-soft);color:var(--primary-dark);font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap;flex-shrink:0}
-    .status-detail{margin-top:8px;font-size:14px;color:#334155;background:#F8FAFC;padding:9px 12px;border-radius:10px;border-left:3px solid var(--border)}
-    .status-detail.free{background:var(--green-bg);border-left-color:#10B981;color:#065F46}
-    .status-detail.busy{background:var(--amber-bg);border-left-color:#F59E0B;color:#92400E}
-    .status-detail.away{background:var(--red-bg);border-left-color:#EF4444;color:#991B1B}
-    .queue-preview{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-soft)}
-    .qp-title{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
-    .qp-row{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid #F1F5F9}
-    .qp-row:last-child{border-bottom:none}
-    .qp-num{background:#E2E8F0;color:#334155;font-weight:800;font-size:11px;padding:2px 7px;border-radius:6px;flex-shrink:0}
-    .qp-num.active{background:#FEF3C7;color:#B45309}
-    .qp-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}
-    .sla-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted);font-weight:600}
-    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-    .tab-btn{background:#fff;color:var(--muted);border:1.5px solid var(--border-soft);border-radius:13px;padding:11px 8px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
-    .tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 4px 12px rgba(11,93,140,.25)}
-    .card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;border:1px solid var(--border-soft);box-shadow:0 1px 4px rgba(15,23,42,.04)}
-    .sec-title{font-size:14px;font-weight:800;color:var(--primary-dark);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
-    .req{color:#DC2626}
-    input[type="text"],input[type="tel"],input[type="search"],select,textarea{width:100%;padding:11px 13px;font-family:inherit;font-size:16px;color:var(--text);background:#F8FAFC;border:1.5px solid var(--border);border-radius:11px;outline:none;transition:border-color .15s,background .15s}
-    input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(11,93,140,.12)}
-    textarea{resize:vertical;min-height:82px}
-    .row-2{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
-    .btn-lookup{background:var(--primary-soft);color:var(--primary-dark);border:1.5px solid #BAE6FD;border-radius:11px;padding:11px 14px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
-    .emp-verified{margin-top:10px;background:var(--green-bg);border:1.5px solid var(--green-bd);border-radius:11px;padding:10px 12px;display:none}
-    .emp-verified.show{display:block}
-    .emp-v-name{font-weight:800;color:var(--green-tx);font-size:15px}
-    .dev-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-    .dev-btn{text-align:left;padding:8px 10px;border-radius:9px;border:1.5px solid #A7F3D0;background:#fff;font-family:inherit;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}
-    .dev-btn.active{border-color:#059669;background:#D1FAE5;font-weight:700;color:#065F46}
-    .dev-mod{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52%}
-    .helper-note{font-size:12px;color:var(--muted);margin-top:6px}
-    .chip-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
-    .chip{padding:8px 12px;border-radius:999px;border:1.5px solid var(--border);background:#fff;color:var(--text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
-    .chip.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 2px 6px rgba(11,93,140,.24)}
-    .cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-    .cat-btn{text-align:left;padding:10px 11px;border-radius:12px;border:1.5px solid var(--border-soft);background:#F8FAFC;color:var(--text);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
-    .cat-btn.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-dark);box-shadow:0 2px 6px rgba(11,93,140,.14)}
-    .cat-ico{font-size:18px;flex-shrink:0}
-    .urg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .urg-btn{padding:10px 6px;border-radius:11px;border:1.5px solid var(--border);background:#fff;font-family:inherit;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;text-align:center}
-    .urg-btn[data-val="ปกติ"].active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-dark)}
-    .urg-btn[data-val="ด่วน"].active{background:var(--amber-bg);border-color:#F59E0B;color:var(--amber-tx)}
-    .urg-btn[data-val="ด่วนมาก"].active{background:var(--red-bg);border-color:#EF4444;color:var(--red-tx)}
-    .photo-box{display:block;border:1.5px dashed #94A3B8;border-radius:12px;padding:14px;text-align:center;background:#F8FAFC;cursor:pointer}
-    .photo-box input[type="file"]{display:none}
-    .photo-lbl{font-size:14px;font-weight:700;color:var(--primary)}
-    .photo-sub{font-size:12px;color:var(--muted);margin-top:2px}
-    .photo-preview-wrap{margin-top:10px;display:none;text-align:center}
-    .photo-preview-wrap.show{display:block}
-    .photo-preview-wrap img{max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border-soft)}
-    .photo-rm{margin-top:6px;background:#FEE2E2;color:#B91C1C;border:none;border-radius:8px;padding:6px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
-    .btn-submit{width:100%;background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);color:#fff;border:none;border-radius:14px;padding:15px 18px;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(11,93,140,.3)}
-    .btn-submit:disabled{opacity:.6;cursor:not-allowed}
-    .ticket-card{background:#fff;border-radius:var(--radius);padding:15px;margin-bottom:12px;border:1px solid var(--border-soft);box-shadow:0 2px 6px rgba(15,23,42,.04)}
-    .tc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-    .tc-id{font-weight:800;font-size:15px;color:var(--primary-dark)}.tc-time{font-size:12px;color:var(--muted)}
-    .badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
-    .badge.wait{background:#E0F2FE;color:#0369A1}.badge.active{background:var(--amber-bg);color:var(--amber-tx)}.badge.done{background:var(--green-bg);color:var(--green-tx)}.badge.cancel{background:#F1F5F9;color:#64748B}
-    .stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0 12px;text-align:center}
-    .step-item{font-size:11.5px;font-weight:700;color:#94A3B8}
-    .step-bar{height:5px;border-radius:999px;background:#E2E8F0;margin-bottom:5px}
-    .step-item.done{color:var(--green-tx)}.step-item.done .step-bar{background:#10B981}
-    .step-item.curr{color:var(--primary)}.step-item.curr .step-bar{background:var(--primary)}
-    .eta-box{background:#F0F9FF;border:1px solid #BAE6FD;border-radius:10px;padding:9px 11px;font-size:13.5px;color:#0C4A6E;margin:8px 0}
-    .sol-box{background:var(--green-bg);border:1px solid var(--green-bd);border-radius:10px;padding:9px 11px;font-size:13.5px;color:#065F46;margin:8px 0}
-    .sla-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-    .sla-chip{background:#F1F5F9;color:#475569;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:6px}
-    .btn-cancel-q{margin-top:10px;width:100%;background:#FFF1F2;color:#BE123C;border:1.5px solid #FECDD3;border-radius:10px;padding:9px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
-    .csat-box{margin-top:10px;padding:12px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;text-align:center}
-    .csat-title{font-size:13.5px;font-weight:700;color:#92400E;margin-bottom:6px}
-    .stars{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
-    .star-btn{background:none;border:none;font-size:30px;cursor:pointer;color:#CBD5E1;padding:0 2px;line-height:1}
-    .star-btn.lit{color:#F59E0B}
-    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.65);backdrop-filter:blur(4px);z-index:150;display:none;align-items:center;justify-content:center;padding:18px}
-    .modal-bg.show{display:flex}
-    .modal-card{width:100%;max-width:380px;background:#fff;border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 24px 50px rgba(0,0,0,.35)}
-    .receipt-code{display:inline-block;background:var(--primary-soft);color:var(--primary-dark);font-size:22px;font-weight:800;padding:8px 18px;border-radius:12px;letter-spacing:1px;margin:10px 0}
-    .receipt-meta{text-align:left;background:#F8FAFC;border-radius:12px;padding:11px 13px;font-size:13.5px;margin:12px 0 16px;color:#334155}
-    .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-120px);background:#0F172A;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(15,23,42,.3);z-index:200;transition:transform .25s ease;max-width:92vw;text-align:center}
-    .toast.show{transform:translateX(-50%) translateY(0)}.toast.success{background:#047857}.toast.error{background:#B91C1C}
-    .hidden{display:none!important}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PTTLNG IT Service Desk — แจ้งซ่อมและติดตามคิว</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="แจ้งซ่อม IT">
+<meta name="theme-color" content="#0B5D8C">
+<link rel="manifest" href="report-manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+--primary: #0B5D8C;
+--primary-dark: #063552;
+--primary-soft: #E8F4FA;
+--accent: #0EA5E9;
+--bg: #F1F5F9;
+--card: #FFFFFF;
+--text: #0F172A;
+--muted: #64748B;
+--border: #CBD5E1;
+--border-soft: #E2E8F0;
+--green-bg: #ECFDF5; --green-bd: #6EE7B7; --green-tx: #047857;
+--amber-bg: #FFFBEB; --amber-bd: #FCD34D; --amber-tx: #B45309;
+--red-bg: #FEF2F2; --red-bd: #FCA5A5; --red-tx: #B91C1C;
+--radius: 16px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+margin: 0;
+padding: 0 0 80px 0;
+font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+background: var(--bg);
+color: var(--text);
+font-size: 16px;
+line-height: 1.45;
+}
+.hero {
+background: radial-gradient(circle at top right, #0E7490 0%, var(--primary) 45%, var(--primary-dark) 100%);
+color: #fff;
+padding: 18px 16px 52px;
+}
+.hero-inner { max-width: 580px; margin: 0 auto; }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.hero-badge {
+display: inline-block;
+background: rgba(255, 255, 255, 0.16);
+border: 1px solid rgba(255, 255, 255, 0.25);
+padding: 3px 10px;
+border-radius: 999px;
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 0.6px;
+text-transform: uppercase;
+margin-bottom: 6px;
+}
+.hero h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.2px; }
+.hero p { margin: 3px 0 0; font-size: 13px; opacity: 0.88; }
+.refresh-btn {
+background: rgba(255, 255, 255, 0.16);
+color: #fff;
+border: 1px solid rgba(255, 255, 255, 0.28);
+border-radius: 12px;
+padding: 8px 12px;
+font-family: inherit;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
+white-space: nowrap;
+}
+.refresh-btn:active { background: rgba(255, 255, 255, 0.28); }
+.wrap { max-width: 580px; margin: -38px auto 0; padding: 0 14px; }
+.status-card {
+background: #fff;
+border-radius: var(--radius);
+padding: 15px 16px;
+box-shadow: 0 10px 28px rgba(6, 53, 82, 0.12);
+border: 1px solid var(--border-soft);
+margin-bottom: 14px;
+}
+.status-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.status-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pulse-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; position: relative; }
+.pulse-dot.free { background: #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22); }
+.pulse-dot.busy { background: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25); animation: pulse 1.8s infinite; }
+.pulse-dot.away { background: #EF4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.22); }
+@keyframes pulse {
+0%, 100% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3); }
+50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.05); }
+}
+.status-title { font-size: 16px; font-weight: 800; line-height: 1.2; }
+.status-title.free { color: var(--green-tx); }
+.status-title.busy { color: var(--amber-tx); }
+.status-title.away { color: var(--red-tx); }
+.queue-pill {
+background: var(--primary-soft);
+color: var(--primary-dark);
+font-size: 13px;
+font-weight: 700;
+padding: 5px 11px;
+border-radius: 999px;
+white-space: nowrap;
+flex-shrink: 0;
+}
+.status-detail {
+margin-top: 8px;
+font-size: 14px;
+color: #334155;
+background: #F8FAFC;
+padding: 9px 12px;
+border-radius: 10px;
+border-left: 3px solid var(--border);
+}
+.status-detail.free { background: var(--green-bg); border-left-color: #10B981; color: #065F46; }
+.status-detail.busy { background: var(--amber-bg); border-left-color: #F59E0B; color: #92400E; }
+.status-detail.away { background: var(--red-bg); border-left-color: #EF4444; color: #991B1B; }
+.queue-preview { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-soft); }
+.qp-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.qp-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; border-bottom: 1px solid #F1F5F9; }
+.qp-row:last-child { border-bottom: none; }
+.qp-num { background: #E2E8F0; color: #334155; font-weight: 800; font-size: 11px; padding: 2px 7px; border-radius: 6px; flex-shrink: 0; }
+.qp-num.active { background: #FEF3C7; color: #B45309; }
+.qp-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #334155; }
+.sla-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.tab-btn {
+background: #fff;
+color: var(--muted);
+border: 1.5px solid var(--border-soft);
+border-radius: 13px;
+padding: 11px 8px;
+font-family: inherit;
+font-size: 15px;
+font-weight: 700;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+transition: all 0.15s;
+}
+.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(11, 93, 140, 0.25); }
+.card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border-soft); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04); }
+.sec-title { font-size: 14px; font-weight: 800; color: var(--primary-dark); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.req { color: #DC2626; }
+input[type="text"], input[type="tel"], input[type="search"], select, textarea {
+width: 100%;
+padding: 11px 13px;
+font-family: inherit;
+font-size: 16px;
+color: var(--text);
+background: #F8FAFC;
+border: 1.5px solid var(--border);
+border-radius: 11px;
+outline: none;
+transition: border-color 0.15s, background 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(11, 93, 140, 0.12); }
+textarea { resize: vertical; min-height: 82px; }
+.row-2 { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.btn-lookup {
+background: var(--primary-soft);
+color: var(--primary-dark);
+border: 1.5px solid #BAE6FD;
+border-radius: 11px;
+padding: 11px 14px;
+font-family: inherit;
+font-size: 14px;
+font-weight: 700;
+cursor: pointer;
+white-space: nowrap;
+}
+.emp-verified { margin-top: 10px; background: var(--green-bg); border: 1.5px solid var(--green-bd); border-radius: 11px; padding: 10px 12px; display: none; }
+.emp-verified.show { display: block; }
+.emp-v-name { font-weight: 800; color: var(--green-tx); font-size: 15px; }
+.dev-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.dev-btn { text-align: left; padding: 8px 10px; border-radius: 9px; border: 1.5px solid #A7F3D0; background: #fff; font-family: inherit; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.dev-btn.active { border-color: #059669; background: #D1FAE5; font-weight: 700; color: #065F46; }
+.dev-mod { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52%; }
+.helper-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.chip { padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.chip.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(11, 93, 140, 0.24); }
+.cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.cat-btn { text-align: left; padding: 10px 11px; border-radius: 12px; border: 1.5px solid var(--border-soft); background: #F8FAFC; color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.12s; }
+.cat-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); box-shadow: 0 2px 6px rgba(11, 93, 140, 0.14); }
+.cat-ico { font-size: 18px; flex-shrink: 0; }
+.urg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.urg-btn { padding: 10px 6px; border-radius: 11px; border: 1.5px solid var(--border); background: #fff; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; text-align: center; }
+.urg-btn[data-val="ปกติ"].active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+.urg-btn[data-val="ด่วน"].active { background: var(--amber-bg); border-color: #F59E0B; color: var(--amber-tx); }
+.urg-btn[data-val="ด่วนมาก"].active { background: var(--red-bg); border-color: #EF4444; color: var(--red-tx); }
+.photo-box { border: 1.5px dashed #94A3B8; border-radius: 12px; padding: 14px; text-align: center; background: #F8FAFC; cursor: pointer; position: relative; }
+.photo-box input[type="file"] { display: none; }
+.photo-lbl { font-size: 14px; font-weight: 700; color: var(--primary); }
+.photo-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.photo-preview-wrap { margin-top: 10px; display: none; position: relative; }
+.photo-preview-wrap.show { display: block; }
+.photo-preview-wrap img { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--border-soft); }
+.photo-rm { margin-top: 6px; background: #FEE2E2; color: #B91C1C; border: none; border-radius: 8px; padding: 6px 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.btn-submit { width: 100%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; border: none; border-radius: 14px; padding: 15px 18px; font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(11, 93, 140, 0.3); }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.ticket-card { background: #fff; border-radius: var(--radius); padding: 15px; margin-bottom: 12px; border: 1px solid var(--border-soft); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
+.tc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tc-id { font-weight: 800; font-size: 15px; color: var(--primary-dark); }
+.tc-time { font-size: 12px; color: var(--muted); }
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.badge.wait { background: #E0F2FE; color: #0369A1; }
+.badge.active { background: var(--amber-bg); color: var(--amber-tx); }
+.badge.done { background: var(--green-bg); color: var(--green-tx); }
+.badge.cancel { background: #F1F5F9; color: #64748B; }
+.stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 10px 0 12px; text-align: center; }
+.step-item { position: relative; font-size: 11.5px; font-weight: 700; color: #94A3B8; }
+.step-bar { height: 5px; border-radius: 999px; background: #E2E8F0; margin-bottom: 5px; }
+.step-item.done { color: var(--green-tx); }
+.step-item.done .step-bar { background: #10B981; }
+.step-item.curr { color: var(--primary); }
+.step-item.curr .step-bar { background: var(--primary); }
+.eta-box { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; color: #0C4A6E; margin: 8px 0; }
+.sol-box { background: var(--green-bg); border: 1px solid var(--green-bd); border-radius: 10px; padding: 9px 11px; font-size: 13.5px; color: #065F46; margin: 8px 0; }
+.sla-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.sla-chip { background: #F1F5F9; color: #475569; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+.btn-cancel-q { margin-top: 10px; width: 100%; background: #FFF1F2; color: #BE123C; border: 1.5px solid #FECDD3; border-radius: 10px; padding: 9px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.csat-box { margin-top: 10px; padding: 12px; background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 12px; text-align: center; }
+.csat-title { font-size: 13.5px; font-weight: 700; color: #92400E; margin-bottom: 6px; }
+.stars { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.star-btn { background: none; border: none; font-size: 30px; cursor: pointer; color: #CBD5E1; padding: 0 2px; line-height: 1; }
+.star-btn.lit { color: #F59E0B; }
+.modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 150; display: none; align-items: center; justify-content: center; padding: 18px; }
+.modal-bg.show { display: flex; }
+.modal-card { width: 100%; max-width: 380px; background: #fff; border-radius: 20px; padding: 22px 20px; text-align: center; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); }
+.receipt-code { display: inline-block; background: var(--primary-soft); color: var(--primary-dark); font-size: 22px; font-weight: 800; padding: 8px 18px; border-radius: 12px; letter-spacing: 1px; margin: 10px 0; }
+.receipt-meta { text-align: left; background: #F8FAFC; border-radius: 12px; padding: 11px 13px; font-size: 13.5px; margin: 12px 0 16px; color: #334155; }
+.toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-120px); background: #0F172A; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.3); z-index: 200; transition: transform 0.25s ease; max-width: 92vw; text-align: center; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { background: #047857; }
+.toast.error { background: #B91C1C; }
+.hidden { display: none !important; }
+
+/* Floating Modern Quick-Fix IT Assistant Chat Widget */
+.help-fab{position:fixed;right:16px;bottom:20px;z-index:900;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#0B3B69 0%,#0089B5 100%);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(11,59,105,.32);transition:transform .16s,box-shadow .16s}
+.help-fab:active{transform:scale(.95)}
+.help-fab-dot{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 4px rgba(52,211,153,.28)}
+.help-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.46);backdrop-filter:blur(4px);z-index:1100;display:none;align-items:flex-end;justify-content:center;padding:10px}
+.help-backdrop.show{display:flex}
+@media(min-width:600px){.help-backdrop{align-items:flex-end;justify-content:flex-end;padding:20px}}
+.help-win{width:100%;max-width:410px;height:78vh;max-height:590px;background:#F8FAFC;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 22px 55px rgba(15,23,42,.32);animation:helpPop .2s ease-out}
+@keyframes helpPop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.help-head{background:linear-gradient(135deg,#0B3B69 0%,#0089B5 100%);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.help-head-l{display:flex;align-items:center;gap:10px}
+.help-ava{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:19px}
+.help-htitle{font-size:15px;font-weight:800;line-height:1.2}
+.help-hsub{font-size:11.5px;color:#E0F2FE;margin-top:2px;display:flex;align-items:center;gap:5px}
+.help-hsub .live-g{width:7px;height:7px;border-radius:50%;background:#34D399;display:inline-block}
+.help-x{background:rgba(255,255,255,.18);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer}
+.help-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.h-msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.48;word-break:break-word}
+.h-msg.bot{align-self:flex-start;background:#fff;color:#0F172A;border:1px solid #E2E8F0;border-bottom-left-radius:4px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+.h-msg.user{align-self:flex-end;background:linear-gradient(135deg,#0B3B69,#0284C7);color:#fff;border-bottom-right-radius:4px}
+.h-steps{margin:6px 0 0;padding-left:18px}
+.h-steps li{margin-bottom:3px}
+.h-cta{margin-top:9px;width:100%;padding:8px 10px;border-radius:10px;border:none;background:#EFF6FF;color:#0B3B69;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;border:1px solid #BFDBFE;text-align:center}
+.h-cta:hover{background:#DBEAFE}
+.help-topics{padding:8px 12px 6px;background:#fff;border-top:1px solid #E2E8F0;display:flex;gap:6px;overflow-x:auto;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.help-topics::-webkit-scrollbar{display:none}
+.h-chip{white-space:nowrap;padding:6px 11px;border-radius:999px;border:1px solid #CBD5E1;background:#F8FAFC;color:#0B3B69;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+.h-chip:active{background:#E0F2FE}
+.help-inbar{padding:10px 12px;background:#fff;border-top:1px solid #E2E8F0;display:flex;gap:8px;flex-shrink:0}
+.help-inbar input{flex:1;padding:9px 13px;border-radius:999px;border:1.5px solid #CBD5E1;font-family:inherit;font-size:14px;outline:none}
+.help-inbar input:focus{border-color:#0089B5}
+.help-send{padding:0 15px;border-radius:999px;border:none;background:#0B3B69;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+</style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
-  <div id="receiptModal" class="modal-bg">
-    <div class="modal-card">
-      <div style="font-size:40px;">✅</div>
-      <h2 style="margin:6px 0 2px;font-size:20px;">รับเรื่องแจ้งซ่อมแล้ว!</h2>
-      <div style="font-size:13px;color:var(--muted);">กรุณาจำหรือแคปหมายเลขคิวด้านล่างไว้ติดตามงาน</div>
-      <div class="receipt-code" id="rcTicketId">LNG-0000-001</div>
-      <div id="rcQueuePos" style="font-size:14px;font-weight:700;color:var(--primary);"></div>
-      <div class="receipt-meta" id="rcMeta"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button type="button" class="btn-lookup" onclick="closeReceipt(false)">ปิดหน้าต่าง</button>
-        <button type="button" class="btn-submit" style="padding:11px;font-size:14px;" onclick="closeReceipt(true)">ติดตามคิวนี้</button>
-      </div>
-    </div>
-  </div>
-  <header class="hero">
-    <div class="hero-inner">
-      <div class="hero-top">
+
+<button type="button" id="helpFab" class="help-fab" onclick="openHelpChat()" aria-label="ผู้ช่วยแก้ปัญหา IT เบื้องต้น">
+  <span class="help-fab-dot"></span>
+  <span>💬 ผู้ช่วย IT ด่วน</span>
+</button>
+<div id="helpBackdrop" class="help-backdrop" onclick="if(event.target===this)closeHelpChat()">
+  <div class="help-win" role="dialog" aria-label="ผู้ช่วย IT เบื้องต้น">
+    <div class="help-head">
+      <div class="help-head-l">
+        <div class="help-ava">🤖</div>
         <div>
-          <div class="hero-badge">PTTLNG IT Service Desk</div>
-          <h1>ระบบแจ้งซ่อมและรับคิวงาน IT</h1>
-          <p>แจ้งปัญหาออนไลน์ ตรวจสอบสถานะออนไซต์ และติดตามคิวได้ทันที</p>
+          <div class="help-htitle">ผู้ช่วย IT เบื้องต้น · PTTLNG</div>
+          <div class="help-hsub"><span class="live-g"></span>แนะนำวิธีแก้เอง 24 ชม. + ส่งต่อเปิดคิวได้ทันที</div>
         </div>
-        <button type="button" class="refresh-btn" onclick="loadPortalInfo(true)">↻ อัปเดต</button>
       </div>
+      <button type="button" class="help-x" onclick="closeHelpChat()">✕</button>
     </div>
-  </header>
-  <main class="wrap">
-    <section class="status-card">
-      <div class="status-head">
-        <div class="status-left">
-          <span id="statusDot" class="pulse-dot free"></span>
-          <div>
-            <div style="font-size:11.5px;color:var(--muted);font-weight:700;">สถานะเจ้าหน้าที่ออนไซต์ตอนนี้</div>
-            <div id="statusTitle" class="status-title free">กำลังตรวจสอบสถานะ...</div>
-          </div>
-        </div>
-        <div id="queuePill" class="queue-pill">คิวรอ - คิว</div>
-      </div>
-      <div id="statusDetail" class="status-detail">กำลังเชื่อมต่อเซิร์ฟเวอร์...</div>
-      <div id="queuePreviewBox" class="queue-preview hidden"></div>
-      <div id="slaStrip" class="sla-strip hidden"></div>
-    </section>
-    <nav class="tabs">
-      <button id="tabReport" class="tab-btn active" type="button" onclick="switchTab('report')">🛠️ แจ้งซ่อม / รับคิว</button>
-      <button id="tabTrack" class="tab-btn" type="button" onclick="switchTab('track')">🔍 ติดตามคิวของฉัน</button>
-    </nav>
-    <section id="panelReport">
-      <form id="ticketForm" onsubmit="submitTicket(event)">
-        <div class="card">
-          <div class="sec-title"><span>1. ข้อมูลผู้แจ้ง <span class="req">*</span></span></div>
-          <div class="row-2">
-            <input type="text" id="inpEmpId" inputmode="numeric" placeholder="รหัสพนักงาน (เช่น 560002)" oninput="onEmpIdInput()">
-            <button type="button" class="btn-lookup" onclick="lookupEmployee()">ตรวจสอบ</button>
-          </div>
-          <div id="empVerified" class="emp-verified">
-            <div id="empVName" class="emp-v-name"></div>
-            <div id="empVDevices" class="dev-list"></div>
-          </div>
-          <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <input type="text" id="inpCustomName" placeholder="ชื่อผู้แจ้ง (กรณีไม่พบ/เครื่องส่วนกลาง)">
-            <input type="tel" id="inpContact" placeholder="เบอร์ติดต่อ / เบอร์ต่อภายใน">
-          </div>
-          <div class="helper-note">ระบบจะจำรหัสพนักงานและเบอร์ติดต่อไว้ในมือถือให้ เพื่อความสะดวกครั้งถัดไป</div>
-        </div>
-        <div class="card">
-          <div class="sec-title"><span>2. สถานที่พบปัญหา <span class="req">*</span></span></div>
-          <div id="locChips" class="chip-wrap"></div>
-          <select id="selLocation" required onchange="onLocationChange()"><option value="">-- เลือกสถานที่ --</option></select>
-          <div id="extraLocWrap" class="hidden" style="margin-top:8px;">
-            <input type="text" id="inpExtraLoc" placeholder="ระบุจุดย่อยเพิ่มเติม เช่น CCR T2, Instrument, ห้องประชุม...">
-          </div>
-        </div>
-        <div class="card">
-          <div class="sec-title"><span>3. หมวดปัญหา <span class="req">*</span></span></div>
-          <div id="catGrid" class="cat-grid"></div>
-        </div>
-        <div class="card">
-          <div class="sec-title"><span>4. ความเร่งด่วน <span class="req">*</span></span></div>
-          <div class="urg-grid" style="margin-bottom:14px;">
-            <button type="button" class="urg-btn active" data-val="ปกติ" onclick="pickUrgency('ปกติ')">🔵 ปกติ</button>
-            <button type="button" class="urg-btn" data-val="ด่วน" onclick="pickUrgency('ด่วน')">🟠 ด่วน</button>
-            <button type="button" class="urg-btn" data-val="ด่วนมาก" onclick="pickUrgency('ด่วนมาก')">🔴 ด่วนมาก</button>
-          </div>
-          <div class="sec-title"><span>5. รายละเอียดอาการ <span class="req">*</span></span></div>
-          <textarea id="inpDetail" required placeholder="อธิบายอาการที่พบสั้นๆ เช่น พิมพ์เอกสารไม่ออก, เปิดไฟล์ SAP ไม่ได้, Wi-Fi หลุด..."></textarea>
-          <div class="sec-title" style="margin-top:14px;"><span>6. แนบรูปภาพอาการเสีย (ไม่บังคับ · 1 รูป)</span></div>
-          <label class="photo-box" for="inpPhoto">
-            <input type="file" id="inpPhoto" accept="image/*" onchange="onPhotoSelected(event)">
-            <div class="photo-lbl">📷 แตะเพื่อถ่ายรูป หรือเลือกรูปจากเครื่อง</div>
-            <div class="photo-sub">ระบบย่อขนาดรูปให้อัตโนมัติ ส่งไวแม้ใช้ 4G</div>
-          </label>
-          <div id="photoPreviewWrap" class="photo-preview-wrap">
-            <img id="photoPreviewImg" alt="ภาพอาการเสียที่แนบ">
-            <div><button type="button" class="photo-rm" onclick="removePhoto()">× ลบรูปที่แนบ</button></div>
-          </div>
-        </div>
-        <button type="submit" id="btnSubmitTicket" class="btn-submit">ส่งใบแจ้งซ่อมและรับบัตรคิว</button>
-      </form>
-    </section>
-    <section id="panelTrack" class="hidden">
-      <div class="card">
-        <div class="sec-title"><span>ค้นหาคิวงานของคุณ</span></div>
-        <div class="row-2">
-          <input type="search" id="inpTrackQuery" placeholder="พิมพ์รหัสพนักงาน หรือเลขคิว (LNG-...)" onkeydown="if(event.key==='Enter'){event.preventDefault();loadMyTickets();}">
-          <button type="button" class="btn-lookup" onclick="loadMyTickets()">ค้นหา</button>
-        </div>
-      </div>
-      <div id="myTicketsContainer"></div>
-    </section>
-  </main>
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyjrk8MeOVboSfmlTJWA5_t-xPjdL8IWxE8xwtaPWNXOYZ97Ds1595RNcnNzRcEKmY/exec';
-    const STORAGE_EMP = 'pttlng_portal_emp_v1';
-    const STORAGE_CONTACT = 'pttlng_portal_contact_v1';
-    const STORAGE_LAST_TICKET = 'pttlng_portal_last_ticket_v1';
-    const QUICK_LOCATIONS = ['Admin fl.1', 'Admin fl.2', 'Admin fl.3', 'CCR', 'Lab', 'Fire station', 'อื่นๆ'];
-    const CATEGORIES = [
-      { id: 'เครื่องพิมพ์ / สแกนเนอร์', icon: '🖨️', label: 'เครื่องพิมพ์ / สแกน' },
-      { id: 'คอมพิวเตอร์ / โน้ตบุ๊ก', icon: '💻', label: 'คอมฯ / โน้ตบุ๊ก' },
-      { id: 'อินเทอร์เน็ต / Wi-Fi', icon: '📶', label: 'อินเทอร์เน็ต / Wi-Fi' },
-      { id: 'อีเมล / MS 365 / OneDrive', icon: '📧', label: 'เมล / Office / OneDrive' },
-      { id: 'ระบบ SAP / D-ESS / แอปองค์กร', icon: '🧩', label: 'SAP / D-ESS / แอปงาน' },
-      { id: 'ห้องประชุม / จอภาพ / ไมค์', icon: '📽️', label: 'ห้องประชุม / จอ / ไมค์' },
-      { id: 'บัญชี / รหัสผ่าน / สิทธิ์', icon: '🔐', label: 'บัญชี / รหัสผ่าน' },
-      { id: 'อื่นๆ', icon: '🔧', label: 'ปัญหาอื่นๆ' }
-    ];
-    let PORTAL = null, verifiedEmp = null, selectedDevice = '', selectedCategory = CATEGORIES[0].id, selectedUrgency = 'ปกติ', photoBase64 = '', lookupTimer = null;
-    const ratingDraft = {};
+    <div id="helpMsgs" class="help-msgs"></div>
+    <div class="help-topics">
+      <button type="button" class="h-chip" onclick="askHelpTopic('printer')">🖨️ ปริ้นไม่ออก</button>
+      <button type="button" class="h-chip" onclick="askHelpTopic('wifi')">📶 Wi-Fi / เน็ต</button>
+      <button type="button" class="h-chip" onclick="askHelpTopic('onedrive')">☁️ OneDrive</button>
+      <button type="button" class="h-chip" onclick="askHelpTopic('ess')">🧾 D-ESS ป็อปอัป</button>
+      <button type="button" class="h-chip" onclick="askHelpTopic('outlook')">📧 Outlook</button>
+      <button type="button" class="h-chip" onclick="askHelpTopic('onsite')">🟢 สถานะออนไซต์</button>
+    </div>
+    <form class="help-inbar" onsubmit="submitHelpInput(event)">
+      <input type="text" id="inpHelpChat" placeholder="พิมพ์อาการสั้นๆ เช่น ปริ้นไม่ได้, ไวไฟหลุด..." autocomplete="off">
+      <button type="submit" class="help-send">ส่ง</button>
+    </form>
+  </div>
+</div>
 
-    function apiCall(action, payload) {
-      return fetch(API_URL, {
-        method: 'POST', credentials: 'omit', redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: action, payload: payload || null })
-      }).then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-        .then(function (json) { if (!json || !json.ok) throw new Error((json && json.error) || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ'); return json.data; });
-    }
-    function safeGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-    function safeSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+<div id="toast" class="toast"></div>
+<div id="receiptModal" class="modal-bg">
+<div class="modal-card">
+<div style="font-size:40px;">✅</div>
+<h2 style="margin:6px 0 2px;font-size:20px;">รับเรื่องแจ้งซ่อมแล้ว!</h2>
+<div style="font-size:13px;color:var(--muted);">กรุณาจำหรือแคปหมายเลขคิวด้านล่างไว้ติดตามงาน</div>
+<div class="receipt-code" id="rcTicketId">LNG-0000-001</div>
+<div id="rcQueuePos" style="font-size:14px;font-weight:700;color:var(--primary);"></div>
+<div class="receipt-meta" id="rcMeta"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+<button type="button" class="btn-lookup" onclick="closeReceipt(false)">ปิดหน้าต่าง</button>
+<button type="button" class="btn-submit" style="padding:11px;font-size:14px;" onclick="closeReceipt(true)">ติดตามคิวนี้</button>
+</div>
+</div>
+</div>
+<header class="hero">
+<div class="hero-inner">
+<div class="hero-top">
+<div>
+<div class="hero-badge">PTTLNG IT Service Desk</div>
+<h1>ระบบแจ้งซ่อมและรับคิวงาน IT</h1>
+<p>แจ้งปัญหาออนไลน์ ตรวจสอบสถานะออนไซต์ และติดตามคิวได้ทันที</p>
+</div>
+<button type="button" class="refresh-btn" onclick="loadPortalInfo(true)">↻ อัปเดต</button>
+</div>
+</div>
+</header>
+<main class="wrap">
+<section class="status-card">
+<div class="status-head">
+<div class="status-left">
+<span id="statusDot" class="pulse-dot free"></span>
+<div>
+<div style="font-size:11.5px;color:var(--muted);font-weight:700;">สถานะเจ้าหน้าที่ออนไซต์ตอนนี้</div>
+<div id="statusTitle" class="status-title free">กำลังตรวจสอบสถานะ...</div>
+</div>
+</div>
+<div id="queuePill" class="queue-pill">คิวรอ - คิว</div>
+</div>
+<div id="statusDetail" class="status-detail">กำลังเชื่อมต่อเซิร์ฟเวอร์...</div>
+<div id="queuePreviewBox" class="queue-preview hidden"></div>
+<div id="slaStrip" class="sla-strip hidden"></div>
+</section>
+<nav class="tabs">
+<button id="tabReport" class="tab-btn active" type="button" onclick="switchTab('report')">🛠️ แจ้งซ่อม / รับคิว</button>
+<button id="tabTrack" class="tab-btn" type="button" onclick="switchTab('track')">🔍 ติดตามคิวของฉัน</button>
+</nav>
+<section id="panelReport">
+<form id="ticketForm" onsubmit="submitTicket(event)">
+<div class="card">
+<div class="sec-title"><span>1. ข้อมูลผู้แจ้ง <span class="req">*</span></span></div>
+<div class="row-2">
+<input type="text" id="inpEmpId" inputmode="numeric" placeholder="รหัสพนักงาน (เช่น 560002)" oninput="onEmpIdInput()">
+<button type="button" class="btn-lookup" onclick="lookupEmployee()">ตรวจสอบ</button>
+</div>
+<div id="empVerified" class="emp-verified">
+<div id="empVName" class="emp-v-name"></div>
+<div id="empVDevices" class="dev-list"></div>
+</div>
+<div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+<div>
+<input type="text" id="inpCustomName" placeholder="ชื่อผู้แจ้ง (กรณีไม่พบ/เครื่องส่วนกลาง)">
+</div>
+<div>
+<input type="tel" id="inpContact" placeholder="เบอร์ติดต่อ / เบอร์ต่อภายใน">
+</div>
+</div>
+<div class="helper-note">ระบบจะจำรหัสพนักงานและเบอร์ติดต่อไว้ในมือถือให้ เพื่อความสะดวกครั้งถัดไป</div>
+</div>
+<div class="card">
+<div class="sec-title"><span>2. สถานที่พบปัญหา <span class="req">*</span></span></div>
+<div id="locChips" class="chip-wrap"></div>
+<select id="selLocation" required onchange="onLocationChange()">
+<option value="">-- เลือกสถานที่ --</option>
+</select>
+<div id="extraLocWrap" class="hidden" style="margin-top:8px;">
+<input type="text" id="inpExtraLoc" placeholder="ระบุจุดย่อยเพิ่มเติม เช่น CCR T2, Instrument, ห้องประชุม...">
+</div>
+</div>
+<div class="card">
+<div class="sec-title"><span>3. หมวดปัญหา <span class="req">*</span></span></div>
+<div id="catGrid" class="cat-grid"></div>
+</div>
+<div class="card">
+<div class="sec-title"><span>4. ความเร่งด่วน <span class="req">*</span></span></div>
+<div class="urg-grid" style="margin-bottom:14px;">
+<button type="button" class="urg-btn active" data-val="ปกติ" onclick="pickUrgency('ปกติ')">🔵 ปกติ</button>
+<button type="button" class="urg-btn" data-val="ด่วน" onclick="pickUrgency('ด่วน')">🟠 ด่วน</button>
+<button type="button" class="urg-btn" data-val="ด่วนมาก" onclick="pickUrgency('ด่วนมาก')">🔴 ด่วนมาก</button>
+</div>
+<div class="sec-title"><span>5. รายละเอียดอาการ <span class="req">*</span></span></div>
+<textarea id="inpDetail" required placeholder="อธิบายอาการที่พบสั้นๆ เช่น พิมพ์เอกสารไม่ออก, เปิดไฟล์ SAP ไม่ได้, Wi-Fi หลุด..."></textarea>
+<div class="sec-title" style="margin-top:14px;"><span>6. แนบรูปภาพอาการเสีย (ไม่บังคับ · 1 รูป)</span></div>
+<label class="photo-box" for="inpPhoto">
+<input type="file" id="inpPhoto" accept="image/*" onchange="onPhotoSelected(event)">
+<div class="photo-lbl">📷 แตะเพื่อถ่ายรูป หรือเลือกรูปจากเครื่อง</div>
+<div class="photo-sub">ระบบย่อขนาดรูปให้อัตโนมัติ ส่งไวแม้ใช้ 4G</div>
+</label>
+<div id="photoPreviewWrap" class="photo-preview-wrap">
+<img id="photoPreviewImg" alt="ภาพอาการเสียที่แนบ">
+<div><button type="button" class="photo-rm" onclick="removePhoto()">× ลบรูปที่แนบ</button></div>
+</div>
+</div>
+<button type="submit" id="btnSubmitTicket" class="btn-submit">ส่งใบแจ้งซ่อมและรับบัตรคิว</button>
+</form>
+</section>
+<section id="panelTrack" class="hidden">
+<div class="card">
+<div class="sec-title"><span>ค้นหาคิวงานของคุณ</span></div>
+<div class="row-2">
+<input type="search" id="inpTrackQuery" placeholder="พิมพ์รหัสพนักงาน หรือเลขคิว (LNG-...)" onkeydown="if(event.key==='Enter'){event.preventDefault();loadMyTickets();}">
+<button type="button" class="btn-lookup" onclick="loadMyTickets()">ค้นหา</button>
+</div>
+</div>
+<div id="myTicketsContainer"></div>
+</section>
+</main>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbyjrk8MeOVboSfmlTJWA5_t-xPjdL8IWxE8xwtaPWNXOYZ97Ds1595RNcnNzRcEKmY/exec';
+const STORAGE_EMP = 'pttlng_portal_emp_v1';
+const STORAGE_CONTACT = 'pttlng_portal_contact_v1';
+const STORAGE_LAST_TICKET = 'pttlng_portal_last_ticket_v1';
+const QUICK_LOCATIONS = ['Admin fl.1', 'Admin fl.2', 'Admin fl.3', 'CCR', 'Lab', 'Fire station', 'อื่นๆ'];
+const CATEGORIES = [
+{ id: 'เครื่องพิมพ์ / สแกนเนอร์', icon: '🖨️', label: 'เครื่องพิมพ์ / สแกน' },
+{ id: 'คอมพิวเตอร์ / โน้ตบุ๊ก', icon: '💻', label: 'คอมฯ / โน้ตบุ๊ก' },
+{ id: 'อินเทอร์เน็ต / Wi-Fi', icon: '📶', label: 'อินเทอร์เน็ต / Wi-Fi' },
+{ id: 'อีเมล / MS 365 / OneDrive', icon: '📧', label: 'เมล / Office / OneDrive' },
+{ id: 'ระบบ SAP / D-ESS / แอปองค์กร', icon: '🧩', label: 'SAP / D-ESS / แอปงาน' },
+{ id: 'ห้องประชุม / จอภาพ / ไมค์', icon: '📽️', label: 'ห้องประชุม / จอ / ไมค์' },
+{ id: 'บัญชี / รหัสผ่าน / สิทธิ์', icon: '🔐', label: 'บัญชี / รหัสผ่าน' },
+{ id: 'อื่นๆ', icon: '🔧', label: 'ปัญหาอื่นๆ' }
+];
+let PORTAL = null;
+let verifiedEmp = null;
+let selectedDevice = '';
+let selectedCategory = CATEGORIES[0].id;
+let selectedUrgency = 'ปกติ';
+let photoBase64 = '';
+let lookupTimer = null;
+let lastReceiptTicketId = '';
+const ratingDraft = {};
+function apiCall(action, payload) {
+return fetch(API_URL, {
+method: 'POST',
+credentials: 'omit',
+redirect: 'follow',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify({ action: action, payload: payload || null })
+}).then(function (res) {
+if (!res.ok) throw new Error('HTTP ' + res.status);
+return res.json();
+}).then(function (json) {
+if (!json || !json.ok) throw new Error((json && json.error) || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ');
+return json.data;
+});
+}
+function safeGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function safeSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+window.addEventListener('DOMContentLoaded', function () {
+renderCategories();
+const savedEmp = safeGet(STORAGE_EMP);
+const savedContact = safeGet(STORAGE_CONTACT);
+if (savedEmp) {
+document.getElementById('inpEmpId').value = savedEmp;
+document.getElementById('inpTrackQuery').value = savedEmp;
+lookupEmployee(true);
+} else {
+const lastT = safeGet(STORAGE_LAST_TICKET);
+if (lastT) document.getElementById('inpTrackQuery').value = lastT;
+}
+if (savedContact) document.getElementById('inpContact').value = savedContact;
+loadPortalInfo(false);
+});
+function loadPortalInfo(showFeedback) {
+apiCall('getPublicPortalInfo')
+.then(function (data) {
+PORTAL = data;
+renderOnsiteStatus(data);
+renderLocations(data.locations || []);
+const params = new URLSearchParams(window.location.search);
+const preLoc = params.get('loc');
+if (preLoc && !document.getElementById('selLocation').value) pickLocation(preLoc);
+if (showFeedback) showToast('อัปเดตสถานะล่าสุดแล้ว', 'success');
+})
+.catch(function (err) {
+document.getElementById('statusDetail').textContent = 'โหลดสถานะไม่สำเร็จ: ' + (err.message || String(err));
+});
+}
+function renderOnsiteStatus(data) {
+const st = data.onsite || { state: 'free', label: 'พร้อมให้บริการ', detail: '' };
+document.getElementById('statusDot').className = 'pulse-dot ' + st.state;
+const title = document.getElementById('statusTitle');
+title.className = 'status-title ' + st.state;
+title.textContent = st.label;
+const detail = document.getElementById('statusDetail');
+detail.className = 'status-detail ' + st.state;
+detail.textContent = st.detail || '';
+document.getElementById('queuePill').textContent = 'คิวรอ ' + (data.waitingCount || 0) + ' คิว';
+const qpBox = document.getElementById('queuePreviewBox');
+const activeJobs = st.activeJobs || [];
+const waiting = data.waitingPreview || [];
+if (activeJobs.length || waiting.length) {
+let html = '<div class="qp-title"><span>รายการงานปัจจุบันและคิวที่รอก่อนหน้า (ไม่แสดงชื่อผู้แจ้ง)</span><span>อัปเดต ' + escapeHtml(data.serverTime || '') + '</span></div>';
+activeJobs.forEach(function (j) {
+html += '<div class="qp-row"><span class="qp-num active">กำลังทำ</span><span class="qp-text"><strong>' +
+escapeHtml(j.location) + '</strong> · ' + escapeHtml(j.category) + ' — ' + escapeHtml(j.shortDetail) + '</span></div>';
+});
+waiting.forEach(function (w) {
+const uTag = w.urgency === 'ด่วนมาก' ? '🔴 ' : (w.urgency === 'ด่วน' ? '🟠 ' : '');
+html += '<div class="qp-row"><span class="qp-num">คิว #' + w.queuePos + '</span><span class="qp-text">' +
+uTag + '<strong>' + escapeHtml(w.location) + '</strong> · ' + escapeHtml(w.category) + ' — ' + escapeHtml(w.shortDetail) + '</span></div>';
+});
+qpBox.innerHTML = html;
+qpBox.classList.remove('hidden');
+} else {
+qpBox.classList.add('hidden');
+}
+const sla = data.slaSummary || {};
+const strip = document.getElementById('slaStrip');
+const parts = [];
+if (sla.avgResponseMins !== null && sla.avgResponseMins !== undefined) parts.push('⚡ รับงานเฉลี่ย ' + sla.avgResponseMins + ' นาที');
+if (sla.avgCsat) parts.push('⭐ ความพึงพอใจ ' + sla.avgCsat + '/5 (' + sla.csatCount + ' รีวิว)');
+if (parts.length) {
+strip.innerHTML = parts.map(function (p) { return '<span>' + escapeHtml(p) + '</span>'; }).join('');
+strip.classList.remove('hidden');
+} else {
+strip.classList.add('hidden');
+}
+}
+function renderLocations(locs) {
+const sel = document.getElementById('selLocation');
+const prev = sel.value;
+sel.innerHTML = '<option value="">-- เลือกสถานที่ --</option>' +
+locs.map(function (l) { return '<option value="' + escapeAttr(l) + '">' + escapeHtml(l) + '</option>'; }).join('');
+if (prev) sel.value = prev;
+const quick = QUICK_LOCATIONS.filter(function (l) { return locs.indexOf(l) >= 0; });
+document.getElementById('locChips').innerHTML = quick.map(function (l) {
+const act = sel.value === l ? ' active' : '';
+return '<button type="button" class="chip' + act + '" onclick="pickLocation(\'' + escapeJs(l) + '\')">' + escapeHtml(l) + '</button>';
+}).join('');
+}
+function pickLocation(loc) { document.getElementById('selLocation').value = loc; onLocationChange(); }
+function onLocationChange() {
+const val = document.getElementById('selLocation').value;
+document.querySelectorAll('#locChips .chip').forEach(function (b) { b.classList.toggle('active', b.textContent === val); });
+const showExtra = (val === 'อื่นๆ' || val === 'CCR');
+document.getElementById('extraLocWrap').classList.toggle('hidden', !showExtra);
+if (!showExtra) document.getElementById('inpExtraLoc').value = '';
+}
+function renderCategories() {
+document.getElementById('catGrid').innerHTML = CATEGORIES.map(function (c) {
+const act = c.id === selectedCategory ? ' active' : '';
+return '<button type="button" class="cat-btn' + act + '" onclick="pickCategory(\'' + escapeJs(c.id) + '\')">' +
+'<span class="cat-ico">' + c.icon + '</span><span>' + escapeHtml(c.label) + '</span></button>';
+}).join('');
+}
+function pickCategory(catId) { selectedCategory = catId; renderCategories(); }
+function pickUrgency(val) {
+selectedUrgency = val;
+document.querySelectorAll('.urg-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-val') === val); });
+}
+function onEmpIdInput() {
+const v = document.getElementById('inpEmpId').value.trim();
+clearTimeout(lookupTimer);
+if (v.length < 5) {
+verifiedEmp = null; selectedDevice = '';
+document.getElementById('empVerified').classList.remove('show');
+return;
+}
+if (v.length >= 6) lookupTimer = setTimeout(function () { lookupEmployee(true); }, 350);
+}
+function lookupEmployee(silent) {
+const empId = document.getElementById('inpEmpId').value.trim();
+if (!empId) { if (!silent) showToast('กรุณากรอกรหัสพนักงานก่อนครับ', 'error'); return; }
+apiCall('lookupEmployeePublic', { empId: empId })
+.then(function (res) {
+if (res && res.found) {
+verifiedEmp = res;
+selectedDevice = res.devices && res.devices.length ? res.devices[0].device : '';
+document.getElementById('empVName').textContent = '✓ ' + res.name + ' (' + res.empId + ')';
+const devEl = document.getElementById('empVDevices');
+devEl.innerHTML = (res.devices && res.devices.length)
+? res.devices.map(function (d, i) {
+const act = i === 0 ? ' active' : '';
+return '<button type="button" class="dev-btn' + act + '" onclick="pickEmpDevice(\'' + escapeJs(d.device) + '\', this)">' +
+'<span>💻 ' + escapeHtml(d.device) + '</span><span class="dev-mod">' + escapeHtml(d.model) + '</span></button>';
+}).join('') : '';
+document.getElementById('empVerified').classList.add('show');
+} else {
+verifiedEmp = null; selectedDevice = '';
+document.getElementById('empVerified').classList.remove('show');
+if (!silent) showToast('ไม่พบรหัสพนักงานนี้ สามารถกรอกชื่อผู้แจ้งด้านล่างแทนได้ครับ', 'error');
+}
+}).catch(function () {});
+}
+function pickEmpDevice(dev, el) {
+selectedDevice = dev;
+document.querySelectorAll('#empVDevices .dev-btn').forEach(function (b) { b.classList.remove('active'); });
+if (el) el.classList.add('active');
+}
+function onPhotoSelected(e) {
+const file = e.target.files && e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function (ev) {
+const img = new Image();
+img.onload = function () {
+const maxDim = 1024;
+let w = img.width, h = img.height;
+if (w > maxDim || h > maxDim) {
+if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+else { w = Math.round(w * maxDim / h); h = maxDim; }
+}
+const canvas = document.createElement('canvas');
+canvas.width = w; canvas.height = h;
+canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+photoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+document.getElementById('photoPreviewImg').src = photoBase64;
+document.getElementById('photoPreviewWrap').classList.add('show');
+};
+img.src = ev.target.result;
+};
+reader.readAsDataURL(file);
+}
+function removePhoto() {
+photoBase64 = '';
+document.getElementById('inpPhoto').value = '';
+document.getElementById('photoPreviewWrap').classList.remove('show');
+}
+function submitTicket(e) {
+e.preventDefault();
+const empId = document.getElementById('inpEmpId').value.trim();
+const customName = document.getElementById('inpCustomName').value.trim();
+const contact = document.getElementById('inpContact').value.trim();
+const location = document.getElementById('selLocation').value;
+const extraLocation = document.getElementById('inpExtraLoc').value.trim();
+const detail = document.getElementById('inpDetail').value.trim();
+const finalName = customName || (verifiedEmp ? verifiedEmp.name : '');
+if (!empId && !finalName) { showToast('กรุณากรอกรหัสพนักงาน หรือชื่อผู้แจ้งครับ', 'error'); return; }
+if (!location || !detail) { showToast('กรุณาเลือกสถานที่และกรอกรายละเอียดอาการครับ', 'error'); return; }
+if (empId) safeSet(STORAGE_EMP, empId);
+if (contact) safeSet(STORAGE_CONTACT, contact);
+const btn = document.getElementById('btnSubmitTicket');
+btn.disabled = true;
+btn.textContent = photoBase64 ? 'กำลังอัปโหลดรูปและออกบัตรคิว...' : 'กำลังบันทึกและออกบัตรคิว...';
+apiCall('submitPublicTicket', {
+empId: empId, name: finalName, device: selectedDevice, contact: contact,
+location: location, extraLocation: extraLocation, category: selectedCategory,
+urgency: selectedUrgency, detail: detail, photoBase64: photoBase64
+}).then(function (res) {
+btn.disabled = false;
+btn.textContent = 'ส่งใบแจ้งซ่อมและรับบัตรคิว';
+const t = res.ticket;
+lastReceiptTicketId = t.ticketId;
+safeSet(STORAGE_LAST_TICKET, t.ticketId);
+document.getElementById('inpTrackQuery').value = empId || t.ticketId;
+if (res.portalInfo) { PORTAL = res.portalInfo; renderOnsiteStatus(res.portalInfo); }
+document.getElementById('rcTicketId').textContent = t.ticketId;
+document.getElementById('rcQueuePos').textContent = 'ลำดับคิวปัจจุบัน: คิวที่ ' + (t.queuePos || 1);
+document.getElementById('rcMeta').innerHTML =
+'<div><strong>ผู้แจ้ง:</strong> ' + escapeHtml(t.name) + (t.device ? ' (' + escapeHtml(t.device) + ')' : '') + '</div>' +
+'<div><strong>สถานที่:</strong> ' + escapeHtml(t.location) + ' · <strong>ระดับ:</strong> ' + escapeHtml(t.urgency) + '</div>' +
+'<div><strong>หมวด:</strong> ' + escapeHtml(t.category) + '</div>' +
+'<div><strong>อาการ:</strong> ' + escapeHtml(t.detail) + '</div>';
+document.getElementById('receiptModal').classList.add('show');
+document.getElementById('inpDetail').value = '';
+document.getElementById('inpExtraLoc').value = '';
+pickUrgency('ปกติ');
+removePhoto();
+}).catch(function (err) {
+btn.disabled = false;
+btn.textContent = 'ส่งใบแจ้งซ่อมและรับบัตรคิว';
+showToast('ส่งแจ้งซ่อมไม่สำเร็จ: ' + (err.message || String(err)), 'error');
+});
+}
+function closeReceipt(goTrack) {
+document.getElementById('receiptModal').classList.remove('show');
+if (goTrack) switchTab('track');
+}
+function switchTab(tab) {
+const isRep = tab === 'report';
+document.getElementById('tabReport').classList.toggle('active', isRep);
+document.getElementById('tabTrack').classList.toggle('active', !isRep);
+document.getElementById('panelReport').classList.toggle('hidden', !isRep);
+document.getElementById('panelTrack').classList.toggle('hidden', isRep);
+if (!isRep && document.getElementById('inpTrackQuery').value.trim()) loadMyTickets();
+}
+function loadMyTickets() {
+const q = document.getElementById('inpTrackQuery').value.trim();
+const box = document.getElementById('myTicketsContainer');
+if (!q) {
+box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">กรอกรหัสพนักงาน หรือเลขคิว (LNG-...) เพื่อตรวจสอบสถานะ</div>';
+return;
+}
+box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">กำลังค้นหาคิวงานของคุณ...</div>';
+apiCall('getMyTickets', { query: q })
+.then(function (res) {
+if (res.portalInfo) renderOnsiteStatus(res.portalInfo);
+const list = res.tickets || [];
+if (!list.length) {
+box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">ไม่พบประวัติคิวงานสำหรับ "' + escapeHtml(q) + '"</div>';
+return;
+}
+box.innerHTML = list.map(renderMyTicketCard).join('');
+})
+.catch(function (err) {
+box.innerHTML = '<div class="card" style="color:#B91C1C;text-align:center;">ค้นหาไม่สำเร็จ: ' + escapeHtml(err.message || String(err)) + '</div>';
+});
+}
+function renderMyTicketCard(t) {
+const st = t.status;
+const badgeCls = st === 'ปิดงานแล้ว' ? 'done' : (st === 'กำลังดำเนินการ' ? 'active' : (st === 'ยกเลิก' ? 'cancel' : 'wait'));
+const s1 = st === 'ยกเลิก' ? '' : (st === 'รอรับงาน' ? 'curr' : 'done');
+const s2 = st === 'กำลังดำเนินการ' ? 'curr' : (st === 'ปิดงานแล้ว' ? 'done' : '');
+const s3 = st === 'ปิดงานแล้ว' ? 'done' : '';
+let slaHtml = '';
+const chips = [];
+if (t.queuePos && st === 'รอรับงาน') chips.push('⏳ ลำดับคิวที่ ' + t.queuePos);
+if (t.responseMins !== null && t.responseMins !== undefined) chips.push('⚡ รับงานใน ' + t.responseMins + ' นาที');
+if (t.resolutionMins !== null && t.resolutionMins !== undefined) chips.push('✅ ปิดงานใน ' + t.resolutionMins + ' นาที');
+if (t.hasPhoto) chips.push('📷 แนบรูปแล้ว');
+if (chips.length) slaHtml = '<div class="sla-chips">' + chips.map(function (c) { return '<span class="sla-chip">' + escapeHtml(c) + '</span>'; }).join('') + '</div>';
+let actionHtml = '';
+if (st === 'รอรับงาน') {
+actionHtml = '<button type="button" class="btn-cancel-q" onclick="cancelMyTicket(\'' + escapeJs(t.ticketId) + '\', \'' + escapeJs(t.empId) + '\')">× ยกเลิกคิวนี้ (แก้ไขได้เองแล้ว / แจ้งผิด)</button>';
+} else if (st === 'ปิดงานแล้ว') {
+if (t.csatRating) {
+const stars = '★'.repeat(t.csatRating) + '☆'.repeat(5 - t.csatRating);
+actionHtml = '<div class="csat-box" style="background:var(--green-bg);border-color:var(--green-bd);"><div style="color:#065F46;font-weight:700;">ขอบคุณสำหรับการประเมิน ' + stars + ' (' + t.csatRating + '/5)</div>' +
+(t.csatComment ? '<div style="font-size:12.5px;color:#047857;margin-top:3px;">"' + escapeHtml(t.csatComment) + '"</div>' : '') + '</div>';
+} else {
+const cur = ratingDraft[t.ticketId] || 0;
+let starBtns = '';
+for (let i = 1; i <= 5; i++) starBtns += '<button type="button" class="star-btn' + (i <= cur ? ' lit' : '') + '" onclick="setStar(\'' + escapeJs(t.ticketId) + '\', ' + i + ')">★</button>';
+actionHtml = '<div class="csat-box" id="csat-' + escapeAttr(t.ticketId) + '">' +
+'<div class="csat-title">⭐ ประเมินความพึงพอใจในการให้บริการ</div>' +
+'<div class="stars" id="stars-' + escapeAttr(t.ticketId) + '">' + starBtns + '</div>' +
+'<input type="text" id="cmt-' + escapeAttr(t.ticketId) + '" placeholder="ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)" style="margin-bottom:8px;font-size:14px;padding:8px 10px;">' +
+'<button type="button" class="btn-submit" style="padding:9px;font-size:14px;" onclick="submitRating(\'' + escapeJs(t.ticketId) + '\')">ส่งคะแนนประเมิน</button></div>';
+}
+}
+return '<div class="ticket-card">' +
+'<div class="tc-top"><div><div class="tc-id">' + escapeHtml(t.ticketId) + '</div><div class="tc-time">แจ้งเมื่อ ' + escapeHtml(t.createdAt) + '</div></div>' +
+'<span class="badge ' + badgeCls + '">' + escapeHtml(st) + '</span></div>' +
+'<div class="stepper"><div class="step-item ' + s1 + '"><div class="step-bar"></div>① รับแจ้ง</div><div class="step-item ' + s2 + '"><div class="step-bar"></div>② กำลังทำ</div><div class="step-item ' + s3 + '"><div class="step-bar"></div>③ เสร็จสิ้น</div></div>' +
+'<div style="font-size:14px;font-weight:700;color:var(--primary-dark);">📍 ' + escapeHtml(t.location) + ' · ' + escapeHtml(t.category) + '</div>' +
+'<div style="font-size:14px;margin-top:4px;">' + escapeHtml(t.detail) + '</div>' +
+(t.etaNote ? '<div class="eta-box"><strong>💬 อัปเดตจากเจ้าหน้าที่:</strong> ' + escapeHtml(t.etaNote) + '</div>' : '') +
+(t.solution ? '<div class="sol-box"><strong>✅ วิธีแก้ไข:</strong> ' + escapeHtml(t.solution) + '</div>' : '') +
+slaHtml + actionHtml + '</div>';
+}
+function cancelMyTicket(ticketId, empId) {
+if (!confirm('ยืนยันยกเลิกคิว ' + ticketId + ' ใช่ไหมครับ?')) return;
+apiCall('cancelPublicTicket', { ticketId: ticketId, empId: empId })
+.then(function () { showToast('ยกเลิกคิว ' + ticketId + ' เรียบร้อยแล้ว', 'success'); loadMyTickets(); })
+.catch(function (err) { showToast(err.message || String(err), 'error'); });
+}
+function setStar(ticketId, val) {
+ratingDraft[ticketId] = val;
+const box = document.getElementById('stars-' + ticketId);
+if (box) box.querySelectorAll('.star-btn').forEach(function (b, idx) { b.classList.toggle('lit', idx < val); });
+}
+function submitRating(ticketId) {
+const rating = ratingDraft[ticketId] || 0;
+if (!rating) { showToast('กรุณาแตะเลือกจำนวนดาว 1–5 ก่อนครับ', 'error'); return; }
+const comment = (document.getElementById('cmt-' + ticketId)?.value || '').trim();
+apiCall('ratePublicTicket', { ticketId: ticketId, rating: rating, comment: comment })
+.then(function () { showToast('ขอบคุณสำหรับการประเมิน ' + rating + ' ดาวครับ!', 'success'); loadMyTickets(); })
+.catch(function (err) { showToast(err.message || String(err), 'error'); });
+}
+let toastTimer = null;
+function showToast(msg, type) {
+const el = document.getElementById('toast');
+el.textContent = msg;
+el.className = 'toast show ' + (type || '');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+}
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function escapeAttr(s) { return escapeHtml(s); }
+function escapeJs(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, ''); }
 
-    window.addEventListener('DOMContentLoaded', function () {
-      renderCategories();
-      const savedEmp = safeGet(STORAGE_EMP), savedContact = safeGet(STORAGE_CONTACT);
-      if (savedEmp) {
-        document.getElementById('inpEmpId').value = savedEmp;
-        document.getElementById('inpTrackQuery').value = savedEmp;
-        lookupEmployee(true);
-      } else {
-        const lastT = safeGet(STORAGE_LAST_TICKET);
-        if (lastT) document.getElementById('inpTrackQuery').value = lastT;
-      }
-      if (savedContact) document.getElementById('inpContact').value = savedContact;
-      loadPortalInfo(false);
-    });
-
-    function loadPortalInfo(showFeedback) {
-      apiCall('getPublicPortalInfo').then(function (data) {
-        PORTAL = data;
-        renderOnsiteStatus(data);
-        renderLocations(data.locations || []);
-        const preLoc = new URLSearchParams(window.location.search).get('loc');
-        if (preLoc && !document.getElementById('selLocation').value) pickLocation(preLoc);
-        if (showFeedback) showToast('อัปเดตสถานะล่าสุดแล้ว', 'success');
-      }).catch(function (err) {
-        document.getElementById('statusDetail').textContent = 'โหลดสถานะไม่สำเร็จ: ' + (err.message || String(err));
-      });
-    }
-
-    function renderOnsiteStatus(data) {
-      const st = data.onsite || { state: 'free', label: 'พร้อมให้บริการ', detail: '' };
-      document.getElementById('statusDot').className = 'pulse-dot ' + st.state;
-      document.getElementById('statusTitle').className = 'status-title ' + st.state;
-      document.getElementById('statusDetail').className = 'status-detail ' + st.state;
-      document.getElementById('statusTitle').textContent = st.label;
-      document.getElementById('statusDetail').textContent = st.detail || '';
-      document.getElementById('queuePill').textContent = 'คิวรอ ' + (data.waitingCount || 0) + ' คิว';
-
-      const qpBox = document.getElementById('queuePreviewBox');
-      const activeJobs = st.activeJobs || [], waiting = data.waitingPreview || [];
-      if (activeJobs.length || waiting.length) {
-        let html = '<div class="qp-title"><span>งานที่กำลังดูแลและคิวที่รอก่อนหน้า (ไม่แสดงชื่อผู้แจ้ง)</span><span>อัปเดต ' + escapeHtml(data.serverTime || '') + '</span></div>';
-        activeJobs.forEach(function (j) {
-          html += '<div class="qp-row"><span class="qp-num active">กำลังทำ</span><span class="qp-text"><strong>' + escapeHtml(j.location) + '</strong> · ' + escapeHtml(j.category) + ' — ' + escapeHtml(j.shortDetail) + '</span></div>';
-        });
-        waiting.forEach(function (w) {
-          const uTag = w.urgency === 'ด่วนมาก' ? '🔴 ' : (w.urgency === 'ด่วน' ? '🟠 ' : '');
-          html += '<div class="qp-row"><span class="qp-num">คิว #' + w.queuePos + '</span><span class="qp-text">' + uTag + '<strong>' + escapeHtml(w.location) + '</strong> · ' + escapeHtml(w.category) + ' — ' + escapeHtml(w.shortDetail) + '</span></div>';
-        });
-        qpBox.innerHTML = html;
-        qpBox.classList.remove('hidden');
-      } else { qpBox.classList.add('hidden'); }
-
-      const sla = data.slaSummary || {}, strip = document.getElementById('slaStrip'), parts = [];
-      if (sla.avgResponseMins !== null && sla.avgResponseMins !== undefined) parts.push('⚡ รับงานเฉลี่ย ' + sla.avgResponseMins + ' นาที');
-      if (sla.avgCsat) parts.push('⭐ ความพึงพอใจ ' + sla.avgCsat + '/5 (' + sla.csatCount + ' รีวิว)');
-      if (parts.length) { strip.innerHTML = parts.map(function (p) { return '<span>' + escapeHtml(p) + '</span>'; }).join(''); strip.classList.remove('hidden'); }
-      else strip.classList.add('hidden');
-    }
-
-    function renderLocations(locs) {
-      const sel = document.getElementById('selLocation'), prev = sel.value;
-      sel.innerHTML = '<option value="">-- เลือกสถานที่ --</option>' + locs.map(function (l) { return '<option value="' + escapeAttr(l) + '">' + escapeHtml(l) + '</option>'; }).join('');
-      if (prev) sel.value = prev;
-      const quick = QUICK_LOCATIONS.filter(function (l) { return locs.indexOf(l) >= 0; });
-      document.getElementById('locChips').innerHTML = quick.map(function (l) {
-        return '<button type="button" class="chip' + (sel.value === l ? ' active' : '') + '" onclick="pickLocation(\'' + escapeJs(l) + '\')">' + escapeHtml(l) + '</button>';
-      }).join('');
-    }
-    function pickLocation(loc) { document.getElementById('selLocation').value = loc; onLocationChange(); }
-    function onLocationChange() {
-      const val = document.getElementById('selLocation').value;
-      document.querySelectorAll('#locChips .chip').forEach(function (b) { b.classList.toggle('active', b.textContent === val); });
-      const showExtra = (val === 'อื่นๆ' || val === 'CCR');
-      document.getElementById('extraLocWrap').classList.toggle('hidden', !showExtra);
-      if (!showExtra) document.getElementById('inpExtraLoc').value = '';
-    }
-    function renderCategories() {
-      document.getElementById('catGrid').innerHTML = CATEGORIES.map(function (c) {
-        return '<button type="button" class="cat-btn' + (c.id === selectedCategory ? ' active' : '') + '" onclick="pickCategory(\'' + escapeJs(c.id) + '\')"><span class="cat-ico">' + c.icon + '</span><span>' + escapeHtml(c.label) + '</span></button>';
-      }).join('');
-    }
-    function pickCategory(catId) { selectedCategory = catId; renderCategories(); }
-    function pickUrgency(val) { selectedUrgency = val; document.querySelectorAll('.urg-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-val') === val); }); }
-
-    function onEmpIdInput() {
-      const v = document.getElementById('inpEmpId').value.trim();
-      clearTimeout(lookupTimer);
-      if (v.length < 5) { verifiedEmp = null; selectedDevice = ''; document.getElementById('empVerified').classList.remove('show'); return; }
-      if (v.length >= 6) lookupTimer = setTimeout(function () { lookupEmployee(true); }, 350);
-    }
-
-    function lookupEmployee(silent) {
-      const empId = document.getElementById('inpEmpId').value.trim();
-      if (!empId) { if (!silent) showToast('กรุณากรอกรหัสพนักงานก่อนครับ', 'error'); return; }
-      apiCall('lookupEmployeePublic', { empId: empId }).then(function (res) {
-        if (res && res.found) {
-          verifiedEmp = res;
-          selectedDevice = res.devices && res.devices.length ? res.devices[0].device : '';
-          document.getElementById('empVName').textContent = '✓ ' + res.name + ' (' + res.empId + ')';
-          const devEl = document.getElementById('empVDevices');
-          devEl.innerHTML = (res.devices || []).map(function (d, i) {
-            return '<button type="button" class="dev-btn' + (i === 0 ? ' active' : '') + '" onclick="pickEmpDevice(\'' + escapeJs(d.device) + '\', this)"><span>💻 ' + escapeHtml(d.device) + '</span><span class="dev-mod">' + escapeHtml(d.model) + '</span></button>';
-          }).join('');
-          document.getElementById('empVerified').classList.add('show');
-        } else {
-          verifiedEmp = null; selectedDevice = '';
-          document.getElementById('empVerified').classList.remove('show');
-          if (!silent) showToast('ไม่พบรหัสพนักงานนี้ สามารถกรอกชื่อผู้แจ้งด้านล่างแทนได้ครับ', 'error');
-        }
-      }).catch(function () {});
-    }
-    function pickEmpDevice(dev, el) {
-      selectedDevice = dev;
-      document.querySelectorAll('#empVDevices .dev-btn').forEach(function (b) { b.classList.remove('active'); });
-      if (el) el.classList.add('active');
-    }
-
-    function onPhotoSelected(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          const maxDim = 1024;
-          let w = img.width, h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else { w = Math.round(w * maxDim / h); h = maxDim; }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          photoBase64 = canvas.toDataURL('image/jpeg', 0.72);
-          document.getElementById('photoPreviewImg').src = photoBase64;
-          document.getElementById('photoPreviewWrap').classList.add('show');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-    function removePhoto() { photoBase64 = ''; document.getElementById('inpPhoto').value = ''; document.getElementById('photoPreviewWrap').classList.remove('show'); }
-
-    function submitTicket(e) {
-      e.preventDefault();
-      const empId = document.getElementById('inpEmpId').value.trim(), customName = document.getElementById('inpCustomName').value.trim();
-      const contact = document.getElementById('inpContact').value.trim(), location = document.getElementById('selLocation').value;
-      const extraLocation = document.getElementById('inpExtraLoc').value.trim(), detail = document.getElementById('inpDetail').value.trim();
-      const finalName = customName || (verifiedEmp ? verifiedEmp.name : '');
-      if (!empId && !finalName) { showToast('กรุณากรอกรหัสพนักงาน หรือชื่อผู้แจ้งครับ', 'error'); return; }
-      if (!location || !detail) { showToast('กรุณาเลือกสถานที่และกรอกรายละเอียดอาการครับ', 'error'); return; }
-      if (empId) safeSet(STORAGE_EMP, empId);
-      if (contact) safeSet(STORAGE_CONTACT, contact);
-
-      const btn = document.getElementById('btnSubmitTicket');
-      btn.disabled = true;
-      btn.textContent = photoBase64 ? 'กำลังอัปโหลดรูปและออกบัตรคิว...' : 'กำลังบันทึกและออกบัตรคิว...';
-
-      apiCall('submitPublicTicket', {
-        empId: empId, name: finalName, device: selectedDevice, contact: contact,
-        location: location, extraLocation: extraLocation, category: selectedCategory,
-        urgency: selectedUrgency, detail: detail, photoBase64: photoBase64
-      }).then(function (res) {
-        btn.disabled = false; btn.textContent = 'ส่งใบแจ้งซ่อมและรับบัตรคิว';
-        const t = res.ticket;
-        safeSet(STORAGE_LAST_TICKET, t.ticketId);
-        document.getElementById('inpTrackQuery').value = empId || t.ticketId;
-        if (res.portalInfo) { PORTAL = res.portalInfo; renderOnsiteStatus(res.portalInfo); }
-        document.getElementById('rcTicketId').textContent = t.ticketId;
-        document.getElementById('rcQueuePos').textContent = 'ลำดับคิวปัจจุบัน: คิวที่ ' + (t.queuePos || 1);
-        document.getElementById('rcMeta').innerHTML =
-          '<div><strong>ผู้แจ้ง:</strong> ' + escapeHtml(t.name) + (t.device ? ' (' + escapeHtml(t.device) + ')' : '') + '</div>' +
-          '<div><strong>สถานที่:</strong> ' + escapeHtml(t.location) + ' · <strong>ระดับ:</strong> ' + escapeHtml(t.urgency) + '</div>' +
-          '<div><strong>หมวด:</strong> ' + escapeHtml(t.category) + '</div>' +
-          '<div><strong>อาการ:</strong> ' + escapeHtml(t.detail) + '</div>';
-        document.getElementById('receiptModal').classList.add('show');
-        document.getElementById('inpDetail').value = '';
-        document.getElementById('inpExtraLoc').value = '';
-        pickUrgency('ปกติ');
-        removePhoto();
-      }).catch(function (err) {
-        btn.disabled = false; btn.textContent = 'ส่งใบแจ้งซ่อมและรับบัตรคิว';
-        showToast('ส่งแจ้งซ่อมไม่สำเร็จ: ' + (err.message || String(err)), 'error');
-      });
-    }
-    function closeReceipt(goTrack) { document.getElementById('receiptModal').classList.remove('show'); if (goTrack) switchTab('track'); }
-
-    function switchTab(tab) {
-      const isRep = tab === 'report';
-      document.getElementById('tabReport').classList.toggle('active', isRep);
-      document.getElementById('tabTrack').classList.toggle('active', !isRep);
-      document.getElementById('panelReport').classList.toggle('hidden', !isRep);
-      document.getElementById('panelTrack').classList.toggle('hidden', isRep);
-      if (!isRep && document.getElementById('inpTrackQuery').value.trim()) loadMyTickets();
-    }
-
-    function loadMyTickets() {
-      const q = document.getElementById('inpTrackQuery').value.trim(), box = document.getElementById('myTicketsContainer');
-      if (!q) { box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">กรอกรหัสพนักงาน หรือเลขคิว (LNG-...) เพื่อตรวจสอบสถานะ</div>'; return; }
-      box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">กำลังค้นหาคิวงานของคุณ...</div>';
-      apiCall('getMyTickets', { query: q }).then(function (res) {
-        if (res.portalInfo) renderOnsiteStatus(res.portalInfo);
-        const list = res.tickets || [];
-        box.innerHTML = !list.length
-          ? '<div class="card" style="text-align:center;color:var(--muted);">ไม่พบประวัติคิวงานสำหรับ "' + escapeHtml(q) + '"</div>'
-          : list.map(renderMyTicketCard).join('');
-      }).catch(function (err) {
-        box.innerHTML = '<div class="card" style="color:#B91C1C;text-align:center;">ค้นหาไม่สำเร็จ: ' + escapeHtml(err.message || String(err)) + '</div>';
-      });
-    }
-
-    function renderMyTicketCard(t) {
-      const st = t.status;
-      const badgeCls = st === 'ปิดงานแล้ว' ? 'done' : (st === 'กำลังดำเนินการ' ? 'active' : (st === 'ยกเลิก' ? 'cancel' : 'wait'));
-      const s1 = st === 'ยกเลิก' ? '' : (st === 'รอรับงาน' ? 'curr' : 'done');
-      const s2 = st === 'กำลังดำเนินการ' ? 'curr' : (st === 'ปิดงานแล้ว' ? 'done' : '');
-      const s3 = st === 'ปิดงานแล้ว' ? 'done' : '';
-      const chips = [];
-      if (t.queuePos && st === 'รอรับงาน') chips.push('⏳ ลำดับคิวที่ ' + t.queuePos);
-      if (t.responseMins !== null && t.responseMins !== undefined) chips.push('⚡ รับงานใน ' + t.responseMins + ' นาที');
-      if (t.resolutionMins !== null && t.resolutionMins !== undefined) chips.push('✅ ปิดงานใน ' + t.resolutionMins + ' นาที');
-      if (t.hasPhoto) chips.push('📷 แนบรูปแล้ว');
-      const slaHtml = chips.length ? '<div class="sla-chips">' + chips.map(function (c) { return '<span class="sla-chip">' + escapeHtml(c) + '</span>'; }).join('') + '</div>' : '';
-
-      let actionHtml = '';
-      if (st === 'รอรับงาน') {
-        actionHtml = '<button type="button" class="btn-cancel-q" onclick="cancelMyTicket(\'' + escapeJs(t.ticketId) + '\', \'' + escapeJs(t.empId) + '\')">× ยกเลิกคิวนี้ (แก้ไขได้เองแล้ว / แจ้งผิด)</button>';
-      } else if (st === 'ปิดงานแล้ว') {
-        if (t.csatRating) {
-          const stars = '★'.repeat(t.csatRating) + '☆'.repeat(5 - t.csatRating);
-          actionHtml = '<div class="csat-box" style="background:var(--green-bg);border-color:var(--green-bd);"><div style="color:#065F46;font-weight:700;">ขอบคุณสำหรับการประเมิน ' + stars + ' (' + t.csatRating + '/5)</div>' +
-            (t.csatComment ? '<div style="font-size:12.5px;color:#047857;margin-top:3px;">"' + escapeHtml(t.csatComment) + '"</div>' : '') + '</div>';
-        } else {
-          const cur = ratingDraft[t.ticketId] || 0;
-          let starBtns = '';
-          for (let i = 1; i <= 5; i++) starBtns += '<button type="button" class="star-btn' + (i <= cur ? ' lit' : '') + '" onclick="setStar(\'' + escapeJs(t.ticketId) + '\', ' + i + ')">★</button>';
-          actionHtml = '<div class="csat-box" id="csat-' + escapeAttr(t.ticketId) + '"><div class="csat-title">⭐ ประเมินความพึงพอใจในการให้บริการ</div><div class="stars" id="stars-' + escapeAttr(t.ticketId) + '">' + starBtns + '</div><input type="text" id="cmt-' + escapeAttr(t.ticketId) + '" placeholder="ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)" style="margin-bottom:8px;font-size:14px;padding:8px 10px;"><button type="button" class="btn-submit" style="padding:9px;font-size:14px;" onclick="submitRating(\'' + escapeJs(t.ticketId) + '\')">ส่งคะแนนประเมิน</button></div>';
-        }
-      }
-
-      return '<div class="ticket-card"><div class="tc-top"><div><div class="tc-id">' + escapeHtml(t.ticketId) + '</div><div class="tc-time">แจ้งเมื่อ ' + escapeHtml(t.createdAt) + '</div></div><span class="badge ' + badgeCls + '">' + escapeHtml(st) + '</span></div>' +
-        '<div class="stepper"><div class="step-item ' + s1 + '"><div class="step-bar"></div>① รับแจ้ง</div><div class="step-item ' + s2 + '"><div class="step-bar"></div>② กำลังทำ</div><div class="step-item ' + s3 + '"><div class="step-bar"></div>③ เสร็จสิ้น</div></div>' +
-        '<div style="font-size:14px;font-weight:700;color:var(--primary-dark);">📍 ' + escapeHtml(t.location) + ' · ' + escapeHtml(t.category) + '</div>' +
-        '<div style="font-size:14px;margin-top:4px;">' + escapeHtml(t.detail) + '</div>' +
-        (t.etaNote ? '<div class="eta-box"><strong>💬 อัปเดตจากเจ้าหน้าที่:</strong> ' + escapeHtml(t.etaNote) + '</div>' : '') +
-        (t.solution ? '<div class="sol-box"><strong>✅ วิธีแก้ไข:</strong> ' + escapeHtml(t.solution) + '</div>' : '') + slaHtml + actionHtml + '</div>';
-    }
-
-    function cancelMyTicket(ticketId, empId) {
-      if (!confirm('ยืนยันยกเลิกคิว ' + ticketId + ' ใช่ไหมครับ?')) return;
-      apiCall('cancelPublicTicket', { ticketId: ticketId, empId: empId }).then(function () {
-        showToast('ยกเลิกคิว ' + ticketId + ' เรียบร้อยแล้ว', 'success');
-        loadMyTickets();
-      }).catch(function (err) { showToast(err.message || String(err), 'error'); });
-    }
-    function setStar(ticketId, val) {
-      ratingDraft[ticketId] = val;
-      const box = document.getElementById('stars-' + ticketId);
-      if (box) box.querySelectorAll('.star-btn').forEach(function (b, idx) { b.classList.toggle('lit', idx < val); });
-    }
-    function submitRating(ticketId) {
-      const rating = ratingDraft[ticketId] || 0;
-      if (!rating) { showToast('กรุณาแตะเลือกจำนวนดาว 1–5 ก่อนครับ', 'error'); return; }
-      const comment = (document.getElementById('cmt-' + ticketId)?.value || '').trim();
-      apiCall('ratePublicTicket', { ticketId: ticketId, rating: rating, comment: comment }).then(function () {
-        showToast('ขอบคุณสำหรับการประเมิน ' + rating + ' ดาวครับ!', 'success');
-        loadMyTickets();
-      }).catch(function (err) { showToast(err.message || String(err), 'error'); });
-    }
-
-    let toastTimer = null;
-    function showToast(msg, type) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = 'toast show ' + (type || '');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
-    }
-    function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-    function escapeAttr(s) { return escapeHtml(s); }
-    function escapeJs(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, ''); }
-  </script>
+const HELP_KB = {
+  printer: {
+    q: '🖨️ เครื่องพิมพ์ / สแกนไม่ออก',
+    cat: 'เครื่องพิมพ์ / สแกนเนอร์',
+    title: 'เช็กเบื้องต้นกรณีพิมพ์/สแกนไม่ออก',
+    steps: [
+      'ตรวจสอบว่าเชื่อมต่อ Wi-Fi เครือข่ายภายใน <b>PTTLNG-WLAN</b> (ไม่ใช่ Guest / Hotspot)',
+      'ตรวจดูหน้าจอเครื่องพิมพ์ว่ามีงานของคนอื่นค้างหรือกระดาษ/หมึกหมดหรือไม่',
+      'ลองกด Restart เครื่องคอมพิวเตอร์ 1 ครั้ง แล้วสั่งพิมพ์ใหม่'
+    ]
+  },
+  wifi: {
+    q: '📶 Wi-Fi หลุด / เข้าเน็ตไม่ได้',
+    cat: 'อินเทอร์เน็ต / Wi-Fi',
+    title: 'เช็กเบื้องต้นกรณีอินเทอร์เน็ต / Wi-Fi',
+    steps: [
+      'กดปิดแล้วเปิด Wi-Fi ใหม่ หรือเลือก <b>Forget</b> เครือข่ายแล้วเชื่อมต่อ <b>PTTLNG-WLAN</b> ใหม่',
+      'ตรวจสอบว่าไม่ได้เปิด Airplane Mode หรือ VPN ค้างอยู่',
+      'ถ้าใช้สาย LAN ให้ลองถอดเสียบใหม่และดูไฟสถานะที่พอร์ต'
+    ]
+  },
+  onedrive: {
+    q: '☁️ OneDrive ซิงก์ค้าง / เข้าไม่ได้',
+    cat: 'อีเมล / MS 365 / OneDrive',
+    title: 'วิธีแก้เบื้องต้นสำหรับ MS OneDrive',
+    steps: [
+      'คลิกไอคอนก้อนเมฆ OneDrive มุมขวาล่าง → ตรวจดูว่าขึ้นให้ <b>Sign in</b> ยืนยันตัวตนใหม่หรือไม่',
+      'ถ้าแจ้งเตือน <b>Path ยาวเกิน</b> ให้ย่อชื่อโฟลเดอร์/ชื่อไฟล์ให้สั้นลงแล้วลองซิงก์ใหม่',
+      'คลิกขวาไอคอน OneDrive → <b>Quit OneDrive</b> แล้วเปิดใหม่จาก Start Menu'
+    ]
+  },
+  ess: {
+    q: '🧾 D-ESS ดูสลิปเงินเดือนไม่ได้ / ติด Pop-up',
+    cat: 'ระบบ SAP / D-ESS / แอปองค์กร',
+    title: 'ปลดล็อก Pop-up สำหรับระบบ D-ESS',
+    steps: [
+      'สังเกตไอคอน <b>Pop-up blocked</b> ที่มุมขวาของแถบ URL ในเบราว์เซอร์ (Edge / Chrome)',
+      'คลิกไอคอนนั้นแล้วเลือก <b>Always allow pop-ups and redirects</b> จากเว็บ D-ESS',
+      'รีเฟรชหน้าเว็บแล้วกดเปิดดูข้อมูลเงินเดือนใหม่อีกครั้ง'
+    ]
+  },
+  outlook: {
+    q: '📧 Outlook เปิดไม่ได้ / ค้นหาอีเมลไม่เจอ',
+    cat: 'อีเมล / MS 365 / OneDrive',
+    title: 'เช็กเบื้องต้นสำหรับ MS Outlook',
+    steps: [
+      'ตรวจสอบมุมขวาล่างของ Outlook ว่าขึ้น <b>Connected</b> (ไม่ติด Work Offline)',
+      'หากค้นหาอีเมลไม่เจอ ให้เปลี่ยนช่องค้นหาเป็น <b>All Mailboxes</b> และตรวจโฟลเดอร์ Archive / Deleted Items',
+      'ลองเปิดเช็กผ่านเว็บ <b>outlook.office.com</b> ควบคู่กัน'
+    ]
+  },
+  pc: {
+    q: '💻 คอมช้า / ค้าง / คีย์บอร์ดมีปัญหา',
+    cat: 'คอมพิวเตอร์ / โน้ตบุ๊ก',
+    title: 'เช็กเบื้องต้นสำหรับคอมพิวเตอร์ / โน้ตบุ๊ก',
+    steps: [
+      'ลองกด <b>Restart</b> เครื่อง (ไม่ใช้ Shut down) เพื่อเคลียร์หน่วยความจำและอัปเดตค้าง',
+      'ตรวจสอบพื้นที่ไดรฟ์ C: หากเหลือต่ำกว่า 10 GB แนะนำลบไฟล์ใน Recycle Bin / Downloads',
+      'หากอุปกรณ์ต่อพ่วง (เมาส์/คีย์บอร์ด/จอ) ไม่ติด ให้ลองเปลี่ยนพอร์ต USB / HDMI'
+    ]
+  }
+};
+let helpChatInited = false;
+function openHelpChat() {
+  document.getElementById('helpBackdrop').classList.add('show');
+  if (!helpChatInited) {
+    helpChatInited = true;
+    addHelpBotMsg('สวัสดีครับ 👋 แตะเลือกปัญหาด้านล่างเพื่อดูวิธีแก้เบื้องต้นทันที หรือพิมพ์อาการสั้นๆ ได้เลยครับ<br><span style="font-size:12px;color:#64748B;">หากลองแล้วยังไม่หาย กดปุ่มเปิดใบแจ้งซ่อมได้ทันที ระบบจะแจ้งเตือนตรงถึงเจ้าหน้าที่ออนไซต์ผ่าน OpenBot ครับ</span>');
+  }
+  setTimeout(function () { const inp = document.getElementById('inpHelpChat'); if (inp) inp.focus(); }, 180);
+}
+function closeHelpChat() { document.getElementById('helpBackdrop').classList.remove('show'); }
+function addHelpUserMsg(text) {
+  const box = document.getElementById('helpMsgs');
+  const d = document.createElement('div'); d.className = 'h-msg user'; d.textContent = text;
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+function addHelpBotMsg(htmlContent) {
+  const box = document.getElementById('helpMsgs');
+  const d = document.createElement('div'); d.className = 'h-msg bot'; d.innerHTML = htmlContent;
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+}
+function askHelpTopic(key) {
+  if (key === 'onsite') {
+    addHelpUserMsg('🟢 เช็กสถานะเจ้าหน้าที่ออนไซต์ตอนนี้');
+    const st = (PORTAL && PORTAL.onsite) ? PORTAL.onsite : null;
+    const waitN = PORTAL ? (PORTAL.waitingCount || 0) : 0;
+    const msg = st
+      ? '<strong>สถานะตอนนี้:</strong> ' + escapeHtml(st.label) + '<br><strong>คิวรอดำเนินการ:</strong> ' + waitN + ' คิว' +
+        (st.detail ? '<br><span style="color:#475569;font-size:12.5px;">' + escapeHtml(st.detail) + '</span>' : '')
+      : 'กำลังโหลดสถานะล่าสุดจากเซิร์ฟเวอร์ครับ ลองดูการ์ดสถานะด้านบนสุดของหน้าเว็บได้เลย';
+    addHelpBotMsg(msg + '<button type="button" class="h-cta" onclick="jumpToReportForm(\'\', \'\')">🛠️ ไปที่ฟอร์มแจ้งซ่อม / รับคิว</button>');
+    return;
+  }
+  const kb = HELP_KB[key]; if (!kb) return;
+  addHelpUserMsg(kb.q);
+  const list = '<ol class="h-steps">' + kb.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+  addHelpBotMsg('<strong>' + escapeHtml(kb.title) + '</strong>' + list + '<button type="button" class="h-cta" onclick="jumpToReportForm(\'' + escapeJs(kb.cat) + '\', \'\')">🛠️ ลองแล้วยังไม่หาย — เปิดใบแจ้งซ่อมหมวดนี้เลย</button>');
+}
+function submitHelpInput(e) {
+  e.preventDefault();
+  const inp = document.getElementById('inpHelpChat');
+  const q = inp.value.trim(); if (!q) return;
+  inp.value = ''; addHelpUserMsg(q);
+  const low = q.toLowerCase();
+  if (/ปริ้น|พิมพ์|สแกน|print|scan/.test(low)) return replyMatchedKb_('printer', q);
+  if (/ไวไฟ|เน็ต|wifi|wlan|lan|vpn|internet/.test(low)) return replyMatchedKb_('wifi', q);
+  if (/onedrive|ไดรฟ์|ซิงก์|sync|path/.test(low)) return replyMatchedKb_('onedrive', q);
+  if (/ess|เงินเดือน|pop|ป็อป|sap/.test(low)) return replyMatchedKb_('ess', q);
+  if (/เมล|outlook|mail/.test(low)) return replyMatchedKb_('outlook', q);
+  if (/ค้าง|ช้า|คีย์บอร์ด|เมาส์|จอ|เปิดไม่ติด|ไดร์ c|คอม/.test(low)) return replyMatchedKb_('pc', q);
+  if (/ว่าง|สถานะ|คิว|ออนไซต์|อยู่ไหม/.test(low)) return askHelpTopic('onsite');
+  addHelpBotMsg('รับทราบอาการครับ กรณีนี้แนะนำให้เปิดใบแจ้งซ่อมเพื่อให้เจ้าหน้าที่ออนไซต์เข้าช่วยตรวจสอบโดยตรงได้เลย (ระบบจะแจ้งเตือนเข้า OpenBot ทันทีหลังกดส่งครับ)<button type="button" class="h-cta" onclick="jumpToReportForm(\'\', \'' + escapeJs(q) + '\')">🛠️ นำข้อความนี้ไปเปิดใบแจ้งซ่อมทันที</button>');
+}
+function replyMatchedKb_(key, originalText) {
+  const kb = HELP_KB[key];
+  const list = '<ol class="h-steps">' + kb.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+  addHelpBotMsg('<strong>' + escapeHtml(kb.title) + '</strong>' + list + '<button type="button" class="h-cta" onclick="jumpToReportForm(\'' + escapeJs(kb.cat) + '\', \'' + escapeJs(originalText) + '\')">🛠️ ยังไม่หาย — นำอาการนี้เปิดใบแจ้งซ่อมเลย</button>');
+}
+function jumpToReportForm(catId, prefillText) {
+  closeHelpChat(); switchTab('report');
+  if (catId) pickCategory(catId);
+  if (prefillText) { const d = document.getElementById('inpDetail'); if (d && !d.value.trim()) d.value = prefillText; }
+  const el = document.getElementById(prefillText ? 'inpDetail' : 'catGrid');
+  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (prefillText && el.focus) el.focus(); }
+}
+</script>
 </body>
 </html>
