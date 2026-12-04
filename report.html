@@ -1408,10 +1408,13 @@ function submitHelpInput(e) {
 }
 
 function pollForAiAnswer_(msgId, origQuestion, waitEl, tries) {
-  if (tries >= 22) {
+  if (tries >= 45) {
     waitEl.remove();
     fallbackReply_(origQuestion);
     return;
+  }
+  if (tries === 8) {
+    waitEl.innerHTML = '<div class="ai-typing">✨ <span>LNG-HelpDesk-AI กำลังวิเคราะห์และเรียบเรียงคำตอบให้อย่างละเอียด รอสักครู่นะครับ...</span></div>';
   }
   setTimeout(function () {
     apiCall('pollChatReply', { msgId: msgId })
