@@ -34,6 +34,7 @@ function renderOnsiteAdminBar(data) {
   document.getElementById('admSlaMini').innerHTML = parts.length
     ? parts.map(function (p) { return '<span>' + escapeHtml(p) + '</span>'; }).join('')
     : '<span>พร้อมรับคิวแจ้งซ่อมจากพนักงาน</span>';
+  renderWebhookStatusPill(data.webhook);
 }
 
 function toggleOnsiteCtrl() {
@@ -227,4 +228,157 @@ function switchTab(tab) {
   document.getElementById('panelNew').classList.toggle('hidden', tab !== 'new');
   document.getElementById('submitBar').classList.toggle('hidden', tab !== 'new');
   document.getElementById('panelList').classList.toggle('hidden', tab !== 'list');
+}
+
+/* ==================== OpenBot Webhook Settings & Test UI ==================== */
+
+let LAST_WEBHOOK_CFG = null;
+
+function ensureWebhookUi_() {
+  const topRight = document.querySelector('#onsiteBar .onsite-top > div:last-child');
+  if (topRight && !document.getElementById('btnWebhookCfg')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnWebhookCfg';
+    btn.className = 'wh-pill pending';
+    btn.onclick = openWebhookModal;
+    btn.innerHTML = '<span class="wh-dot"></span><span>OpenBot</span>';
+    topRight.appendChild(btn);
+  }
+  if (!document.getElementById('webhookModal')) {
+    const ov = document.createElement('div');
+    ov.id = 'webhookModal';
+    ov.className = 'wh-overlay';
+    ov.onclick = function (e) { if (e.target === ov) closeWebhookModal(); };
+    ov.innerHTML =
+      '<div class="wh-sheet">' +
+        '<div class="wh-head">' +
+          '<div><h3>🤖 เชื่อมต่อ OpenBot Webhook</h3><p>แจ้งเตือนคิวซ่อมใหม่เข้า OpenBot อัตโนมัติแบบเข้ารหัส</p></div>' +
+          '<button type="button" class="wh-close" onclick="closeWebhookModal()">✕</button>' +
+        '</div>' +
+        '<div class="wh-body">' +
+          '<div id="whStatusBox" class="wh-status-box warn"><span>กำลังตรวจสอบสถานะ...</span></div>' +
+          '<label class="wh-toggle-row">' +
+            '<span>เปิดแจ้งเตือนอัตโนมัติทุกคิวซ่อมใหม่</span>' +
+            '<input type="checkbox" id="whEnabled" checked>' +
+          '</label>' +
+          '<div class="wh-field">' +
+            '<label for="whUrl">Webhook URL (จาก OpenBot Routines)</label>' +
+            '<input type="url" id="whUrl" placeholder="https://signal.openbot.run/v1/webhooks/...">' +
+          '</div>' +
+          '<div class="wh-field">' +
+            '<label for="whSecret">Signing Secret <span id="whSecretBadge" style="font-weight:600;color:#059669;"></span></label>' +
+            '<input type="password" id="whSecret" autocomplete="off" placeholder="วาง Signing Secret (เก็บลับบนเซิร์ฟเวอร์ Google เท่านั้น)">' +
+          '</div>' +
+          '<div id="whTestOut" class="wh-test-out"></div>' +
+          '<div class="wh-btns">' +
+            '<button type="button" id="btnWhSave" class="wh-btn-save" onclick="saveWebhookSettings()">💾 บันทึกการตั้งค่า</button>' +
+            '<button type="button" id="btnWhTest" class="wh-btn-test" onclick="runWebhookTest()">🚀 ทดสอบส่งเข้า OpenBot</button>' +
+          '</div>' +
+          '<div class="wh-guide">' +
+            '<strong>วิธีเปิดใช้งานครั้งเดียว:</strong> กดปุ่ม <b>สร้าง Secret</b> ในการ์ด Routine ของ OpenBot (หรือเมนู Routines Settings) → คัดลอก Secret มาวางด้านบน → กด <b>บันทึก</b> แล้วกด <b>ทดสอบส่ง</b> ได้เลย (รหัสลับไม่ถูกเก็บในหน้าเว็บ)' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+  }
+}
+
+function renderWebhookStatusPill(wh) {
+  ensureWebhookUi_();
+  LAST_WEBHOOK_CFG = wh || LAST_WEBHOOK_CFG || { enabled: true, url: '', hasSecret: false, lastStatus: '', lastSentAt: '' };
+  const btn = document.getElementById('btnWebhookCfg');
+  if (!btn) return;
+  const ready = !!(LAST_WEBHOOK_CFG.enabled && LAST_WEBHOOK_CFG.hasSecret);
+  btn.className = 'wh-pill ' + (ready ? 'ready' : 'pending');
+  btn.innerHTML = '<span class="wh-dot"></span><span>' + (ready ? 'OpenBot พร้อม' : 'ตั้งค่า OpenBot') + '</span>';
+}
+
+function populateWebhookModal_(wh) {
+  if (!wh) return;
+  LAST_WEBHOOK_CFG = wh;
+  renderWebhookStatusPill(wh);
+  const stBox = document.getElementById('whStatusBox');
+  const ready = !!(wh.enabled && wh.hasSecret);
+  stBox.className = 'wh-status-box ' + (ready ? 'ok' : 'warn');
+  stBox.innerHTML =
+    '<span><strong>' + (ready ? '● พร้อมแจ้งเตือนอัตโนมัติ' : (wh.hasSecret ? '⏸ ปิดการแจ้งเตือนชั่วคราว' : '⚠ รอใส่ Signing Secret')) + '</strong></span>' +
+    (wh.lastStatus ? '<span style="font-size:11.5px;">ล่าสุด: ' + escapeHtml(wh.lastStatus) + (wh.lastSentAt ? ' (' + escapeHtml(wh.lastSentAt) + ')' : '') + '</span>' : '');
+  document.getElementById('whEnabled').checked = wh.enabled !== false;
+  document.getElementById('whUrl').value = wh.url || wh.defaultUrl || '';
+  document.getElementById('whSecret').value = '';
+  document.getElementById('whSecretBadge').textContent = wh.hasSecret ? '· ✓ บันทึกแล้ว (เว้นว่างหากไม่เปลี่ยน)' : '· ยังไม่ได้ใส่';
+}
+
+function openWebhookModal() {
+  ensureWebhookUi_();
+  const out = document.getElementById('whTestOut');
+  if (out) { out.className = 'wh-test-out'; out.textContent = ''; }
+  populateWebhookModal_(LAST_WEBHOOK_CFG);
+  document.getElementById('webhookModal').classList.add('show');
+  apiCall('getWebhookConfig', {}, ACTIVE_PIN)
+    .then(function (wh) { populateWebhookModal_(wh); })
+    .catch(function () {});
+}
+
+function closeWebhookModal() {
+  const el = document.getElementById('webhookModal');
+  if (el) el.classList.remove('show');
+}
+
+function saveWebhookSettings() {
+  const btn = document.getElementById('btnWhSave');
+  const payload = {
+    enabled: document.getElementById('whEnabled').checked,
+    url: document.getElementById('whUrl').value.trim(),
+    secret: document.getElementById('whSecret').value.trim()
+  };
+  btn.disabled = true;
+  btn.textContent = 'กำลังบันทึก...';
+  apiCall('saveWebhookConfig', payload, ACTIVE_PIN)
+    .then(function (res) {
+      btn.disabled = false;
+      btn.textContent = '💾 บันทึกการตั้งค่า';
+      if (res && res.webhook) populateWebhookModal_(res.webhook);
+      showToast('✓ บันทึกการตั้งค่า OpenBot Webhook แล้ว', 'success');
+    })
+    .catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = '💾 บันทึกการตั้งค่า';
+      showToast(err.message || String(err), 'error');
+    });
+}
+
+function runWebhookTest() {
+  const btn = document.getElementById('btnWhTest');
+  const out = document.getElementById('whTestOut');
+  const secretDraft = document.getElementById('whSecret').value.trim();
+  btn.disabled = true;
+  btn.textContent = 'กำลังส่งทดสอบ...';
+  out.className = 'wh-test-out';
+
+  const doTest = function () {
+    return apiCall('testOpenBotWebhook', {}, ACTIVE_PIN);
+  };
+  const chain = secretDraft
+    ? apiCall('saveWebhookConfig', {
+        enabled: document.getElementById('whEnabled').checked,
+        url: document.getElementById('whUrl').value.trim(),
+        secret: secretDraft
+      }, ACTIVE_PIN).then(doTest)
+    : doTest();
+
+  chain.then(function (res) {
+    btn.disabled = false;
+    btn.textContent = '🚀 ทดสอบส่งเข้า OpenBot';
+    if (res && res.webhook) populateWebhookModal_(res.webhook);
+    const ok = !!(res && res.ok);
+    out.className = 'wh-test-out show ' + (ok ? 'ok' : 'err');
+    out.textContent = (ok ? '✅ ' : '❌ ') + (res.message || 'ไม่ทราบสถานะ') + (res.latencyMs ? ' · ' + res.latencyMs + ' ms' : '');
+  }).catch(function (err) {
+    btn.disabled = false;
+    btn.textContent = '🚀 ทดสอบส่งเข้า OpenBot';
+    out.className = 'wh-test-out show err';
+    out.textContent = '❌ ' + (err.message || String(err));
+  });
 }
