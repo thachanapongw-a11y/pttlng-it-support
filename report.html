@@ -1360,6 +1360,14 @@ function askHelpTopic(key) {
 }
 
 let HELP_CHAT_SESSION_ID = 'web_' + Date.now();
+let HELP_CHAT_HISTORY = [];
+
+function pushHelpHistory_(role, text) {
+  const t = String(text || '').trim();
+  if (!t) return;
+  HELP_CHAT_HISTORY.push({ role: role, text: t.slice(0, 600) });
+  if (HELP_CHAT_HISTORY.length > 8) HELP_CHAT_HISTORY = HELP_CHAT_HISTORY.slice(-8);
+}
 
 function fallbackReply_(q) {
   const low = q.toLowerCase();
@@ -1385,16 +1393,27 @@ function submitHelpInput(e) {
   const low = q.toLowerCase();
   if (/^(ว่าง|สถานะ|เช็กสถานะ|ออนไซต์)/.test(low)) return askHelpTopic('onsite');
 
+  const priorHistory = HELP_CHAT_HISTORY.slice(-6);
   const box = document.getElementById('helpMsgs');
   const waitEl = document.createElement('div');
   waitEl.className = 'h-msg bot';
-  waitEl.innerHTML = '<div class="ai-typing">✨ <span>LNG-HelpDesk-AI กำลังวิเคราะห์คำตอบให้ครับ...</span></div>';
+  waitEl.innerHTML = '<div class="ai-typing">⚡ <span>LNG-HelpDesk-AI กำลังตอบให้ครับ...</span></div>';
   box.appendChild(waitEl);
   box.scrollTop = box.scrollHeight;
 
-  apiCall('submitChatQuestion', { chatId: HELP_CHAT_SESSION_ID, question: q })
+  apiCall('submitChatQuestion', { chatId: HELP_CHAT_SESSION_ID, question: q, history: priorHistory })
     .then(function (res) {
-      if (res && res.mode === 'ai_pending' && res.msgId) {
+      if (res && res.mode === 'ai_instant' && res.replyText) {
+        const formatted = escapeHtml(res.replyText).replace(/\n/g, '<br>');
+        const secStr = res.latencyMs ? (res.latencyMs / 1000).toFixed(1) + ' วิ' : 'ทันที';
+        waitEl.innerHTML =
+          '<div class="ai-badge">⚡ LNG-HelpDesk-AI · ตอบไว ' + escapeHtml(secStr) + '</div>' +
+          '<div>' + formatted + '</div>' +
+          '<button type="button" class="h-cta" onclick="jumpToReportForm(\'\', \'' + escapeJs(q) + '\')">🛠️ ยังไม่หาย — นำอาการนี้เปิดใบแจ้งซ่อมเลย</button>';
+        pushHelpHistory_('user', q);
+        pushHelpHistory_('bot', res.replyText);
+        box.scrollTop = box.scrollHeight;
+      } else if (res && res.mode === 'ai_pending' && res.msgId) {
         pollForAiAnswer_(res.msgId, q, waitEl, 0);
       } else {
         waitEl.remove();
@@ -1423,9 +1442,11 @@ function pollForAiAnswer_(msgId, origQuestion, waitEl, tries) {
         if (res && res.status === 'replied' && res.replyText) {
           const formatted = escapeHtml(res.replyText).replace(/\n/g, '<br>');
           waitEl.innerHTML =
-            '<div class="ai-badge">✨ LNG-HelpDesk-AI (GPT-6.2-Sol)</div>' +
+            '<div class="ai-badge">✨ LNG-HelpDesk-AI (OpenBot)</div>' +
             '<div>' + formatted + '</div>' +
             '<button type="button" class="h-cta" onclick="jumpToReportForm(\'\', \'' + escapeJs(origQuestion) + '\')">🛠️ ยังไม่หาย — นำอาการนี้เปิดใบแจ้งซ่อมเลย</button>';
+          pushHelpHistory_('user', origQuestion);
+          pushHelpHistory_('bot', res.replyText);
           const box = document.getElementById('helpMsgs');
           box.scrollTop = box.scrollHeight;
         } else if (res && res.status === 'expired') {

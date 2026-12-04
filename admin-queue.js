@@ -230,10 +230,17 @@ function switchTab(tab) {
   document.getElementById('panelList').classList.toggle('hidden', tab !== 'list');
 }
 
-/* ==================== OpenBot Dual Webhook Settings & Test UI ==================== */
+/* ==================== Fast AI (Free 1-3s) & OpenBot Webhook Settings UI ==================== */
 
 let LAST_WEBHOOK_CFG = null;
-let ACTIVE_WH_TARGET = 'ticket';
+let ACTIVE_WH_TARGET = 'fast';
+
+const FAST_AI_DEFAULTS = {
+  gemini: 'gemini-2.5-flash',
+  groq: 'llama-3.3-70b-versatile',
+  openai: 'gpt-4o-mini',
+  custom: 'gpt-4o-mini'
+};
 
 function ensureWebhookUi_() {
   const topRight = document.querySelector('#onsiteBar .onsite-top > div:last-child');
@@ -243,7 +250,7 @@ function ensureWebhookUi_() {
     btn.id = 'btnWebhookCfg';
     btn.className = 'wh-pill pending';
     btn.onclick = openWebhookModal;
-    btn.innerHTML = '<span class="wh-dot"></span><span>OpenBot</span>';
+    btn.innerHTML = '<span class="wh-dot"></span><span>AI / Bot</span>';
     topRight.appendChild(btn);
   }
   if (!document.getElementById('webhookModal')) {
@@ -254,31 +261,61 @@ function ensureWebhookUi_() {
     ov.innerHTML =
       '<div class="wh-sheet">' +
         '<div class="wh-head">' +
-          '<div><h3>🤖 เชื่อมต่อ OpenBot Webhook</h3><p>ตั้งค่าแจ้งเตือนคิวซ่อม &amp; แชทถาม-ตอบ AI สด (LNG-HelpDesk-AI)</p></div>' +
+          '<div><h3>⚡ ตั้งค่าแชท AI ไว &amp; OpenBot</h3><p>แชทฟรีตอบไว 1–3 วิ (Gemini Free) + แจ้งคิวซ่อมเข้า OpenBot</p></div>' +
           '<button type="button" class="wh-close" onclick="closeWebhookModal()">✕</button>' +
         '</div>' +
         '<div class="wh-body">' +
           '<div class="wh-tabs">' +
-            '<button type="button" id="whTabTicket" class="wh-tab active" onclick="switchWhTarget(\'ticket\')">🔔 แจ้งคิวใหม่ (BOT หลัก)</button>' +
-            '<button type="button" id="whTabChat" class="wh-tab" onclick="switchWhTarget(\'chat\')">💬 แชท AI (LNG-HelpDesk-AI)</button>' +
+            '<button type="button" id="whTabFast" class="wh-tab active" onclick="switchWhTarget(\'fast\')">⚡ แชทไว (ฟรี)</button>' +
+            '<button type="button" id="whTabTicket" class="wh-tab" onclick="switchWhTarget(\'ticket\')">🔔 แจ้งคิวใหม่</button>' +
+            '<button type="button" id="whTabChat" class="wh-tab" onclick="switchWhTarget(\'chat\')">💬 OpenBot สำรอง</button>' +
           '</div>' +
           '<div id="whStatusBox" class="wh-status-box warn"><span>กำลังตรวจสอบสถานะ...</span></div>' +
           '<label class="wh-toggle-row">' +
-            '<span id="whToggleLbl">เปิดแจ้งเตือนอัตโนมัติทุกคิวซ่อมใหม่</span>' +
+            '<span id="whToggleLbl">เปิดแชท AI ตอบไว 1–3 วิ (ฟรี · ไม่ใช้โทเคน OpenBot)</span>' +
             '<input type="checkbox" id="whEnabled" checked>' +
           '</label>' +
-          '<div class="wh-field">' +
-            '<label for="whUrl">Webhook URL (จาก OpenBot Routines)</label>' +
-            '<input type="url" id="whUrl" placeholder="https://signal.openbot.run/v1/webhooks/...">' +
+          '<div id="whFastFields">' +
+            '<div class="wh-field">' +
+              '<label for="whFastProvider">ผู้ให้บริการ AI (แนะนำ Google Gemini Free Tier)</label>' +
+              '<select id="whFastProvider" onchange="onFastProviderChange()">' +
+                '<option value="gemini">Google Gemini Free Tier (แนะนำ · ฟรี 1–2 วิ · ไม่ต้องผูกบัตร)</option>' +
+                '<option value="groq">Groq Free Tier (ฟรีมาก 0.5–1.5 วิ · Llama 3.3)</option>' +
+                '<option value="openai">OpenAI API (gpt-4o-mini)</option>' +
+                '<option value="custom">Custom OpenAI-Compatible Endpoint</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="wh-field" style="margin-top:10px;">' +
+              '<label for="whFastModel">ชื่อโมเดล (Model)</label>' +
+              '<input type="text" id="whFastModel" placeholder="gemini-2.5-flash">' +
+            '</div>' +
+            '<div class="wh-field" id="whFastUrlWrap" style="margin-top:10px;display:none;">' +
+              '<label for="whFastBaseUrl">Custom API Endpoint (https://...)</label>' +
+              '<input type="url" id="whFastBaseUrl" placeholder="https://.../v1/chat/completions">' +
+            '</div>' +
+            '<div class="wh-field" style="margin-top:10px;">' +
+              '<label for="whFastKey">API Key <span id="whFastKeyBadge" style="font-weight:600;color:#059669;"></span></label>' +
+              '<input type="password" id="whFastKey" autocomplete="off" placeholder="วาง API Key เช่น AIza... (เก็บลับบน Google Apps Script เท่านั้น)">' +
+            '</div>' +
+            '<label class="wh-toggle-row" style="margin-top:10px;">' +
+              '<span style="font-size:12.5px;">ส่งบันทึกเข้า LNG-HelpDesk-AI เบื้องหลังด้วย <span style="color:#64748B;font-weight:500;">(ปิดไว้ = ฟรี 0 โทเคน OpenBot · ยังเก็บลงชีต คลังคำถาม_AI อัตโนมัติ)</span></span>' +
+              '<input type="checkbox" id="whFastLogOb">' +
+            '</label>' +
           '</div>' +
-          '<div class="wh-field">' +
-            '<label for="whSecret">Signing Secret <span id="whSecretBadge" style="font-weight:600;color:#059669;"></span></label>' +
-            '<input type="password" id="whSecret" autocomplete="off" placeholder="วาง Signing Secret (เก็บลับบนเซิร์ฟเวอร์ Google เท่านั้น)">' +
+          '<div id="whWebhookFields" style="display:none;">' +
+            '<div class="wh-field">' +
+              '<label for="whUrl">Webhook URL (จาก OpenBot Routines)</label>' +
+              '<input type="url" id="whUrl" placeholder="https://signal.openbot.run/v1/webhooks/...">' +
+            '</div>' +
+            '<div class="wh-field" style="margin-top:10px;">' +
+              '<label for="whSecret">Signing Secret <span id="whSecretBadge" style="font-weight:600;color:#059669;"></span></label>' +
+              '<input type="password" id="whSecret" autocomplete="off" placeholder="วาง Signing Secret (ไม่ใช่ลิงก์ URL · เก็บลับบนเซิร์ฟเวอร์ Google)">' +
+            '</div>' +
           '</div>' +
           '<div id="whTestOut" class="wh-test-out"></div>' +
           '<div class="wh-btns">' +
             '<button type="button" id="btnWhSave" class="wh-btn-save" onclick="saveWebhookSettings()">💾 บันทึกการตั้งค่า</button>' +
-            '<button type="button" id="btnWhTest" class="wh-btn-test" onclick="runWebhookTest()">🚀 ทดสอบส่งเข้า OpenBot</button>' +
+            '<button type="button" id="btnWhTest" class="wh-btn-test" onclick="runWebhookTest()">⚡ ทดสอบตอบสด</button>' +
           '</div>' +
           '<div id="whGuideBox" class="wh-guide"></div>' +
         '</div>' +
@@ -294,22 +331,41 @@ function getSubWh_(wh, target) {
   return wh;
 }
 
+function getFastAi_(wh) {
+  if (wh && wh.fastAi) return wh.fastAi;
+  return { enabled: true, provider: 'gemini', model: 'gemini-2.5-flash', baseUrl: '', logToOpenBot: false, hasKey: false, lastStatus: '', lastSentAt: '' };
+}
+
+function onFastProviderChange() {
+  const prov = document.getElementById('whFastProvider').value;
+  document.getElementById('whFastModel').value = FAST_AI_DEFAULTS[prov] || 'gemini-2.5-flash';
+  document.getElementById('whFastUrlWrap').style.display = prov === 'custom' ? 'block' : 'none';
+}
+
 function renderWebhookStatusPill(wh) {
   ensureWebhookUi_();
   LAST_WEBHOOK_CFG = wh || LAST_WEBHOOK_CFG;
   const btn = document.getElementById('btnWebhookCfg');
   if (!btn) return;
+  const f = getFastAi_(LAST_WEBHOOK_CFG);
   const t = getSubWh_(LAST_WEBHOOK_CFG, 'ticket');
   const c = getSubWh_(LAST_WEBHOOK_CFG, 'chat');
+  const fOk = !!(f.enabled && f.hasKey);
   const tOk = !!(t.enabled && t.hasSecret);
   const cOk = !!(c.enabled && c.hasSecret);
   const cnt = (tOk ? 1 : 0) + (cOk ? 1 : 0);
-  btn.className = 'wh-pill ' + (cnt > 0 ? 'ready' : 'pending');
-  btn.innerHTML = '<span class="wh-dot"></span><span>' + (cnt === 2 ? 'OpenBot 2/2' : (cnt === 1 ? 'OpenBot 1/2' : 'ตั้งค่า OpenBot')) + '</span>';
+  if (fOk) {
+    btn.className = 'wh-pill ready';
+    btn.innerHTML = '<span class="wh-dot"></span><span>⚡ AI ไว' + (tOk ? ' + Bot' : '') + '</span>';
+  } else {
+    btn.className = 'wh-pill ' + (cnt > 0 ? 'ready' : 'pending');
+    btn.innerHTML = '<span class="wh-dot"></span><span>' + (cnt === 2 ? 'OpenBot 2/2' : (cnt === 1 ? 'OpenBot 1/2' : 'ตั้งค่า AI / Bot')) + '</span>';
+  }
 }
 
 function switchWhTarget(target) {
-  ACTIVE_WH_TARGET = target === 'chat' ? 'chat' : 'ticket';
+  ACTIVE_WH_TARGET = (target === 'ticket' || target === 'chat') ? target : 'fast';
+  document.getElementById('whTabFast').classList.toggle('active', ACTIVE_WH_TARGET === 'fast');
   document.getElementById('whTabTicket').classList.toggle('active', ACTIVE_WH_TARGET === 'ticket');
   document.getElementById('whTabChat').classList.toggle('active', ACTIVE_WH_TARGET === 'chat');
   const out = document.getElementById('whTestOut');
@@ -321,15 +377,53 @@ function populateWebhookModal_(wh) {
   if (!wh) return;
   LAST_WEBHOOK_CFG = wh;
   renderWebhookStatusPill(wh);
+
+  const isFast = ACTIVE_WH_TARGET === 'fast';
+  const fastWrap = document.getElementById('whFastFields');
+  const whWrap = document.getElementById('whWebhookFields');
+  if (fastWrap) fastWrap.style.display = isFast ? 'block' : 'none';
+  if (whWrap) whWrap.style.display = isFast ? 'none' : 'block';
+
+  const stBox = document.getElementById('whStatusBox');
+  const btnTest = document.getElementById('btnWhTest');
+
+  if (isFast) {
+    const f = getFastAi_(wh);
+    const ready = !!(f.enabled && f.hasKey);
+    document.getElementById('whToggleLbl').textContent = 'เปิดแชท AI ตอบไว 1–3 วิ (ฟรี · ไม่ใช้โทเคน OpenBot)';
+    stBox.className = 'wh-status-box ' + (ready ? 'ok' : 'warn');
+    stBox.innerHTML =
+      '<span><strong>' + (ready ? '⚡ พร้อมตอบไว 1–3 วิ (' + escapeHtml(f.model || 'gemini-2.5-flash') + ')' : (f.hasKey ? '⏸ ปิดชั่วคราว' : '⚠ รอวาง Gemini API Key (ฟรี)')) + '</strong></span>' +
+      (f.lastStatus ? '<span style="font-size:11.5px;">ล่าสุด: ' + escapeHtml(f.lastStatus) + (f.lastSentAt ? ' (' + escapeHtml(f.lastSentAt) + ')' : '') + '</span>' : '');
+    document.getElementById('whEnabled').checked = f.enabled !== false;
+    document.getElementById('whFastProvider').value = f.provider || 'gemini';
+    document.getElementById('whFastModel').value = f.model || FAST_AI_DEFAULTS[f.provider || 'gemini'] || 'gemini-2.5-flash';
+    document.getElementById('whFastBaseUrl').value = f.baseUrl || '';
+    document.getElementById('whFastUrlWrap').style.display = (f.provider === 'custom') ? 'block' : 'none';
+    document.getElementById('whFastKey').value = '';
+    document.getElementById('whFastKeyBadge').textContent = f.hasKey ? '· ✓ บันทึกแล้ว (เว้นว่างหากไม่เปลี่ยน)' : '· ยังไม่ได้ใส่';
+    document.getElementById('whFastLogOb').checked = f.logToOpenBot === true;
+    if (btnTest) btnTest.textContent = '⚡ ทดสอบตอบสด (1–3 วิ)';
+    document.getElementById('whGuideBox').innerHTML =
+      '<strong>วิธีรับคีย์ฟรี 0 บาท (ไม่ต้องผูกบัตร · ไม่ใช้โทเคน OpenBot):</strong><br>' +
+      '1) กดลิงก์ Google AI Studio ด้านล่าง → เข้าบัญชี Google → กด <b>Create API Key</b> → คัดลอก<br>' +
+      '2) วางในช่อง <b>API Key</b> ด้านบน → กด <b>บันทึกการตั้งค่า</b> → กด <b>ทดสอบตอบสด</b><br>' +
+      '3) ทุกคำถามพนักงานจะถูกเก็บลงแท็บ <b>คลังคำถาม_AI</b> ใน Google Sheets อัตโนมัติ (ทำงาน 24 ชม. แม้ปิดคอม)<br>' +
+      '<div class="wh-free-links">' +
+        '<a class="wh-free-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 รับ Gemini API Key ฟรี</a>' +
+        '<a class="wh-free-link" href="https://console.groq.com/keys" target="_blank" rel="noopener">⚡ รับ Groq API Key ฟรี</a>' +
+      '</div>';
+    return;
+  }
+
   const sub = getSubWh_(wh, ACTIVE_WH_TARGET);
   const isChat = ACTIVE_WH_TARGET === 'chat';
   const ready = !!(sub.enabled && sub.hasSecret);
 
   document.getElementById('whToggleLbl').textContent = isChat
-    ? 'เปิดแชทถาม-ตอบ AI สดบนหน้าพนักงาน (LNG-HelpDesk-AI)'
+    ? 'เปิดแชทสำรองผ่าน OpenBot (LNG-HelpDesk-AI)'
     : 'เปิดแจ้งเตือนอัตโนมัติทุกคิวซ่อมใหม่ (BOT-สรุปงานPTTLNG)';
 
-  const stBox = document.getElementById('whStatusBox');
   stBox.className = 'wh-status-box ' + (ready ? 'ok' : 'warn');
   stBox.innerHTML =
     '<span><strong>' + (ready ? '● พร้อมทำงานอัตโนมัติ' : (sub.hasSecret ? '⏸ ปิดชั่วคราว' : '⚠ รอใส่ Signing Secret')) + '</strong></span>' +
@@ -339,10 +433,11 @@ function populateWebhookModal_(wh) {
   document.getElementById('whUrl').value = sub.url || sub.defaultUrl || '';
   document.getElementById('whSecret').value = '';
   document.getElementById('whSecretBadge').textContent = sub.hasSecret ? '· ✓ บันทึกแล้ว (เว้นว่างหากไม่เปลี่ยน)' : '· ยังไม่ได้ใส่';
+  if (btnTest) btnTest.textContent = '🚀 ทดสอบส่งเข้า OpenBot';
 
   document.getElementById('whGuideBox').innerHTML = isChat
-    ? '<strong>วิธีเปิดแชท AI สด:</strong> ไปที่บอท <b>LNG-HelpDesk-AI</b> → เมนู Routines Settings → คัดลอก Signing Secret ของ Routine <b>รับแชทถาม-ตอบสดจากหน้าพนักงาน PTTLNG</b> มาวางด้านบน แล้วกดบันทึกและทดสอบส่งได้เลย (ถ้าปิดคอม ระบบจะสลับใช้คู่มืออัตโนมัติ 24 ชม. แทนให้เอง)'
-    : '<strong>วิธีเปิดแจ้งเตือนคิวใหม่:</strong> คัดลอก Signing Secret ของ Routine <b>รับแจ้งคิวซ่อมใหม่ PTTLNG ผ่าน Webhook</b> จากหน้า Routines Settings ใน OpenBot → วางด้านบน → กดบันทึกและทดสอบส่งได้เลย';
+    ? '<strong>แชทสำรองผ่าน OpenBot:</strong> ใช้เป็นตัวสำรองอัตโนมัติหากปิดโหมดแชทไวหรือคีย์เต็มโควต้า (คัดลอก <b>Signing Secret</b> ไม่ใช่ลิงก์ URL จาก Routine ของ LNG-HelpDesk-AI)'
+    : '<strong>แจ้งเตือนคิวซ่อมใหม่:</strong> คัดลอก <b>Signing Secret</b> (ไม่ใช่ลิงก์ URL) ของ Routine <b>รับแจ้งคิวซ่อมใหม่ PTTLNG ผ่าน Webhook</b> จากหน้า Routines Settings ใน OpenBot → วางด้านบน → กดบันทึก';
 }
 
 function openWebhookModal() {
@@ -361,13 +456,52 @@ function closeWebhookModal() {
   if (el) el.classList.remove('show');
 }
 
+function buildFastAiPayload_() {
+  return {
+    enabled: document.getElementById('whEnabled').checked,
+    provider: document.getElementById('whFastProvider').value,
+    model: document.getElementById('whFastModel').value.trim(),
+    baseUrl: document.getElementById('whFastBaseUrl').value.trim(),
+    apiKey: document.getElementById('whFastKey').value.trim(),
+    logToOpenBot: document.getElementById('whFastLogOb').checked
+  };
+}
+
 function saveWebhookSettings() {
   const btn = document.getElementById('btnWhSave');
+  if (ACTIVE_WH_TARGET === 'fast') {
+    const payload = buildFastAiPayload_();
+    if (payload.apiKey && /^https?:\/\//i.test(payload.apiKey)) {
+      showToast('ค่าในช่อง API Key ดูเหมือนลิงก์ URL กรุณาวาง API Key (เช่น AIza...) ครับ', 'error');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'กำลังบันทึก...';
+    apiCall('saveFastAiConfig', payload, ACTIVE_PIN)
+      .then(function (res) {
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกการตั้งค่า';
+        if (res && res.webhook) populateWebhookModal_(res.webhook);
+        showToast('✓ บันทึกการตั้งค่าแชทไว (' + payload.provider + ') แล้ว', 'success');
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกการตั้งค่า';
+        showToast(err.message || String(err), 'error');
+      });
+    return;
+  }
+
+  const secretVal = document.getElementById('whSecret').value.trim();
+  if (secretVal && /^https?:\/\//i.test(secretVal)) {
+    showToast('ช่อง Signing Secret ห้ามวางลิงก์ URL ครับ กรุณาวาง Signing Secret เท่านั้น', 'error');
+    return;
+  }
   const payload = {
     target: ACTIVE_WH_TARGET,
     enabled: document.getElementById('whEnabled').checked,
     url: document.getElementById('whUrl').value.trim(),
-    secret: document.getElementById('whSecret').value.trim()
+    secret: secretVal
   };
   btn.disabled = true;
   btn.textContent = 'กำลังบันทึก...';
@@ -376,7 +510,7 @@ function saveWebhookSettings() {
       btn.disabled = false;
       btn.textContent = '💾 บันทึกการตั้งค่า';
       if (res && res.webhook) populateWebhookModal_(res.webhook);
-      showToast('✓ บันทึกการตั้งค่า Webhook (' + (ACTIVE_WH_TARGET === 'chat' ? 'แชท AI' : 'แจ้งคิวใหม่') + ') แล้ว', 'success');
+      showToast('✓ บันทึกการตั้งค่า Webhook (' + (ACTIVE_WH_TARGET === 'chat' ? 'OpenBot สำรอง' : 'แจ้งคิวใหม่') + ') แล้ว', 'success');
     })
     .catch(function (err) {
       btn.disabled = false;
@@ -388,7 +522,45 @@ function saveWebhookSettings() {
 function runWebhookTest() {
   const btn = document.getElementById('btnWhTest');
   const out = document.getElementById('whTestOut');
+
+  if (ACTIVE_WH_TARGET === 'fast') {
+    const draft = buildFastAiPayload_();
+    if (draft.apiKey && /^https?:\/\//i.test(draft.apiKey)) {
+      out.className = 'wh-test-out show err';
+      out.textContent = '❌ ค่าในช่อง API Key เป็นลิงก์ URL ครับ กรุณาวาง API Key (เช่น AIza...)';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '⚡ กำลังทดสอบ...';
+    out.className = 'wh-test-out';
+    const doFastTest = function () { return apiCall('testFastAiChat', {}, ACTIVE_PIN); };
+    const chain = draft.apiKey
+      ? apiCall('saveFastAiConfig', draft, ACTIVE_PIN).then(doFastTest)
+      : doFastTest();
+    chain.then(function (res) {
+      btn.disabled = false;
+      btn.textContent = '⚡ ทดสอบตอบสด (1–3 วิ)';
+      if (res && res.webhook) populateWebhookModal_(res.webhook);
+      const ok = !!(res && res.ok);
+      out.className = 'wh-test-out show ' + (ok ? 'ok' : 'err');
+      out.textContent = ok
+        ? '✅ ตอบใน ' + (res.latencyMs ? (res.latencyMs / 1000).toFixed(2) + ' วิ' : 'ทันที') + ' (' + (res.model || '') + '): ' + (res.replyText || '')
+        : '❌ ' + (res && res.message ? res.message : 'ไม่สำเร็จ (กรุณาเช็ก API Key)');
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = '⚡ ทดสอบตอบสด (1–3 วิ)';
+      out.className = 'wh-test-out show err';
+      out.textContent = '❌ ' + (err.message || String(err));
+    });
+    return;
+  }
+
   const secretDraft = document.getElementById('whSecret').value.trim();
+  if (secretDraft && /^https?:\/\//i.test(secretDraft)) {
+    out.className = 'wh-test-out show err';
+    out.textContent = '❌ ช่อง Signing Secret ห้ามวางลิงก์ URL ครับ กรุณาวาง Signing Secret เท่านั้น';
+    return;
+  }
   btn.disabled = true;
   btn.textContent = 'กำลังส่งทดสอบ...';
   out.className = 'wh-test-out';
