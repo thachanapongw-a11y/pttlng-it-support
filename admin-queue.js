@@ -230,9 +230,10 @@ function switchTab(tab) {
   document.getElementById('panelList').classList.toggle('hidden', tab !== 'list');
 }
 
-/* ==================== OpenBot Webhook Settings & Test UI ==================== */
+/* ==================== OpenBot Dual Webhook Settings & Test UI ==================== */
 
 let LAST_WEBHOOK_CFG = null;
+let ACTIVE_WH_TARGET = 'ticket';
 
 function ensureWebhookUi_() {
   const topRight = document.querySelector('#onsiteBar .onsite-top > div:last-child');
@@ -253,13 +254,17 @@ function ensureWebhookUi_() {
     ov.innerHTML =
       '<div class="wh-sheet">' +
         '<div class="wh-head">' +
-          '<div><h3>🤖 เชื่อมต่อ OpenBot Webhook</h3><p>แจ้งเตือนคิวซ่อมใหม่เข้า OpenBot อัตโนมัติแบบเข้ารหัส</p></div>' +
+          '<div><h3>🤖 เชื่อมต่อ OpenBot Webhook</h3><p>ตั้งค่าแจ้งเตือนคิวซ่อม &amp; แชทถาม-ตอบ AI สด (LNG-HelpDesk-AI)</p></div>' +
           '<button type="button" class="wh-close" onclick="closeWebhookModal()">✕</button>' +
         '</div>' +
         '<div class="wh-body">' +
+          '<div class="wh-tabs">' +
+            '<button type="button" id="whTabTicket" class="wh-tab active" onclick="switchWhTarget(\'ticket\')">🔔 แจ้งคิวใหม่ (BOT หลัก)</button>' +
+            '<button type="button" id="whTabChat" class="wh-tab" onclick="switchWhTarget(\'chat\')">💬 แชท AI (LNG-HelpDesk-AI)</button>' +
+          '</div>' +
           '<div id="whStatusBox" class="wh-status-box warn"><span>กำลังตรวจสอบสถานะ...</span></div>' +
           '<label class="wh-toggle-row">' +
-            '<span>เปิดแจ้งเตือนอัตโนมัติทุกคิวซ่อมใหม่</span>' +
+            '<span id="whToggleLbl">เปิดแจ้งเตือนอัตโนมัติทุกคิวซ่อมใหม่</span>' +
             '<input type="checkbox" id="whEnabled" checked>' +
           '</label>' +
           '<div class="wh-field">' +
@@ -275,39 +280,69 @@ function ensureWebhookUi_() {
             '<button type="button" id="btnWhSave" class="wh-btn-save" onclick="saveWebhookSettings()">💾 บันทึกการตั้งค่า</button>' +
             '<button type="button" id="btnWhTest" class="wh-btn-test" onclick="runWebhookTest()">🚀 ทดสอบส่งเข้า OpenBot</button>' +
           '</div>' +
-          '<div class="wh-guide">' +
-            '<strong>วิธีเปิดใช้งานครั้งเดียว:</strong> กดปุ่ม <b>สร้าง Secret</b> ในการ์ด Routine ของ OpenBot (หรือเมนู Routines Settings) → คัดลอก Secret มาวางด้านบน → กด <b>บันทึก</b> แล้วกด <b>ทดสอบส่ง</b> ได้เลย (รหัสลับไม่ถูกเก็บในหน้าเว็บ)' +
-          '</div>' +
+          '<div id="whGuideBox" class="wh-guide"></div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(ov);
   }
 }
 
+function getSubWh_(wh, target) {
+  if (!wh) return { target: target, enabled: true, url: '', hasSecret: false, lastStatus: '', lastSentAt: '' };
+  if (target === 'chat' && wh.chat) return wh.chat;
+  if (target === 'ticket' && wh.ticket) return wh.ticket;
+  return wh;
+}
+
 function renderWebhookStatusPill(wh) {
   ensureWebhookUi_();
-  LAST_WEBHOOK_CFG = wh || LAST_WEBHOOK_CFG || { enabled: true, url: '', hasSecret: false, lastStatus: '', lastSentAt: '' };
+  LAST_WEBHOOK_CFG = wh || LAST_WEBHOOK_CFG;
   const btn = document.getElementById('btnWebhookCfg');
   if (!btn) return;
-  const ready = !!(LAST_WEBHOOK_CFG.enabled && LAST_WEBHOOK_CFG.hasSecret);
-  btn.className = 'wh-pill ' + (ready ? 'ready' : 'pending');
-  btn.innerHTML = '<span class="wh-dot"></span><span>' + (ready ? 'OpenBot พร้อม' : 'ตั้งค่า OpenBot') + '</span>';
+  const t = getSubWh_(LAST_WEBHOOK_CFG, 'ticket');
+  const c = getSubWh_(LAST_WEBHOOK_CFG, 'chat');
+  const tOk = !!(t.enabled && t.hasSecret);
+  const cOk = !!(c.enabled && c.hasSecret);
+  const cnt = (tOk ? 1 : 0) + (cOk ? 1 : 0);
+  btn.className = 'wh-pill ' + (cnt > 0 ? 'ready' : 'pending');
+  btn.innerHTML = '<span class="wh-dot"></span><span>' + (cnt === 2 ? 'OpenBot 2/2' : (cnt === 1 ? 'OpenBot 1/2' : 'ตั้งค่า OpenBot')) + '</span>';
+}
+
+function switchWhTarget(target) {
+  ACTIVE_WH_TARGET = target === 'chat' ? 'chat' : 'ticket';
+  document.getElementById('whTabTicket').classList.toggle('active', ACTIVE_WH_TARGET === 'ticket');
+  document.getElementById('whTabChat').classList.toggle('active', ACTIVE_WH_TARGET === 'chat');
+  const out = document.getElementById('whTestOut');
+  if (out) { out.className = 'wh-test-out'; out.textContent = ''; }
+  populateWebhookModal_(LAST_WEBHOOK_CFG);
 }
 
 function populateWebhookModal_(wh) {
   if (!wh) return;
   LAST_WEBHOOK_CFG = wh;
   renderWebhookStatusPill(wh);
+  const sub = getSubWh_(wh, ACTIVE_WH_TARGET);
+  const isChat = ACTIVE_WH_TARGET === 'chat';
+  const ready = !!(sub.enabled && sub.hasSecret);
+
+  document.getElementById('whToggleLbl').textContent = isChat
+    ? 'เปิดแชทถาม-ตอบ AI สดบนหน้าพนักงาน (LNG-HelpDesk-AI)'
+    : 'เปิดแจ้งเตือนอัตโนมัติทุกคิวซ่อมใหม่ (BOT-สรุปงานPTTLNG)';
+
   const stBox = document.getElementById('whStatusBox');
-  const ready = !!(wh.enabled && wh.hasSecret);
   stBox.className = 'wh-status-box ' + (ready ? 'ok' : 'warn');
   stBox.innerHTML =
-    '<span><strong>' + (ready ? '● พร้อมแจ้งเตือนอัตโนมัติ' : (wh.hasSecret ? '⏸ ปิดการแจ้งเตือนชั่วคราว' : '⚠ รอใส่ Signing Secret')) + '</strong></span>' +
-    (wh.lastStatus ? '<span style="font-size:11.5px;">ล่าสุด: ' + escapeHtml(wh.lastStatus) + (wh.lastSentAt ? ' (' + escapeHtml(wh.lastSentAt) + ')' : '') + '</span>' : '');
-  document.getElementById('whEnabled').checked = wh.enabled !== false;
-  document.getElementById('whUrl').value = wh.url || wh.defaultUrl || '';
+    '<span><strong>' + (ready ? '● พร้อมทำงานอัตโนมัติ' : (sub.hasSecret ? '⏸ ปิดชั่วคราว' : '⚠ รอใส่ Signing Secret')) + '</strong></span>' +
+    (sub.lastStatus ? '<span style="font-size:11.5px;">ล่าสุด: ' + escapeHtml(sub.lastStatus) + (sub.lastSentAt ? ' (' + escapeHtml(sub.lastSentAt) + ')' : '') + '</span>' : '');
+
+  document.getElementById('whEnabled').checked = sub.enabled !== false;
+  document.getElementById('whUrl').value = sub.url || sub.defaultUrl || '';
   document.getElementById('whSecret').value = '';
-  document.getElementById('whSecretBadge').textContent = wh.hasSecret ? '· ✓ บันทึกแล้ว (เว้นว่างหากไม่เปลี่ยน)' : '· ยังไม่ได้ใส่';
+  document.getElementById('whSecretBadge').textContent = sub.hasSecret ? '· ✓ บันทึกแล้ว (เว้นว่างหากไม่เปลี่ยน)' : '· ยังไม่ได้ใส่';
+
+  document.getElementById('whGuideBox').innerHTML = isChat
+    ? '<strong>วิธีเปิดแชท AI สด:</strong> ไปที่บอท <b>LNG-HelpDesk-AI</b> → เมนู Routines Settings → คัดลอก Signing Secret ของ Routine <b>รับแชทถาม-ตอบสดจากหน้าพนักงาน PTTLNG</b> มาวางด้านบน แล้วกดบันทึกและทดสอบส่งได้เลย (ถ้าปิดคอม ระบบจะสลับใช้คู่มืออัตโนมัติ 24 ชม. แทนให้เอง)'
+    : '<strong>วิธีเปิดแจ้งเตือนคิวใหม่:</strong> คัดลอก Signing Secret ของ Routine <b>รับแจ้งคิวซ่อมใหม่ PTTLNG ผ่าน Webhook</b> จากหน้า Routines Settings ใน OpenBot → วางด้านบน → กดบันทึกและทดสอบส่งได้เลย';
 }
 
 function openWebhookModal() {
@@ -329,6 +364,7 @@ function closeWebhookModal() {
 function saveWebhookSettings() {
   const btn = document.getElementById('btnWhSave');
   const payload = {
+    target: ACTIVE_WH_TARGET,
     enabled: document.getElementById('whEnabled').checked,
     url: document.getElementById('whUrl').value.trim(),
     secret: document.getElementById('whSecret').value.trim()
@@ -340,7 +376,7 @@ function saveWebhookSettings() {
       btn.disabled = false;
       btn.textContent = '💾 บันทึกการตั้งค่า';
       if (res && res.webhook) populateWebhookModal_(res.webhook);
-      showToast('✓ บันทึกการตั้งค่า OpenBot Webhook แล้ว', 'success');
+      showToast('✓ บันทึกการตั้งค่า Webhook (' + (ACTIVE_WH_TARGET === 'chat' ? 'แชท AI' : 'แจ้งคิวใหม่') + ') แล้ว', 'success');
     })
     .catch(function (err) {
       btn.disabled = false;
@@ -358,10 +394,11 @@ function runWebhookTest() {
   out.className = 'wh-test-out';
 
   const doTest = function () {
-    return apiCall('testOpenBotWebhook', {}, ACTIVE_PIN);
+    return apiCall('testOpenBotWebhook', { target: ACTIVE_WH_TARGET }, ACTIVE_PIN);
   };
   const chain = secretDraft
     ? apiCall('saveWebhookConfig', {
+        target: ACTIVE_WH_TARGET,
         enabled: document.getElementById('whEnabled').checked,
         url: document.getElementById('whUrl').value.trim(),
         secret: secretDraft
