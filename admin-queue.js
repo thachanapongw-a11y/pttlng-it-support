@@ -236,7 +236,7 @@ let LAST_WEBHOOK_CFG = null;
 let ACTIVE_WH_TARGET = 'fast';
 
 const FAST_AI_DEFAULTS = {
-  gemini: 'gemini-2.5-flash',
+  gemini: 'gemini-flash-lite-latest',
   groq: 'llama-3.3-70b-versatile',
   openai: 'gpt-4o-mini',
   custom: 'gpt-4o-mini'
@@ -287,7 +287,7 @@ function ensureWebhookUi_() {
             '</div>' +
             '<div class="wh-field" style="margin-top:10px;">' +
               '<label for="whFastModel">ชื่อโมเดล (Model)</label>' +
-              '<input type="text" id="whFastModel" placeholder="gemini-2.5-flash">' +
+              '<input type="text" id="whFastModel" placeholder="gemini-flash-lite-latest">' +
             '</div>' +
             '<div class="wh-field" id="whFastUrlWrap" style="margin-top:10px;display:none;">' +
               '<label for="whFastBaseUrl">Custom API Endpoint (https://...)</label>' +
@@ -333,12 +333,12 @@ function getSubWh_(wh, target) {
 
 function getFastAi_(wh) {
   if (wh && wh.fastAi) return wh.fastAi;
-  return { enabled: true, provider: 'gemini', model: 'gemini-2.5-flash', baseUrl: '', logToOpenBot: false, hasKey: false, lastStatus: '', lastSentAt: '' };
+  return { enabled: true, provider: 'gemini', model: 'gemini-flash-lite-latest', baseUrl: '', logToOpenBot: false, hasKey: false, lastStatus: '', lastSentAt: '' };
 }
 
 function onFastProviderChange() {
   const prov = document.getElementById('whFastProvider').value;
-  document.getElementById('whFastModel').value = FAST_AI_DEFAULTS[prov] || 'gemini-2.5-flash';
+  document.getElementById('whFastModel').value = FAST_AI_DEFAULTS[prov] || 'gemini-flash-lite-latest';
   document.getElementById('whFastUrlWrap').style.display = prov === 'custom' ? 'block' : 'none';
 }
 
@@ -393,11 +393,11 @@ function populateWebhookModal_(wh) {
     document.getElementById('whToggleLbl').textContent = 'เปิดแชท AI ตอบไว 1–3 วิ (ฟรี · ไม่ใช้โทเคน OpenBot)';
     stBox.className = 'wh-status-box ' + (ready ? 'ok' : 'warn');
     stBox.innerHTML =
-      '<span><strong>' + (ready ? '⚡ พร้อมตอบไว 1–3 วิ (' + escapeHtml(f.model || 'gemini-2.5-flash') + ')' : (f.hasKey ? '⏸ ปิดชั่วคราว' : '⚠ รอวาง Gemini API Key (ฟรี)')) + '</strong></span>' +
+      '<span><strong>' + (ready ? '⚡ พร้อมตอบไว 1–3 วิ (' + escapeHtml(f.model || 'gemini-flash-lite-latest') + ')' : (f.hasKey ? '⏸ ปิดชั่วคราว' : '⚠ รอวาง Gemini API Key (ฟรี)')) + '</strong></span>' +
       (f.lastStatus ? '<span style="font-size:11.5px;">ล่าสุด: ' + escapeHtml(f.lastStatus) + (f.lastSentAt ? ' (' + escapeHtml(f.lastSentAt) + ')' : '') + '</span>' : '');
     document.getElementById('whEnabled').checked = f.enabled !== false;
     document.getElementById('whFastProvider').value = f.provider || 'gemini';
-    document.getElementById('whFastModel').value = f.model || FAST_AI_DEFAULTS[f.provider || 'gemini'] || 'gemini-2.5-flash';
+    document.getElementById('whFastModel').value = f.model || FAST_AI_DEFAULTS[f.provider || 'gemini'] || 'gemini-flash-lite-latest';
     document.getElementById('whFastBaseUrl').value = f.baseUrl || '';
     document.getElementById('whFastUrlWrap').style.display = (f.provider === 'custom') ? 'block' : 'none';
     document.getElementById('whFastKey').value = '';

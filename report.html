@@ -1404,7 +1404,7 @@ function submitHelpInput(e) {
   apiCall('submitChatQuestion', { chatId: HELP_CHAT_SESSION_ID, question: q, history: priorHistory })
     .then(function (res) {
       if (res && res.mode === 'ai_instant' && res.replyText) {
-        const formatted = escapeHtml(res.replyText).replace(/\n/g, '<br>');
+        const formatted = escapeHtml(res.replyText).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
         const secStr = res.latencyMs ? (res.latencyMs / 1000).toFixed(1) + ' วิ' : 'ทันที';
         waitEl.innerHTML =
           '<div class="ai-badge">⚡ LNG-HelpDesk-AI · ตอบไว ' + escapeHtml(secStr) + '</div>' +
@@ -1440,7 +1440,7 @@ function pollForAiAnswer_(msgId, origQuestion, waitEl, tries) {
     apiCall('pollChatReply', { msgId: msgId })
       .then(function (res) {
         if (res && res.status === 'replied' && res.replyText) {
-          const formatted = escapeHtml(res.replyText).replace(/\n/g, '<br>');
+          const formatted = escapeHtml(res.replyText).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
           waitEl.innerHTML =
             '<div class="ai-badge">✨ LNG-HelpDesk-AI (OpenBot)</div>' +
             '<div>' + formatted + '</div>' +
