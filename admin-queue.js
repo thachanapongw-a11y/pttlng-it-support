@@ -261,17 +261,18 @@ function ensureWebhookUi_() {
     ov.innerHTML =
       '<div class="wh-sheet">' +
         '<div class="wh-head">' +
-          '<div><h3>⚡ ตั้งค่าแชท AI ไว &amp; OpenBot</h3><p>แชทฟรีตอบไว 1–3 วิ (Gemini Free) + แจ้งคิวซ่อมเข้า OpenBot</p></div>' +
+          '<div><h3>⚡ ตั้งค่าแชท AI &amp; เทรนความรู้บอต</h3><p>แชทฟรีตอบไว + คลังความรู้ PTTLNG + แจ้งคิว OpenBot</p></div>' +
           '<button type="button" class="wh-close" onclick="closeWebhookModal()">✕</button>' +
         '</div>' +
         '<div class="wh-body">' +
           '<div class="wh-tabs">' +
             '<button type="button" id="whTabFast" class="wh-tab active" onclick="switchWhTarget(\'fast\')">⚡ แชทไว (ฟรี)</button>' +
+            '<button type="button" id="whTabTrain" class="wh-tab" onclick="switchWhTarget(\'train\')">🧠 เทรนความรู้บอต</button>' +
             '<button type="button" id="whTabTicket" class="wh-tab" onclick="switchWhTarget(\'ticket\')">🔔 แจ้งคิวใหม่</button>' +
             '<button type="button" id="whTabChat" class="wh-tab" onclick="switchWhTarget(\'chat\')">💬 OpenBot สำรอง</button>' +
           '</div>' +
           '<div id="whStatusBox" class="wh-status-box warn"><span>กำลังตรวจสอบสถานะ...</span></div>' +
-          '<label class="wh-toggle-row">' +
+          '<label id="whMainToggleRow" class="wh-toggle-row">' +
             '<span id="whToggleLbl">เปิดแชท AI ตอบไว 1–3 วิ (ฟรี · ไม่ใช้โทเคน OpenBot)</span>' +
             '<input type="checkbox" id="whEnabled" checked>' +
           '</label>' +
@@ -301,6 +302,44 @@ function ensureWebhookUi_() {
               '<span style="font-size:12.5px;">ส่งบันทึกเข้า LNG-HelpDesk-AI เบื้องหลังด้วย <span style="color:#64748B;font-weight:500;">(ปิดไว้ = ฟรี 0 โทเคน OpenBot · ยังเก็บลงชีต คลังคำถาม_AI อัตโนมัติ)</span></span>' +
               '<input type="checkbox" id="whFastLogOb">' +
             '</label>' +
+          '</div>' +
+          '<div id="whTrainFields" style="display:none;">' +
+            '<div class="wh-free-links" style="margin-top:0;">' +
+              '<a id="btnOpenKbSheet" class="wh-free-link" href="#" target="_blank" rel="noopener">📊 เปิดแท็บ คลังความรู้_AI ในชีต</a>' +
+              '<button type="button" id="btnRefreshKb" class="wh-free-link" onclick="refreshAiKnowledgeNow()">🔄 โหลดความรู้ใหม่ทันที</button>' +
+            '</div>' +
+            '<div class="wh-kb-card" style="margin-top:10px;">' +
+              '<div class="wh-kb-card-title"><span>➕ เพิ่มความรู้ใหม่เข้า คลังความรู้_AI ทันที</span></div>' +
+              '<div class="wh-field">' +
+                '<label for="kbNewCat">หมวดหมู่</label>' +
+                '<select id="kbNewCat">' +
+                  '<option value="Network">Network (Wi-Fi / LAN / VPN)</option>' +
+                  '<option value="Hardware">Hardware (คอมฯ / ปริ้นเตอร์ / อุปกรณ์)</option>' +
+                  '<option value="Software">Software (Outlook / OneDrive / Windows)</option>' +
+                  '<option value="Application">Application (SAP / D-ESS / แอปองค์กร)</option>' +
+                  '<option value="Security">Security (บัญชี / สิทธิ์ / รหัสผ่าน)</option>' +
+                  '<option value="Conference">Conference (ห้องประชุม / จอ / ไมค์)</option>' +
+                  '<option value="Other">Other (ข้อมูลทั่วไป / เบอร์ติดต่อ)</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="wh-field" style="margin-top:8px;">' +
+                '<label for="kbNewTopic">หัวข้อ / คำสำคัญ (พนักงานน่าจะพิมพ์คำว่าอะไร)</label>' +
+                '<input type="text" id="kbNewTopic" placeholder="เช่น ปริ้นเตอร์ Admin ชั้น 2, ขอสิทธิ์ VPN, เบอร์ต่อ IT">' +
+              '</div>' +
+              '<div class="wh-field" style="margin-top:8px;">' +
+                '<label for="kbNewAnswer">คำตอบ / ขั้นตอนเฉพาะของ PTTLNG</label>' +
+                '<textarea id="kbNewAnswer" placeholder="ระบุวิธีแก้ ขั้นตอน ลิงก์ หรือเบอร์ติดต่อที่ต้องการให้บอตตอบ..."></textarea>' +
+              '</div>' +
+              '<button type="button" id="btnAddKbItem" class="wh-btn-addkb" onclick="addQuickKnowledgeItem()">➕ เพิ่มลงคลังความรู้_AI ทันที</button>' +
+            '</div>' +
+            '<label class="wh-toggle-row" style="margin-top:10px;">' +
+              '<span style="font-size:12.5px;">เรียนรู้จากเคสที่ปิดงานแล้วใน "บันทึกงานรายวัน" อัตโนมัติ <span style="color:#64748B;font-weight:500;">(ตัดชื่อ/รหัสพนักงานออก 100%)</span></span>' +
+              '<input type="checkbox" id="whUsePastCases" checked>' +
+            '</label>' +
+            '<div class="wh-field" style="margin-top:10px;">' +
+              '<label for="whCustomPrompt">กฎและบุคลิกเพิ่มเติมของบอต (Custom System Prompt)</label>' +
+              '<textarea id="whCustomPrompt" placeholder="เช่น แทนตัวเองว่า น้อง IT PTTLNG, ตอบกระชับเป็นข้อๆ, ถ้าเรื่องเร่งด่วนให้โทรเบอร์ต่อ xxxx..."></textarea>' +
+            '</div>' +
           '</div>' +
           '<div id="whWebhookFields" style="display:none;">' +
             '<div class="wh-field">' +
@@ -333,7 +372,7 @@ function getSubWh_(wh, target) {
 
 function getFastAi_(wh) {
   if (wh && wh.fastAi) return wh.fastAi;
-  return { enabled: true, provider: 'gemini', model: 'gemini-flash-lite-latest', baseUrl: '', logToOpenBot: false, hasKey: false, lastStatus: '', lastSentAt: '' };
+  return { enabled: true, provider: 'gemini', model: 'gemini-flash-lite-latest', baseUrl: '', logToOpenBot: false, usePastCases: true, customPrompt: '', kbSheetUrl: '', kbCount: 0, pastCasesCount: 0, hasKey: false, lastStatus: '', lastSentAt: '' };
 }
 
 function onFastProviderChange() {
@@ -364,8 +403,9 @@ function renderWebhookStatusPill(wh) {
 }
 
 function switchWhTarget(target) {
-  ACTIVE_WH_TARGET = (target === 'ticket' || target === 'chat') ? target : 'fast';
+  ACTIVE_WH_TARGET = (target === 'ticket' || target === 'chat' || target === 'train') ? target : 'fast';
   document.getElementById('whTabFast').classList.toggle('active', ACTIVE_WH_TARGET === 'fast');
+  document.getElementById('whTabTrain').classList.toggle('active', ACTIVE_WH_TARGET === 'train');
   document.getElementById('whTabTicket').classList.toggle('active', ACTIVE_WH_TARGET === 'ticket');
   document.getElementById('whTabChat').classList.toggle('active', ACTIVE_WH_TARGET === 'chat');
   const out = document.getElementById('whTestOut');
@@ -379,13 +419,47 @@ function populateWebhookModal_(wh) {
   renderWebhookStatusPill(wh);
 
   const isFast = ACTIVE_WH_TARGET === 'fast';
+  const isTrain = ACTIVE_WH_TARGET === 'train';
+  const isWh = !isFast && !isTrain;
   const fastWrap = document.getElementById('whFastFields');
+  const trainWrap = document.getElementById('whTrainFields');
   const whWrap = document.getElementById('whWebhookFields');
+  const mainToggle = document.getElementById('whMainToggleRow');
   if (fastWrap) fastWrap.style.display = isFast ? 'block' : 'none';
-  if (whWrap) whWrap.style.display = isFast ? 'none' : 'block';
+  if (trainWrap) trainWrap.style.display = isTrain ? 'block' : 'none';
+  if (whWrap) whWrap.style.display = isWh ? 'block' : 'none';
+  if (mainToggle) mainToggle.style.display = isTrain ? 'none' : 'flex';
 
   const stBox = document.getElementById('whStatusBox');
+  const btnSave = document.getElementById('btnWhSave');
   const btnTest = document.getElementById('btnWhTest');
+
+  if (isTrain) {
+    const f = getFastAi_(wh);
+    const kbCnt = f.kbCount || 0;
+    const caseCnt = f.pastCasesCount || 0;
+    stBox.className = 'wh-status-box ok';
+    stBox.innerHTML =
+      '<span><strong>🧠 คลังความรู้ ' + kbCnt + ' หัวข้อ · เคสจริงที่เรียนรู้ได้ ' + caseCnt + ' เคส</strong></span>' +
+      '<span style="font-size:11.5px;">' + (f.usePastCases !== false ? '✓ เรียนรู้จากเคสจริงเปิดอยู่' : '⏸ ปิดเรียนรู้จากเคสจริง') + '</span>';
+    const sheetBtn = document.getElementById('btnOpenKbSheet');
+    if (sheetBtn) {
+      const sheetHref = f.kbSheetUrl || (APP && APP.sheetUrl) || '#';
+      sheetBtn.href = sheetHref;
+    }
+    document.getElementById('whUsePastCases').checked = f.usePastCases !== false;
+    document.getElementById('whCustomPrompt').value = f.customPrompt || '';
+    if (btnSave) btnSave.textContent = '💾 บันทึกกฎและตั้งค่า';
+    if (btnTest) btnTest.textContent = '⚡ ทดสอบตอบสด';
+    document.getElementById('whGuideBox').innerHTML =
+      '<strong>วิธีเทรนบอตให้ฉลาดขึ้น (ฟรี 0 บาท):</strong><br>' +
+      '• <b>เพิ่มด่วนจากมือถือ:</b> กรอกด้านบนแล้วกด <b>เพิ่มลงคลังความรู้_AI ทันที</b> บอตจำและตอบตามนั้นทันที<br>' +
+      '• <b>แก้หลายรายการ:</b> กด <b>เปิดแท็บ คลังความรู้_AI ในชีต</b> เพื่อแก้/เพิ่ม/ติ๊กเปิด-ปิดแถวได้อิสระ (อัปเดตอัตโนมัติใน 5 นาที หรือกด <b>โหลดความรู้ใหม่ทันที</b>)<br>' +
+      '• <b>เคสจริง:</b> เมื่อเปิดไว้ บอตจะนำวิธีแก้ไขของเคสที่ปิดงานแล้ว (`Complete`) มาช่วยตอบเคสที่เกิดซ้ำโดยไม่ส่งชื่อหรือรหัสพนักงาน';
+    return;
+  }
+
+  if (btnSave) btnSave.textContent = '💾 บันทึกการตั้งค่า';
 
   if (isFast) {
     const f = getFastAi_(wh);
@@ -440,6 +514,48 @@ function populateWebhookModal_(wh) {
     : '<strong>แจ้งเตือนคิวซ่อมใหม่:</strong> คัดลอก <b>Signing Secret</b> (ไม่ใช่ลิงก์ URL) ของ Routine <b>รับแจ้งคิวซ่อมใหม่ PTTLNG ผ่าน Webhook</b> จากหน้า Routines Settings ใน OpenBot → วางด้านบน → กดบันทึก';
 }
 
+function addQuickKnowledgeItem() {
+  const cat = document.getElementById('kbNewCat').value;
+  const topic = document.getElementById('kbNewTopic').value.trim();
+  const answer = document.getElementById('kbNewAnswer').value.trim();
+  if (!topic || !answer) {
+    showToast('กรุณากรอกทั้ง "หัวข้อ / คำสำคัญ" และ "คำตอบ / วิธีแก้" ครับ', 'error');
+    return;
+  }
+  const btn = document.getElementById('btnAddKbItem');
+  btn.disabled = true;
+  btn.textContent = 'กำลังเพิ่มลงชีต...';
+  apiCall('addKnowledgeItem', { category: cat, topic: topic, answer: answer }, ACTIVE_PIN)
+    .then(function (res) {
+      btn.disabled = false;
+      btn.textContent = '➕ เพิ่มลงคลังความรู้_AI ทันที';
+      document.getElementById('kbNewTopic').value = '';
+      document.getElementById('kbNewAnswer').value = '';
+      if (res && res.webhook) populateWebhookModal_(res.webhook);
+      showToast('✓ เพิ่มความรู้ใหม่ลง คลังความรู้_AI และเปิดใช้ทันทีแล้ว', 'success');
+    })
+    .catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = '➕ เพิ่มลงคลังความรู้_AI ทันที';
+      showToast(err.message || String(err), 'error');
+    });
+}
+
+function refreshAiKnowledgeNow() {
+  const btn = document.getElementById('btnRefreshKb');
+  if (btn) { btn.disabled = true; btn.textContent = '🔄 กำลังโหลด...'; }
+  apiCall('refreshAiKnowledge', {}, ACTIVE_PIN)
+    .then(function (res) {
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 โหลดความรู้ใหม่ทันที'; }
+      if (res && res.webhook) populateWebhookModal_(res.webhook);
+      showToast('✓ รีเฟรชคลังความรู้และเคสจริงล่าสุดแล้ว', 'success');
+    })
+    .catch(function (err) {
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 โหลดความรู้ใหม่ทันที'; }
+      showToast(err.message || String(err), 'error');
+    });
+}
+
 function openWebhookModal() {
   ensureWebhookUi_();
   const out = document.getElementById('whTestOut');
@@ -469,6 +585,28 @@ function buildFastAiPayload_() {
 
 function saveWebhookSettings() {
   const btn = document.getElementById('btnWhSave');
+  if (ACTIVE_WH_TARGET === 'train') {
+    const payload = {
+      usePastCases: document.getElementById('whUsePastCases').checked,
+      customPrompt: document.getElementById('whCustomPrompt').value.trim()
+    };
+    btn.disabled = true;
+    btn.textContent = 'กำลังบันทึก...';
+    apiCall('saveAiTrainingConfig', payload, ACTIVE_PIN)
+      .then(function (res) {
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกกฎและตั้งค่า';
+        if (res && res.webhook) populateWebhookModal_(res.webhook);
+        showToast('✓ บันทึกกฎและตั้งค่าการเรียนรู้ของบอตแล้ว', 'success');
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกกฎและตั้งค่า';
+        showToast(err.message || String(err), 'error');
+      });
+    return;
+  }
+
   if (ACTIVE_WH_TARGET === 'fast') {
     const payload = buildFastAiPayload_();
     if (payload.apiKey && /^https?:\/\//i.test(payload.apiKey)) {
@@ -523,9 +661,10 @@ function runWebhookTest() {
   const btn = document.getElementById('btnWhTest');
   const out = document.getElementById('whTestOut');
 
-  if (ACTIVE_WH_TARGET === 'fast') {
-    const draft = buildFastAiPayload_();
-    if (draft.apiKey && /^https?:\/\//i.test(draft.apiKey)) {
+  if (ACTIVE_WH_TARGET === 'fast' || ACTIVE_WH_TARGET === 'train') {
+    const isTrain = ACTIVE_WH_TARGET === 'train';
+    const draft = isTrain ? null : buildFastAiPayload_();
+    if (draft && draft.apiKey && /^https?:\/\//i.test(draft.apiKey)) {
       out.className = 'wh-test-out show err';
       out.textContent = '❌ ค่าในช่อง API Key เป็นลิงก์ URL ครับ กรุณาวาง API Key (เช่น AIza...)';
       return;
@@ -534,21 +673,26 @@ function runWebhookTest() {
     btn.textContent = '⚡ กำลังทดสอบ...';
     out.className = 'wh-test-out';
     const doFastTest = function () { return apiCall('testFastAiChat', {}, ACTIVE_PIN); };
-    const chain = draft.apiKey
-      ? apiCall('saveFastAiConfig', draft, ACTIVE_PIN).then(doFastTest)
-      : doFastTest();
+    const chain = isTrain
+      ? apiCall('saveAiTrainingConfig', {
+          usePastCases: document.getElementById('whUsePastCases').checked,
+          customPrompt: document.getElementById('whCustomPrompt').value.trim()
+        }, ACTIVE_PIN).then(doFastTest)
+      : (draft && draft.apiKey
+          ? apiCall('saveFastAiConfig', draft, ACTIVE_PIN).then(doFastTest)
+          : doFastTest());
     chain.then(function (res) {
       btn.disabled = false;
-      btn.textContent = '⚡ ทดสอบตอบสด (1–3 วิ)';
+      btn.textContent = isTrain ? '⚡ ทดสอบตอบสด' : '⚡ ทดสอบตอบสด (1–3 วิ)';
       if (res && res.webhook) populateWebhookModal_(res.webhook);
       const ok = !!(res && res.ok);
       out.className = 'wh-test-out show ' + (ok ? 'ok' : 'err');
       out.textContent = ok
-        ? '✅ ตอบใน ' + (res.latencyMs ? (res.latencyMs / 1000).toFixed(2) + ' วิ' : 'ทันที') + ' (' + (res.model || '') + '): ' + (res.replyText || '')
+        ? '✅ ตอบใน ' + (res.latencyMs ? (res.latencyMs / 1000).toFixed(2) + ' วิ' : 'ทันที') + ' (' + (res.model || '') + ' · ความรู้ ' + (res.kbUsedCount || 0) + ' + เคสจริง ' + (res.casesUsedCount || 0) + '): ' + (res.replyText || '')
         : '❌ ' + (res && res.message ? res.message : 'ไม่สำเร็จ (กรุณาเช็ก API Key)');
     }).catch(function (err) {
       btn.disabled = false;
-      btn.textContent = '⚡ ทดสอบตอบสด (1–3 วิ)';
+      btn.textContent = isTrain ? '⚡ ทดสอบตอบสด' : '⚡ ทดสอบตอบสด (1–3 วิ)';
       out.className = 'wh-test-out show err';
       out.textContent = '❌ ' + (err.message || String(err));
     });

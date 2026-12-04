@@ -47,23 +47,27 @@
 .wh-status-box.ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
 .wh-status-box.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
 .wh-field label{display:block;font-size:12.5px;font-weight:700;color:#334155;margin-bottom:4px}
-.wh-field input,.wh-field select{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;font-family:inherit;font-size:13.5px;background:#fff;outline:none}
-.wh-field input:focus,.wh-field select:focus{border-color:#0089B5;box-shadow:0 0 0 3px rgba(0,137,181,.12)}
+.wh-field input,.wh-field select,.wh-field textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;font-family:inherit;font-size:13.5px;background:#fff;outline:none}
+.wh-field textarea{resize:vertical;min-height:68px;line-height:1.45}
+.wh-field input:focus,.wh-field select:focus,.wh-field textarea:focus{border-color:#0089B5;box-shadow:0 0 0 3px rgba(0,137,181,.12)}
 .wh-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;color:#0F172A}
 .wh-toggle-row input{width:18px;height:18px;accent-color:#0B3B69;cursor:pointer;flex-shrink:0}
 .wh-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
 .wh-btn-save{background:#0B3B69;color:#fff;border:none;border-radius:11px;padding:11px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .wh-btn-test{background:linear-gradient(135deg,#0284C7,#0D9488);color:#fff;border:none;border-radius:11px;padding:11px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
-.wh-btn-save:disabled,.wh-btn-test:disabled{opacity:.6;cursor:wait}
+.wh-btn-addkb{width:100%;margin-top:8px;background:linear-gradient(135deg,#059669,#0D9488);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.wh-btn-save:disabled,.wh-btn-test:disabled,.wh-btn-addkb:disabled{opacity:.6;cursor:wait}
+.wh-kb-card{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:11px 12px}
+.wh-kb-card-title{font-size:13px;font-weight:800;color:#0B3B69;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .wh-test-out{display:none;border-radius:10px;padding:9px 11px;font-size:12.5px;font-weight:700;line-height:1.45;word-break:break-word}
 .wh-test-out.show{display:block}
 .wh-test-out.ok{background:#ECFDF5;border:1px solid #86EFAC;color:#065F46}
 .wh-test-out.err{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C}
 .wh-guide{font-size:12px;color:#475569;background:#F8FAFC;border-radius:10px;padding:10px 12px;line-height:1.5;border:1px dashed #CBD5E1}
-.wh-free-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.wh-free-link{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;background:#EFF6FF;color:#0B3B69;border:1px solid #BFDBFE;font-size:12px;font-weight:700;text-decoration:none}
+.wh-free-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wh-free-link{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;background:#EFF6FF;color:#0B3B69;border:1px solid #BFDBFE;font-family:inherit;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}
 .wh-free-link:hover{background:#DBEAFE}
 
-.wh-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#F1F5F9;padding:4px;border-radius:12px}
-.wh-tab{border:none;background:transparent;padding:8px 4px;border-radius:9px;font-family:inherit;font-size:11.5px;font-weight:800;color:#475569;cursor:pointer;transition:all .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wh-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;background:#F1F5F9;padding:4px;border-radius:12px}
+.wh-tab{border:none;background:transparent;padding:8px 6px;border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#475569;cursor:pointer;transition:all .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wh-tab.active{background:#fff;color:#0B3B69;box-shadow:0 2px 6px rgba(15,23,42,.08)}
