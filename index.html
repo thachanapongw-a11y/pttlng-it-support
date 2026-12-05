@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin-queue.css?v=10">
+  <link rel="stylesheet" href="admin-queue.css?v=11">
   <style>
     :root{--primary:#0B5D8C;--primary-dark:#08476B;--primary-light:#E8F3FA;--bg:#F1F5F9;--card:#FFF;--text:#1E293B;--muted:#64748B;--border:#CBD5E1;--border-soft:#E2E8F0;--green-bg:#E6F4EA;--green-tx:#137333;--amber-bg:#FEF3C7;--amber-tx:#B45309;--red-bg:#FCE8E6;--red-tx:#C5221F;--radius:14px}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -479,13 +479,15 @@
       recentBox.innerHTML = !recentCases.length ? '<div class="card" style="text-align:center;color:var(--muted);">ยังไม่มีรายการเคส</div>' : recentCases.map(function (c, i) { return renderCaseCard(c, 'rec-' + i, false); }).join('');
     }
     function renderCaseCard(c, uid, isOpenSection) {
+      window.CASE_CARD_MAP = window.CASE_CARD_MAP || {};
+      window.CASE_CARD_MAP[uid] = c;
       const isToday = APP && c.dateIso === APP.todayIso, cardCls = c.status === 'Complete' ? 'done' : 'open';
       const who = (c.name || c.empId || 'ไม่ระบุชื่อ') + (c.device ? ' · ' + c.device : '');
       const btnText = c.status === 'Complete' ? '✎ แก้ไขวิธีแก้ไข / สถานะ' : '✓ อัปเดต / ปิดงาน (Complete)';
       return '<div class="case-card ' + cardCls + '" id="card-' + uid + '"><div class="case-top"><div class="case-meta">#' + escapeHtml(c.no) + ' · ' + escapeHtml(c.dateDisplay) + ' · ' + escapeHtml(c.location) + (isToday ? '<span class="pill today">วันนี้</span>' : '') + '</div><span class="pill ' + escapeAttr(c.status) + '">' + escapeHtml(c.status) + '</span></div>' +
         '<div class="case-who">' + escapeHtml(who) + '</div><div class="case-tags">' + escapeHtml(c.caseType) + ' / ' + escapeHtml(c.subType) + '</div><div class="case-detail">' + escapeHtml(c.detail) + '</div>' +
         (c.solution ? '<div class="case-sol"><strong>วิธีแก้ไข:</strong> ' + escapeHtml(c.solution) + '</div>' : '') +
-        '<div class="case-actions"><button type="button" class="btn-close-case" onclick="toggleInlineEdit(\'' + uid + '\')">' + btnText + '</button></div>' +
+        '<div class="case-actions"><button type="button" class="btn-close-case" onclick="toggleInlineEdit(\'' + uid + '\')">' + btnText + '</button><button type="button" class="btn-mail-case" onclick="openCaseEmailModal(\'' + uid + '\')">✉️ ส่งเมลต่องาน</button></div>' +
         '<div class="inline-edit" id="edit-' + uid + '"><div class="section-label" style="margin-bottom:6px;"><span>เปลี่ยนสถานะ</span></div><select id="edit-st-' + uid + '" style="margin-bottom:8px;"><option value="Complete"' + (isOpenSection || c.status === 'Complete' ? ' selected' : '') + '>Complete (ปิดงานแล้ว)</option><option value="Inprogress"' + (!isOpenSection && c.status === 'Inprogress' ? ' selected' : '') + '>Inprogress (กำลังดำเนินการ)</option><option value="Pending"' + (!isOpenSection && c.status === 'Pending' ? ' selected' : '') + '>Pending (รอติดตาม)</option></select>' +
         '<div class="section-label" style="margin-bottom:6px;"><span>วิธีแก้ไข / ผลลัพธ์ล่าสุด</span></div><textarea id="edit-sol-' + uid + '" style="min-height:60px;">' + escapeHtml(c.solution || '') + '</textarea><div class="case-actions"><button type="button" class="btn-secondary" style="padding:9px 12px;" onclick="toggleInlineEdit(\'' + uid + '\')">ยกเลิก</button><button type="button" class="btn-primary" style="padding:9px 12px;font-size:14px;" id="save-' + uid + '" onclick="saveCaseUpdate(\'' + uid + '\', ' + c.rowNumber + ', \'' + escapeJs(c.empId) + '\', \'' + escapeJs(c.detail) + '\')">บันทึกการอัปเดต</button></div></div></div>';
     }
@@ -503,6 +505,6 @@
     function escapeAttr(s) { return escapeHtml(s); }
     function escapeJs(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, ''); }
   </script>
-  <script src="admin-queue.js?v=10"></script>
+  <script src="admin-queue.js?v=11"></script>
 </body>
 </html>

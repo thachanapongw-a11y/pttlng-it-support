@@ -86,9 +86,14 @@ function renderAdminQueue(data) {
   cBox.innerHTML = !closedList.length
     ? '<div class="card" style="text-align:center;color:var(--muted);font-size:14px;">ยังไม่มีประวัติคิวที่ปิด</div>'
     : closedList.map(function (t, i) { return renderAdminTicketCard(t, 'qc-' + i, 'closed'); }).join('');
+
+  checkNewTicketsAlert_(waitList);
 }
 
+window.TICKET_CARD_MAP = window.TICKET_CARD_MAP || {};
+
 function renderAdminTicketCard(t, uid, kind) {
+  window.TICKET_CARD_MAP[uid] = t;
   const urgCls = t.urgency === 'ด่วนมาก' ? 'urg-high' : (t.urgency === 'ด่วน' ? 'urg-med' : '');
   const uBadgeCls = t.urgency === 'ด่วนมาก' ? 'u-high' : (t.urgency === 'ด่วน' ? 'u-med' : 'u-norm');
   const cardExtra = kind === 'active' ? ' q-active' : (kind === 'closed' ? ' q-closed' : (' ' + urgCls));
@@ -147,13 +152,15 @@ function renderAdminTicketCard(t, uid, kind) {
       '<textarea id="cl-sol-' + uid + '" style="min-height:60px;margin-bottom:8px;" placeholder="ระบุวิธีแก้ไข...">' + escapeHtml(t.solution || '') + '</textarea>' +
       '<button type="button" class="btn-primary" style="width:100%;padding:10px;font-size:14px;" onclick="confirmCloseTicket(\'' + escapeJs(t.ticketId) + '\', \'' + uid + '\', ' + (!t.linkedNo) + ')">ยืนยันปิดงาน</button>' +
     '</div>';
+    controlsHtml += '<div class="q-mail-row"><button type="button" class="btn-mail-q" onclick="openTicketEmailModal(\'' + uid + '\')">✉️ ดึงข้อมูลส่งเมลต่องาน</button></div>';
   } else {
     const csatHtml = t.csatRating
       ? '<span style="color:#B45309;font-weight:700;">⭐ ' + t.csatRating + '/5' + (t.csatComment ? ' ("' + escapeHtml(t.csatComment) + '")' : '') + '</span>'
       : '<span style="color:var(--muted);">รอพนักงานประเมิน</span>';
     const slaLine = (t.responseMins !== null ? 'รับใน ' + t.responseMins + ' นาที' : '') +
       (t.resolutionMins !== null ? ' · ปิดใน ' + t.resolutionMins + ' นาที' : '');
-    controlsHtml = '<div style="margin-top:8px;font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><span>' + escapeHtml(slaLine) + '</span>' + csatHtml + '</div>';
+    controlsHtml = '<div style="margin-top:8px;font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><span>' + escapeHtml(slaLine) + '</span>' + csatHtml + '</div>' +
+      '<div class="q-mail-row"><button type="button" class="btn-mail-q" onclick="openTicketEmailModal(\'' + uid + '\')">✉️ ดึงข้อมูลส่งเมลต่องาน</button></div>';
   }
 
   return '<div class="q-card' + cardExtra + '">' +
@@ -244,6 +251,15 @@ const FAST_AI_DEFAULTS = {
 
 function ensureWebhookUi_() {
   const topRight = document.querySelector('#onsiteBar .onsite-top > div:last-child');
+  if (topRight && !document.getElementById('btnLiveAlert')) {
+    const ab = document.createElement('button');
+    ab.type = 'button';
+    ab.id = 'btnLiveAlert';
+    ab.className = 'alert-pill' + (isLiveAlertOn_() ? ' on' : '');
+    ab.onclick = toggleLiveAlert_;
+    ab.textContent = isLiveAlertOn_() ? '🔔 แจ้งเตือน' : '🔕 ปิดเสียง';
+    topRight.appendChild(ab);
+  }
   if (topRight && !document.getElementById('btnWebhookCfg')) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -253,6 +269,9 @@ function ensureWebhookUi_() {
     btn.innerHTML = '<span class="wh-dot"></span><span>AI / Bot</span>';
     topRight.appendChild(btn);
   }
+  ensureLiveAlertBanner_();
+  ensureEmailForwardModal_();
+  startLiveQueuePolling_();
   if (!document.getElementById('webhookModal')) {
     const ov = document.createElement('div');
     ov.id = 'webhookModal';
@@ -261,17 +280,43 @@ function ensureWebhookUi_() {
     ov.innerHTML =
       '<div class="wh-sheet">' +
         '<div class="wh-head">' +
-          '<div><h3>⚡ ตั้งค่าแชท AI &amp; เทรนความรู้บอต</h3><p>แชทฟรีตอบไว + คลังความรู้ PTTLNG + แจ้งคิว OpenBot</p></div>' +
+          '<div><h3>⚡ ตั้งค่าแชท AI · แจ้งเตือน · อีเมล</h3><p>แชทฟรีตอบไว + เทรนบอต + แจ้งคิวทางเมล/OpenBot</p></div>' +
           '<button type="button" class="wh-close" onclick="closeWebhookModal()">✕</button>' +
         '</div>' +
         '<div class="wh-body">' +
           '<div class="wh-tabs">' +
             '<button type="button" id="whTabFast" class="wh-tab active" onclick="switchWhTarget(\'fast\')">⚡ แชทไว (ฟรี)</button>' +
             '<button type="button" id="whTabTrain" class="wh-tab" onclick="switchWhTarget(\'train\')">🧠 เทรนความรู้บอต</button>' +
-            '<button type="button" id="whTabTicket" class="wh-tab" onclick="switchWhTarget(\'ticket\')">🔔 แจ้งคิวใหม่</button>' +
+            '<button type="button" id="whTabTicket" class="wh-tab" onclick="switchWhTarget(\'ticket\')">🔔 แจ้งคิว / เมล</button>' +
             '<button type="button" id="whTabChat" class="wh-tab" onclick="switchWhTarget(\'chat\')">💬 OpenBot สำรอง</button>' +
           '</div>' +
           '<div id="whStatusBox" class="wh-status-box warn"><span>กำลังตรวจสอบสถานะ...</span></div>' +
+          '<div id="whEmailAlertCard" class="wh-kb-card" style="display:none;">' +
+            '<div class="wh-kb-card-title"><span>📧 แจ้งเตือนคิวใหม่ทางอีเมล 24 ชม. &amp; ค่าเริ่มต้นต่องาน</span><span id="emQuotaBadge" style="font-size:11px;font-weight:600;color:#059669;"></span></div>' +
+            '<label class="wh-toggle-row" style="margin-bottom:8px;">' +
+              '<span style="font-size:12.5px;">ส่งอีเมลแจ้งเตือนทันทีเมื่อมีคิวซ่อมใหม่เข้า</span>' +
+              '<input type="checkbox" id="emAlertEnabled" checked>' +
+            '</label>' +
+            '<div class="wh-field">' +
+              '<label for="emAlertTo">อีเมลรับแจ้งเตือนคิวใหม่ (คั่นหลายเมลด้วยเครื่องหมาย ,)</label>' +
+              '<input type="text" id="emAlertTo" placeholder="เช่น zthachanapong.wi@pttdigital.com, thachanapong.w@gmail.com">' +
+            '</div>' +
+            '<div class="wh-field" style="margin-top:8px;">' +
+              '<label for="emDefForwardTo">อีเมลผู้รับต่องานเริ่มต้น (เติมให้อัตโนมัติตอนกด ส่งเมลต่องาน)</label>' +
+              '<input type="text" id="emDefForwardTo" placeholder="เช่น helpdesk@pttdigital.com (ไม่บังคับ)">' +
+            '</div>' +
+            '<div class="wh-field" style="margin-top:8px;">' +
+              '<label for="emDefCc">อีเมลสำเนา CC เริ่มต้น (ไม่บังคับ)</label>' +
+              '<input type="text" id="emDefCc" placeholder="เช่น supervisor@pttdigital.com">' +
+            '</div>' +
+            '<div id="emAlertOut" class="wh-test-out" style="margin-top:8px;"></div>' +
+            '<div class="wh-btns" style="margin-top:8px;">' +
+              '<button type="button" id="btnEmSave" class="wh-btn-save" onclick="saveEmailAlertSettings()">💾 บันทึกตั้งค่าเมล</button>' +
+              '<button type="button" id="btnEmTest" class="wh-btn-test" onclick="runEmailAlertTest()">📧 ทดสอบส่งเมลแจ้ง</button>' +
+            '</div>' +
+            '<hr class="wh-divider" style="margin-top:12px;">' +
+            '<div style="font-size:12px;font-weight:700;color:#475569;margin-top:6px;">🤖 แจ้งเตือนเข้า OpenBot Webhook (เสริมคู่กันได้)</div>' +
+          '</div>' +
           '<label id="whMainToggleRow" class="wh-toggle-row">' +
             '<span id="whToggleLbl">เปิดแชท AI ตอบไว 1–3 วิ (ฟรี · ไม่ใช้โทเคน OpenBot)</span>' +
             '<input type="checkbox" id="whEnabled" checked>' +
@@ -425,10 +470,34 @@ function populateWebhookModal_(wh) {
   const trainWrap = document.getElementById('whTrainFields');
   const whWrap = document.getElementById('whWebhookFields');
   const mainToggle = document.getElementById('whMainToggleRow');
+  const emCard = document.getElementById('whEmailAlertCard');
   if (fastWrap) fastWrap.style.display = isFast ? 'block' : 'none';
   if (trainWrap) trainWrap.style.display = isTrain ? 'block' : 'none';
   if (whWrap) whWrap.style.display = isWh ? 'block' : 'none';
   if (mainToggle) mainToggle.style.display = isTrain ? 'none' : 'flex';
+  if (emCard) emCard.style.display = (ACTIVE_WH_TARGET === 'ticket') ? 'block' : 'none';
+
+  if (ACTIVE_WH_TARGET === 'ticket') {
+    const em = (wh && wh.email) || {};
+    document.getElementById('emAlertEnabled').checked = em.alertEnabled !== false;
+    document.getElementById('emAlertTo').value = em.alertTo || '';
+    document.getElementById('emDefForwardTo').value = em.defaultForwardTo || '';
+    document.getElementById('emDefCc').value = em.defaultCc || '';
+    const qb = document.getElementById('emQuotaBadge');
+    if (qb) {
+      qb.textContent = em.mailAuthorized === false
+        ? '⚠ รออนุญาตส่งเมลในสคริปต์'
+        : (em.quotaRemaining !== null && em.quotaRemaining !== undefined ? 'ส่งฟรีได้อีก ' + em.quotaRemaining + '/วัน' : '');
+    }
+    const emOut = document.getElementById('emAlertOut');
+    if (emOut && em.lastStatus) {
+      emOut.className = 'wh-test-out show ' + (em.lastStatus.indexOf('ไม่สำเร็จ') >= 0 ? 'err' : 'ok');
+      emOut.textContent = 'ล่าสุด: ' + em.lastStatus + (em.lastSentAt ? ' (' + em.lastSentAt + ')' : '');
+    } else if (emOut) {
+      emOut.className = 'wh-test-out';
+      emOut.textContent = '';
+    }
+  }
 
   const stBox = document.getElementById('whStatusBox');
   const btnSave = document.getElementById('btnWhSave');
@@ -734,4 +803,422 @@ function runWebhookTest() {
     out.className = 'wh-test-out show err';
     out.textContent = '❌ ' + (err.message || String(err));
   });
+}
+
+
+/* ==================== Live New-Ticket Alert (Auto-Poll + Chime + Banner) ==================== */
+
+const LIVE_ALERT_KEY = 'pttlng_live_alert_v1';
+let SEEN_WAITING_IDS = null;
+let LIVE_POLL_TIMER = null;
+let LAST_ALERT_TICKET_UID = '';
+
+function isLiveAlertOn_() {
+  try { return localStorage.getItem(LIVE_ALERT_KEY) !== '0'; } catch (e) { return true; }
+}
+
+function toggleLiveAlert_() {
+  const next = !isLiveAlertOn_();
+  try { localStorage.setItem(LIVE_ALERT_KEY, next ? '1' : '0'); } catch (e) {}
+  const btn = document.getElementById('btnLiveAlert');
+  if (btn) {
+    btn.className = 'alert-pill' + (next ? ' on' : '');
+    btn.textContent = next ? '🔔 แจ้งเตือน' : '🔕 ปิดเสียง';
+  }
+  if (next) {
+    playNewTicketChime_();
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try { Notification.requestPermission(); } catch (e) {}
+    }
+    showToast('🔔 เปิดแจ้งเตือนคิวใหม่สด (อัปเดตทุก 20 วิ + เสียงเตือน)', 'success');
+  } else {
+    showToast('🔕 ปิดเสียงแจ้งเตือนสดชั่วคราว', '');
+  }
+}
+
+function ensureLiveAlertBanner_() {
+  if (document.getElementById('liveTicketBanner')) return;
+  const bar = document.createElement('div');
+  bar.id = 'liveTicketBanner';
+  bar.className = 'live-alert-bar';
+  bar.innerHTML =
+    '<div class="live-alert-txt" id="liveAlertTxt"><strong>🔔 มีงานแจ้งซ่อมใหม่เข้า!</strong><span></span></div>' +
+    '<div class="live-alert-btns">' +
+      '<button type="button" class="live-alert-btn" onclick="jumpToNewTicketAlert_()">ดูคิวเลย</button>' +
+      '<button type="button" class="live-alert-btn" onclick="openEmailFromBanner_()">✉️ ส่งเมล</button>' +
+      '<button type="button" class="live-alert-x" onclick="hideLiveAlertBanner_()">✕</button>' +
+    '</div>';
+  document.body.appendChild(bar);
+}
+
+function hideLiveAlertBanner_() {
+  const b = document.getElementById('liveTicketBanner');
+  if (b) b.classList.remove('show');
+}
+
+function jumpToNewTicketAlert_() {
+  hideLiveAlertBanner_();
+  switchTab('queue');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openEmailFromBanner_() {
+  hideLiveAlertBanner_();
+  if (LAST_ALERT_TICKET_UID && window.TICKET_CARD_MAP && window.TICKET_CARD_MAP[LAST_ALERT_TICKET_UID]) {
+    openTicketEmailModal(LAST_ALERT_TICKET_UID);
+  } else {
+    switchTab('queue');
+  }
+}
+
+function playNewTicketChime_() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const notes = [880, 1174.66];
+    notes.forEach(function (freq, idx) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t0 = ctx.currentTime + idx * 0.16;
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.26);
+    });
+    setTimeout(function () { try { ctx.close(); } catch (e) {} }, 900);
+  } catch (e) {}
+}
+
+function checkNewTicketsAlert_(waitList) {
+  const list = Array.isArray(waitList) ? waitList : [];
+  if (SEEN_WAITING_IDS === null) {
+    SEEN_WAITING_IDS = {};
+    list.forEach(function (t) { SEEN_WAITING_IDS[t.ticketId] = true; });
+    return;
+  }
+  const newlyArrived = [];
+  list.forEach(function (t, i) {
+    if (!SEEN_WAITING_IDS[t.ticketId]) {
+      SEEN_WAITING_IDS[t.ticketId] = true;
+      newlyArrived.push({ ticket: t, uid: 'qw-' + i });
+    }
+  });
+  if (!newlyArrived.length || !isLiveAlertOn_()) return;
+
+  const first = newlyArrived[0];
+  LAST_ALERT_TICKET_UID = first.uid;
+  const t = first.ticket;
+  playNewTicketChime_();
+
+  const bar = document.getElementById('liveTicketBanner');
+  const txt = document.getElementById('liveAlertTxt');
+  if (bar && txt) {
+    txt.innerHTML =
+      '<strong>🔔 คิวใหม่เข้า ' + escapeHtml(t.ticketId) + ' (' + escapeHtml(t.urgency || 'ปกติ') + ')</strong>' +
+      '<span>' + escapeHtml(t.location || '') + ' · ' + escapeHtml(t.name || t.empId || '') + ' — ' + escapeHtml((t.detail || '').slice(0, 65)) + '</span>';
+    bar.classList.add('show');
+  }
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    try {
+      new Notification('🔔 คิวซ่อมใหม่ PTTLNG: ' + t.ticketId, {
+        body: (t.location || '') + ' · ' + (t.category || '') + ' — ' + (t.detail || '').slice(0, 90)
+      });
+    } catch (e) {}
+  }
+}
+
+function startLiveQueuePolling_() {
+  if (LIVE_POLL_TIMER) return;
+  LIVE_POLL_TIMER = setInterval(function () {
+    if (!ACTIVE_PIN || document.hidden || !isLiveAlertOn_() || window.__pollBusy) return;
+    const modalOpen = document.querySelector('.wh-overlay.show');
+    const activeEl = document.activeElement;
+    const typingInField = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+    if (modalOpen || typingInField) return;
+    window.__pollBusy = true;
+    apiCall('getAppData', null, ACTIVE_PIN)
+      .then(function (data) {
+        window.__pollBusy = false;
+        if (data && data.queue) {
+          APP = data;
+          renderHeader(data);
+          renderOnsiteAdminBar(data);
+          renderAdminQueue(data);
+        }
+      })
+      .catch(function () { window.__pollBusy = false; });
+  }, 20000);
+}
+
+/* ==================== Email Alert Config & 1-Click Forward Email Modal ==================== */
+
+let ACTIVE_EMAIL_TICKET_ID = '';
+
+function saveEmailAlertSettings() {
+  const btn = document.getElementById('btnEmSave');
+  const out = document.getElementById('emAlertOut');
+  const payload = {
+    alertEnabled: document.getElementById('emAlertEnabled').checked,
+    alertTo: document.getElementById('emAlertTo').value.trim(),
+    defaultForwardTo: document.getElementById('emDefForwardTo').value.trim(),
+    defaultCc: document.getElementById('emDefCc').value.trim()
+  };
+  btn.disabled = true;
+  btn.textContent = 'กำลังบันทึก...';
+  apiCall('saveEmailConfig', payload, ACTIVE_PIN)
+    .then(function (res) {
+      btn.disabled = false;
+      btn.textContent = '💾 บันทึกตั้งค่าเมล';
+      if (res && res.webhook) populateWebhookModal_(res.webhook);
+      if (out) { out.className = 'wh-test-out show ok'; out.textContent = '✅ บันทึกตั้งค่าอีเมลแจ้งเตือนและผู้รับเริ่มต้นเรียบร้อย'; }
+      showToast('✓ บันทึกตั้งค่าอีเมลแล้ว', 'success');
+    })
+    .catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = '💾 บันทึกตั้งค่าเมล';
+      if (out) { out.className = 'wh-test-out show err'; out.textContent = '❌ ' + (err.message || String(err)); }
+      showToast(err.message || String(err), 'error');
+    });
+}
+
+function runEmailAlertTest() {
+  const btn = document.getElementById('btnEmTest');
+  const out = document.getElementById('emAlertOut');
+  const payload = {
+    alertEnabled: document.getElementById('emAlertEnabled').checked,
+    alertTo: document.getElementById('emAlertTo').value.trim(),
+    defaultForwardTo: document.getElementById('emDefForwardTo').value.trim(),
+    defaultCc: document.getElementById('emDefCc').value.trim()
+  };
+  if (!payload.alertTo) {
+    if (out) { out.className = 'wh-test-out show err'; out.textContent = '❌ กรุณากรอกอีเมลรับแจ้งเตือนคิวใหม่ก่อนครับ'; }
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'กำลังส่งเมลทดสอบ...';
+  apiCall('saveEmailConfig', payload, ACTIVE_PIN)
+    .then(function () { return apiCall('testEmailAlert', {}, ACTIVE_PIN); })
+    .then(function (res) {
+      btn.disabled = false;
+      btn.textContent = '📧 ทดสอบส่งเมลแจ้ง';
+      if (res && res.webhook) populateWebhookModal_(res.webhook);
+      if (out) {
+        out.className = 'wh-test-out show ok';
+        out.textContent = '✅ ' + (res.message || 'ส่งอีเมลทดสอบแล้ว') + (res.quotaRemaining !== undefined ? ' (โควต้าคงเหลือ ' + res.quotaRemaining + '/วัน)' : '');
+      }
+      showToast('✓ ส่งอีเมลทดสอบเรียบร้อย', 'success');
+    })
+    .catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = '📧 ทดสอบส่งเมลแจ้ง';
+      if (out) { out.className = 'wh-test-out show err'; out.textContent = '❌ ' + (err.message || String(err)); }
+    });
+}
+
+function ensureEmailForwardModal_() {
+  if (document.getElementById('emailForwardModal')) return;
+  const ov = document.createElement('div');
+  ov.id = 'emailForwardModal';
+  ov.className = 'wh-overlay';
+  ov.onclick = function (e) { if (e.target === ov) closeEmailForwardModal(); };
+  ov.innerHTML =
+    '<div class="wh-sheet">' +
+      '<div class="wh-head">' +
+        '<div><h3>✉️ ดึงข้อมูลส่งอีเมลต่องาน</h3><p>ดึงข้อมูลครบทุกช่อง พร้อมส่งผ่าน Outlook หรือส่งตรงจากระบบ</p></div>' +
+        '<button type="button" class="wh-close" onclick="closeEmailForwardModal()">✕</button>' +
+      '</div>' +
+      '<div class="wh-body">' +
+        '<div class="wh-field">' +
+          '<label for="emFwdTo">ถึง (To) — ใส่อีเมลผู้รับ (คั่นหลายคนด้วย ,)</label>' +
+          '<input type="text" id="emFwdTo" placeholder="เช่น helpdesk@pttdigital.com, team@pttdigital.com">' +
+        '</div>' +
+        '<div class="wh-field">' +
+          '<label for="emFwdCc">สำเนา (CC) — ไม่บังคับ</label>' +
+          '<input type="text" id="emFwdCc" placeholder="เช่น supervisor@pttdigital.com">' +
+        '</div>' +
+        '<div class="wh-field">' +
+          '<label for="emFwdSubj">หัวข้ออีเมล (Subject)</label>' +
+          '<input type="text" id="emFwdSubj">' +
+        '</div>' +
+        '<div class="wh-field">' +
+          '<label for="emFwdBody">เนื้อหาอีเมล (ดึงข้อมูลงานมาให้แล้ว แก้ไขเพิ่มเติมได้)</label>' +
+          '<textarea id="emFwdBody" style="min-height:175px;"></textarea>' +
+        '</div>' +
+        '<label id="emFwdEtaRow" class="wh-toggle-row">' +
+          '<span style="font-size:12.5px;">อัปเดตหมายเหตุบนคิวงานอัตโนมัติว่า "ส่งเมลต่องานแล้ว"</span>' +
+          '<input type="checkbox" id="emFwdUpdateEta" checked>' +
+        '</label>' +
+        '<div id="emFwdOut" class="wh-test-out"></div>' +
+        '<div class="em-btns-3">' +
+          '<button type="button" class="em-btn-outlook" onclick="openInMailClient()">📨 เปิดใน Outlook / แอปเมล</button>' +
+          '<button type="button" id="btnEmFwdSend" class="em-btn-send" onclick="sendForwardEmailDirect()">🚀 ส่งทันทีผ่านระบบ</button>' +
+          '<button type="button" class="em-btn-copy" onclick="copyForwardEmailText()">📋 คัดลอกหัวข้อ + เนื้อหา (วางใน Teams / เมลเว็บ)</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(ov);
+}
+
+function closeEmailForwardModal() {
+  const el = document.getElementById('emailForwardModal');
+  if (el) el.classList.remove('show');
+}
+
+function showEmailForwardWithDraft_(opts) {
+  ensureEmailForwardModal_();
+  ACTIVE_EMAIL_TICKET_ID = opts.ticketId || '';
+  const em = (LAST_WEBHOOK_CFG && LAST_WEBHOOK_CFG.email) || {};
+  document.getElementById('emFwdTo').value = em.defaultForwardTo || '';
+  document.getElementById('emFwdCc').value = em.defaultCc || '';
+  document.getElementById('emFwdSubj').value = opts.subject || '';
+  document.getElementById('emFwdBody').value = opts.body || '';
+  const etaRow = document.getElementById('emFwdEtaRow');
+  if (etaRow) etaRow.style.display = ACTIVE_EMAIL_TICKET_ID ? 'flex' : 'none';
+  const out = document.getElementById('emFwdOut');
+  if (out) { out.className = 'wh-test-out'; out.textContent = ''; }
+  document.getElementById('emailForwardModal').classList.add('show');
+}
+
+function openTicketEmailModal(uid) {
+  const t = window.TICKET_CARD_MAP && window.TICKET_CARD_MAP[uid];
+  if (!t) { showToast('ไม่พบข้อมูลคิวงานนี้', 'error'); return; }
+  const urgTag = t.urgency && t.urgency !== 'ปกติ' ? ' [' + t.urgency + ']' : '';
+  const subject = '[PTTLNG IT ต่องาน] ' + t.ticketId + ' — ' + (t.category || 'แจ้งซ่อม') + ' (' + (t.location || '-') + ')' + urgTag;
+  const lines = [
+    'เรียน ทีมงานที่เกี่ยวข้อง,',
+    '',
+    'ขอส่งต่อข้อมูลเคสงาน IT Support PTTLNG เพื่อประสานดำเนินการต่อ ดังนี้ครับ:',
+    '',
+    '• หมายเลขคิว: ' + t.ticketId + (t.linkedNo ? ' (เคส #' + t.linkedNo + ')' : ''),
+    '• วัน-เวลาที่แจ้ง: ' + (t.createdAt || '-'),
+    '• ระดับความเร่งด่วน: ' + (t.urgency || 'ปกติ'),
+    '• ผู้แจ้ง: ' + (t.name || '-') + (t.empId ? ' (รหัสพนักงาน: ' + t.empId + ')' : ''),
+    '• รหัสเครื่อง: ' + (t.device || '-'),
+    '• เบอร์ติดต่อ: ' + (t.contact || '-'),
+    '• สถานที่: ' + (t.location || '-'),
+    '• หมวดปัญหา: ' + (t.category || '-'),
+    '• รายละเอียดอาการ: ' + (t.detail || '-'),
+    t.etaNote ? ('• สถานะ/อัปเดตล่าสุด: ' + t.etaNote) : '',
+    t.solution ? ('• ผลการตรวจสอบเบื้องต้น / วิธีแก้ไข: ' + t.solution) : '',
+    t.photoUrl ? ('• รูปภาพอาการเสีย: ' + t.photoUrl) : '',
+    '',
+    'หมายเหตุเพิ่มเติม:',
+    '- ',
+    '',
+    'ขอบคุณครับ',
+    'ทีม IT Support Onsite PTTLNG'
+  ].filter(function (v) { return v !== ''; });
+  showEmailForwardWithDraft_({ ticketId: t.ticketId, subject: subject, body: lines.join('\n') });
+}
+
+function openCaseEmailModal(uid) {
+  const c = window.CASE_CARD_MAP && window.CASE_CARD_MAP[uid];
+  if (!c) { showToast('ไม่พบข้อมูลเคสนี้', 'error'); return; }
+  const subject = '[PTTLNG IT ต่องาน] เคส #' + (c.no || '-') + ' — ' + (c.caseType || '') + '/' + (c.subType || '') + ' (' + (c.location || '-') + ')';
+  const lines = [
+    'เรียน ทีมงานที่เกี่ยวข้อง,',
+    '',
+    'ขอส่งต่อข้อมูลเคสงาน IT Support PTTLNG จากบันทึกงานรายวัน ดังนี้ครับ:',
+    '',
+    '• เลขที่เคส: #' + (c.no || '-') + ' (วันที่ ' + (c.dateDisplay || '-') + ')',
+    '• สถานะปัจจุบัน: ' + (c.status || '-'),
+    '• ผู้แจ้ง: ' + (c.name || '-') + (c.empId ? ' (รหัสพนักงาน: ' + c.empId + ')' : ''),
+    '• รหัสเครื่อง: ' + (c.device || '-'),
+    '• สถานที่: ' + (c.location || '-'),
+    '• หมวด / ประเภท: ' + (c.caseType || '-') + ' / ' + (c.subType || '-'),
+    '• รายละเอียดปัญหา: ' + (c.detail || '-'),
+    '• วิธีแก้ไข / ผลตรวจสอบเบื้องต้น: ' + (c.solution || '-'),
+    '',
+    'หมายเหตุเพิ่มเติม:',
+    '- ',
+    '',
+    'ขอบคุณครับ',
+    'ทีม IT Support Onsite PTTLNG'
+  ];
+  showEmailForwardWithDraft_({ ticketId: '', subject: subject, body: lines.join('\n') });
+}
+
+function openInMailClient() {
+  const to = document.getElementById('emFwdTo').value.trim();
+  const cc = document.getElementById('emFwdCc').value.trim();
+  const subj = document.getElementById('emFwdSubj').value.trim();
+  const body = document.getElementById('emFwdBody').value;
+  const params = [];
+  if (cc) params.push('cc=' + encodeURIComponent(cc));
+  if (subj) params.push('subject=' + encodeURIComponent(subj));
+  if (body) params.push('body=' + encodeURIComponent(body));
+  const mailtoUrl = 'mailto:' + encodeURIComponent(to).replace(/%2C/gi, ',') + (params.length ? '?' + params.join('&') : '');
+  window.location.href = mailtoUrl;
+  showToast('📨 กำลังเปิดแอปอีเมลพร้อมข้อมูลครบแล้วครับ', 'success');
+}
+
+function sendForwardEmailDirect() {
+  const to = document.getElementById('emFwdTo').value.trim();
+  const cc = document.getElementById('emFwdCc').value.trim();
+  const subj = document.getElementById('emFwdSubj').value.trim();
+  const body = document.getElementById('emFwdBody').value.trim();
+  const updateEta = document.getElementById('emFwdUpdateEta').checked;
+  const out = document.getElementById('emFwdOut');
+  const btn = document.getElementById('btnEmFwdSend');
+
+  if (!to) {
+    out.className = 'wh-test-out show err';
+    out.textContent = '❌ กรุณาระบุอีเมลผู้รับ (To) ก่อนส่งครับ';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'กำลังส่งอีเมล...';
+  out.className = 'wh-test-out';
+
+  apiCall('sendTicketEmail', {
+    to: to,
+    cc: cc,
+    subject: subj,
+    body: body,
+    ticketId: ACTIVE_EMAIL_TICKET_ID,
+    updateEta: updateEta
+  }, ACTIVE_PIN)
+    .then(function (res) {
+      btn.disabled = false;
+      btn.textContent = '🚀 ส่งทันทีผ่านระบบ';
+      if (res && res.appData) applyLoadedData(res.appData, false);
+      out.className = 'wh-test-out show ok';
+      out.textContent = '✅ ' + (res.message || 'ส่งอีเมลเรียบร้อย') + (res.quotaRemaining !== undefined ? ' (โควต้าคงเหลือ ' + res.quotaRemaining + '/วัน)' : '');
+      showToast('✓ ส่งอีเมลต่องานเรียบร้อย', 'success');
+    })
+    .catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = '🚀 ส่งทันทีผ่านระบบ';
+      out.className = 'wh-test-out show err';
+      out.textContent = '❌ ' + (err.message || String(err));
+    });
+}
+
+function copyForwardEmailText() {
+  const subj = document.getElementById('emFwdSubj').value.trim();
+  const body = document.getElementById('emFwdBody').value;
+  const full = 'หัวข้อ: ' + subj + '\n\n' + body;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(full)
+      .then(function () { showToast('📋 คัดลอกหัวข้อและเนื้อหาอีเมลแล้ว', 'success'); })
+      .catch(function () { fallbackCopyText_(full); });
+  } else {
+    fallbackCopyText_(full);
+  }
+}
+
+function fallbackCopyText_(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast('📋 คัดลอกหัวข้อและเนื้อหาอีเมลแล้ว', 'success'); }
+  catch (e) { showToast('คัดลอกไม่สำเร็จ กรุณาเลือกข้อความด้านบนแทน', 'error'); }
+  document.body.removeChild(ta);
 }

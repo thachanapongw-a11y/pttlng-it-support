@@ -71,3 +71,24 @@
 .wh-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;background:#F1F5F9;padding:4px;border-radius:12px}
 .wh-tab{border:none;background:transparent;padding:8px 6px;border-radius:9px;font-family:inherit;font-size:12px;font-weight:800;color:#475569;cursor:pointer;transition:all .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wh-tab.active{background:#fff;color:#0B3B69;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+
+/* Live New-Ticket Alert Banner, Bell Toggle & Email Handoff Modal */
+.btn-mail-q,.btn-mail-case{background:#EFF6FF;color:#0B3B69;border:1.5px solid #93C5FD;border-radius:10px;padding:8px 11px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.btn-mail-q:active,.btn-mail-case:active{background:#DBEAFE}
+.q-mail-row{margin-top:8px;display:flex;gap:8px}
+.q-mail-row .btn-mail-q{width:100%}
+.alert-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.alert-pill.on{background:#ECFDF5;border-color:#6EE7B7;color:#047857}
+.live-alert-bar{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:560px;background:linear-gradient(135deg,#B91C1C,#DC2626);color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 14px 36px rgba(185,28,28,.38);z-index:1300;display:none;align-items:center;justify-content:space-between;gap:10px;animation:whSlide .2s ease-out}
+.live-alert-bar.show{display:flex}
+.live-alert-txt{font-size:13.5px;line-height:1.35;min-width:0}
+.live-alert-txt strong{display:block;font-size:14.5px}
+.live-alert-btns{display:flex;gap:6px;flex-shrink:0}
+.live-alert-btn{background:#fff;color:#B91C1C;border:none;border-radius:9px;padding:7px 10px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.live-alert-x{background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:9px;padding:7px 9px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.em-btns-3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.em-btn-outlook{background:linear-gradient(135deg,#0078D4,#0B5D8C);color:#fff;border:none;border-radius:11px;padding:11px 10px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.em-btn-send{background:linear-gradient(135deg,#059669,#0D9488);color:#fff;border:none;border-radius:11px;padding:11px 10px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.em-btn-copy{grid-column:1 / -1;background:#F1F5F9;color:#0F172A;border:1.5px solid #CBD5E1;border-radius:10px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.em-btn-send:disabled{opacity:.6;cursor:wait}
+.wh-divider{border:none;border-top:1px dashed #CBD5E1;margin:4px 0}
