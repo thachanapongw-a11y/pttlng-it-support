@@ -779,6 +779,17 @@ select {
 .helper-note { font-size: 12px; color: var(--muted); margin-top: 7px; }
 .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
 @media (max-width: 420px) { .grid-2col { grid-template-columns: 1fr; } }
+.grid-2col.grid-1col { grid-template-columns: 1fr; }
+.emp-lookup-msg { font-size: 12.5px; margin-top: 7px; padding: 7px 10px; border-radius: 9px; background: var(--blue-soft); color: var(--navy-900); }
+.emp-lookup-msg.warn { background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; }
+.emp-cands { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.emp-cand {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  text-align: left; padding: 9px 11px; border-radius: 10px; cursor: pointer;
+  border: 1.5px solid #BAE6FD; background: #fff; font: inherit; color: var(--navy-900);
+}
+.emp-cand:hover, .emp-cand:focus-visible { background: var(--blue-soft); border-color: #38BDF8; outline: none; }
+.emp-cand-id { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 
 /* ==================== Sticky Submit Dock ==================== */
 .submit-dock {
@@ -1267,14 +1278,15 @@ select {
         <!-- Employee Input Fields (auto-collapsed when verified + contact present) -->
         <div id="empInputsWrap">
           <div class="row-2" style="margin-top:2px;">
-            <input type="text" id="inpEmpId" inputmode="numeric" placeholder="รหัสพนักงาน (เช่น 560002)" oninput="onEmpIdInput()">
-            <button type="button" class="btn-lookup" onclick="lookupEmployee(false)">ตรวจสอบ</button>
+            <input type="text" id="inpEmpId" autocomplete="off" placeholder="ชื่อ-นามสกุล หรือ รหัสพนักงาน" oninput="onEmpIdInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupEmployee(false);}">
+            <button type="button" class="btn-lookup" onclick="lookupEmployee(false)">ค้นหา</button>
           </div>
-          <div class="grid-2col">
+          <div id="empLookupMsg" class="emp-lookup-msg hidden"></div>
+          <div id="empCandidates" class="emp-cands hidden"></div>
+          <div class="grid-2col grid-1col">
             <input type="tel" id="inpContact" placeholder="เบอร์ติดต่อ / เบอร์ต่อภายใน" oninput="updateProgress()">
-            <input type="text" id="inpCustomName" placeholder="ชื่อผู้แจ้ง (กรณีไม่พบ/เครื่องส่วนกลาง)" oninput="updateProgress()">
           </div>
-          <div class="helper-note">กรอกรหัสพนักงาน ระบบจะดึงชื่อและรหัสเครื่องให้อัตโนมัติ และจำไว้ในมือถือสำหรับครั้งถัดไป</div>
+          <div class="helper-note">พิมพ์ชื่อ (เช่น สมชาย) หรือรหัสพนักงาน (เช่น 560002) ก็ได้ ระบบจะค้นรายชื่อและดึงรหัสเครื่องให้อัตโนมัติ ถ้าไม่พบ ระบบจะใช้ชื่อที่พิมพ์เป็นชื่อผู้แจ้ง</div>
         </div>
       </div>
     </form>
@@ -1402,9 +1414,10 @@ window.addEventListener('DOMContentLoaded', function () {
   if (savedContact) document.getElementById('inpContact').value = savedContact;
   if (savedEmp) {
     document.getElementById('inpEmpId').value = savedEmp;
-    document.getElementById('inpTrackQuery').value = savedEmp;
+    if (looksLikeEmpId(savedEmp)) document.getElementById('inpTrackQuery').value = savedEmp;
     lookupEmployee(true);
-  } else {
+  }
+  if (!savedEmp || !looksLikeEmpId(savedEmp)) {
     const lastT = safeGet(STORAGE_LAST_TICKET);
     if (lastT) document.getElementById('inpTrackQuery').value = lastT;
   }
@@ -1497,7 +1510,7 @@ function toggleQueueDrawer() {
 function updateProgress() {
   const hasDetail = document.getElementById('inpDetail').value.trim().length > 0;
   const hasLoc = document.getElementById('selLocation').value.trim().length > 0;
-  const hasEmp = Boolean(verifiedEmp || document.getElementById('inpEmpId').value.trim() || document.getElementById('inpCustomName').value.trim());
+  const hasEmp = Boolean(verifiedEmp || document.getElementById('inpEmpId').value.trim());
   setStepState('prog1', hasDetail, '1');
   setStepState('prog2', hasLoc, '2');
   setStepState('prog3', hasEmp, '3');
@@ -1583,29 +1596,80 @@ function openAiForCurrentCategory() {
 }
 
 /* ==================== Employee Self-Lookup ==================== */
+function looksLikeEmpId(v) {
+  // Employee IDs: digits or latin letters+digits, no Thai and no spaces
+  return /^[A-Za-z]{0,3}\d{3,}[A-Za-z0-9-]*$/.test(String(v || '').trim());
+}
+function setEmpLookupMsg(text, warn) {
+  const el = document.getElementById('empLookupMsg');
+  el.textContent = text || '';
+  el.classList.toggle('warn', Boolean(warn));
+  el.classList.toggle('hidden', !text);
+}
+function clearEmpCandidates() {
+  const box = document.getElementById('empCandidates');
+  box.innerHTML = '';
+  box.classList.add('hidden');
+}
+function renderEmpCandidates(res) {
+  const box = document.getElementById('empCandidates');
+  const list = res.candidates || [];
+  box.innerHTML = list.map(function (c, i) {
+    return '<button type="button" class="emp-cand" onclick="pickEmpCandidate(' + i + ')">' +
+      '<span>👤 ' + escapeHtml(c.name) + '</span>' +
+      '<span class="emp-cand-id">' + (c.idHint ? 'รหัส ' + escapeHtml(c.idHint) : '') + '</span></button>';
+  }).join('');
+  box.classList.toggle('hidden', !list.length);
+  lastEmpCandidates = list;
+  const more = res.total && res.total > list.length ? ' (แสดง ' + list.length + ' จาก ' + res.total + ' คน พิมพ์เพิ่มเพื่อให้แคบลง)' : '';
+  setEmpLookupMsg('พบชื่อใกล้เคียง ' + (res.total || list.length) + ' คน แตะเลือกชื่อของคุณ' + more, false);
+}
+let lastEmpCandidates = [];
+function pickEmpCandidate(i) {
+  const c = lastEmpCandidates[i];
+  if (!c) return;
+  document.getElementById('inpEmpId').value = c.name;
+  lookupEmployee(false, { pickName: c.name, pickHint: c.idHint || '' });
+}
+
 function onEmpIdInput() {
   const v = document.getElementById('inpEmpId').value.trim();
   clearTimeout(lookupTimer);
+  verifiedEmp = null;
+  selectedDevice = '';
+  document.getElementById('empVerified').classList.remove('show');
+  setEmpLookupMsg('');
+  clearEmpCandidates();
   updateProgress();
-  if (v.length < 5) {
-    verifiedEmp = null;
-    selectedDevice = '';
-    document.getElementById('empVerified').classList.remove('show');
-    return;
-  }
-  if (v.length >= 6) {
-    lookupTimer = setTimeout(function () { lookupEmployee(true); }, 350);
+  if (looksLikeEmpId(v)) {
+    if (v.length >= 6) lookupTimer = setTimeout(function () { lookupEmployee(true); }, 350);
+  } else if (v.length >= 2) {
+    lookupTimer = setTimeout(function () { lookupEmployee(true); }, 550);
   }
 }
 
-function lookupEmployee(silent) {
-  const empId = document.getElementById('inpEmpId').value.trim();
-  if (!empId) {
-    if (!silent) showToast('กรุณากรอกรหัสพนักงานก่อนครับ', 'error');
+function lookupEmployee(silent, pick) {
+  const query = document.getElementById('inpEmpId').value.trim();
+  if (!query) {
+    if (!silent) showToast('กรุณากรอกชื่อ หรือรหัสพนักงานก่อนครับ', 'error');
     return;
   }
-  apiCall('lookupEmployeePublic', { empId: empId })
+  const payload = { query: query, empId: query };
+  if (pick) { payload.pickName = pick.pickName; payload.pickHint = pick.pickHint; }
+  apiCall('lookupEmployeePublic', payload)
     .then(function (res) {
+      // Ignore stale answers when the user kept typing
+      if (document.getElementById('inpEmpId').value.trim() !== query) return;
+      clearEmpCandidates();
+      setEmpLookupMsg('');
+      if (res && !res.found && res.candidates && res.candidates.length) {
+        verifiedEmp = null;
+        selectedDevice = '';
+        document.getElementById('empVerified').classList.remove('show');
+        renderEmpCandidates(res);
+        updateProgress();
+        return;
+      }
       if (res && res.found) {
         verifiedEmp = res;
         selectedDevice = res.devices && res.devices.length ? res.devices[0].device : '';
@@ -1625,7 +1689,8 @@ function lookupEmployee(silent) {
           devEl.innerHTML = '';
         }
         document.getElementById('empVerified').classList.add('show');
-        if (silent && contactVal) {
+        // Collapse inputs cleanly when loaded automatically and contact is already saved
+        if (silent && contactVal && !pick && query === safeGet(STORAGE_EMP)) {
           empEditOpen = false;
           syncEmpInputsVisibility();
         }
@@ -1637,7 +1702,11 @@ function lookupEmployee(silent) {
         empEditOpen = true;
         syncEmpInputsVisibility();
         updateProgress();
-        if (!silent) showToast('ไม่พบรหัสพนักงานนี้ สามารถกรอกชื่อผู้แจ้งด้านล่างแทนได้ครับ', 'error');
+        if (looksLikeEmpId(query)) {
+          setEmpLookupMsg('ไม่พบรหัสนี้ในรายชื่อ ลองพิมพ์ชื่อแทน หรือส่งต่อได้เลย (ระบบจะบันทึกรหัสที่กรอกไว้)', true);
+        } else {
+          setEmpLookupMsg('ไม่พบชื่อนี้ในรายชื่อ ส่งต่อได้เลย ระบบจะใช้ "' + query + '" เป็นชื่อผู้แจ้ง', true);
+        }
       }
     })
     .catch(function () {});
@@ -1693,8 +1762,10 @@ function removePhoto() {
 /* ==================== Submit Ticket ==================== */
 function submitTicket(e) {
   e.preventDefault();
-  const empId = document.getElementById('inpEmpId').value.trim();
-  const customName = document.getElementById('inpCustomName').value.trim();
+  const whoQuery = document.getElementById('inpEmpId').value.trim();
+  // One field accepts a name or an employee ID
+  const empId = verifiedEmp ? verifiedEmp.empId : (looksLikeEmpId(whoQuery) ? whoQuery : '');
+  const customName = verifiedEmp ? '' : (looksLikeEmpId(whoQuery) ? '' : whoQuery);
   const contact = document.getElementById('inpContact').value.trim();
   const location = document.getElementById('selLocation').value;
   const extraLocation = document.getElementById('inpExtraLoc').value.trim();
@@ -1714,12 +1785,12 @@ function submitTicket(e) {
   if (!empId && !finalName) {
     empEditOpen = true;
     syncEmpInputsVisibility();
-    showToast('กรุณากรอกรหัสพนักงาน หรือชื่อผู้แจ้งครับ', 'error');
+    showToast('กรุณากรอกชื่อ หรือรหัสพนักงานของผู้แจ้งครับ', 'error');
     document.getElementById('inpEmpId').focus();
     return;
   }
 
-  if (empId) safeSet(STORAGE_EMP, empId);
+  if (empId || whoQuery) safeSet(STORAGE_EMP, empId || whoQuery);
   if (contact) safeSet(STORAGE_CONTACT, contact);
 
   const btn = document.getElementById('btnSubmitTicket');
