@@ -1,0 +1,587 @@
+/* PTTLNG IT Support: คู่มือแก้ปัญหาเบื้องต้นแบบมีภาพประกอบทีละขั้น
+ * ภาพทั้งหมดเป็นภาพจำลองหน้าจอ (SVG) วาดในไฟล์นี้ ไม่ต้องโหลดรูปจากภายนอก
+ * ถ้าต้องการใช้ภาพหน้าจอจริงแทน ให้ใส่ img: 'URL รูป' ในขั้นตอนนั้น ระบบจะแสดงรูปจริงแทนภาพจำลอง
+ */
+(function () {
+  'use strict';
+
+  /* ---------- ชุดวาดภาพจำลอง ---------- */
+  function e(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function T(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 10) + '" fill="' + (o.c || '#0F172A') +
+      '" font-weight="' + (o.w || 400) + '" text-anchor="' + (o.a || 'start') + '">' + e(s) + '</text>';
+  }
+  function R(x, y, w, h, o) {
+    o = o || {};
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (o.r == null ? 6 : o.r) +
+      '" fill="' + (o.f || '#fff') + '"' + (o.s ? ' stroke="' + o.s + '" stroke-width="' + (o.sw || 1) + '"' : '') + '/>';
+  }
+  function C(x, y, r, f, st) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (st ? ' stroke="' + st + '" stroke-width="1.3"' : '') + '/>';
+  }
+  function L(x1, y1, x2, y2, c, w) {
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || '#E2E8F0') + '" stroke-width="' + (w || 1) + '" stroke-linecap="round"/>';
+  }
+  // กรอบแดงไฮไลต์ + เลขลำดับ
+  function HL(x, y, w, h, n) {
+    let s = '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (w + 6) + '" height="' + (h + 6) +
+      '" rx="7" fill="none" stroke="#E11D48" stroke-width="2.6"/>';
+    if (n) {
+      const cx = x - 3, cy = y - 3;
+      s += C(cx, cy, 8, '#E11D48') + T(cx, cy + 3.6, n, { s: 10, c: '#fff', w: 700, a: 'middle' });
+    }
+    return s;
+  }
+  function WIFI(x, y, c) {
+    c = c || '#0F172A';
+    return '<g fill="none" stroke="' + c + '" stroke-width="1.6" stroke-linecap="round">' +
+      '<path d="M' + (x - 7) + ' ' + (y - 5) + 'q7 -6 14 0"/><path d="M' + (x - 4.5) + ' ' + (y - 2.2) + 'q4.5 -3.6 9 0"/></g>' +
+      C(x, y + 0.8, 1.5, c);
+  }
+  function CLOUD(x, y, c) {
+    return '<path d="M' + (x - 7) + ' ' + (y + 4) + 'h13a4 4 0 0 0 0 -8a5.5 5.5 0 0 0 -10.5 -1a4.5 4.5 0 0 0 -2.5 9z" fill="' + (c || '#0EA5E9') + '"/>';
+  }
+  function PWR(x, y, c) {
+    return '<g fill="none" stroke="' + (c || '#334155') + '" stroke-width="1.5" stroke-linecap="round">' +
+      '<path d="M' + (x - 3.4) + ' ' + (y - 3.2) + 'a4.8 4.8 0 1 0 6.8 0"/><path d="M' + x + ' ' + (y - 5.6) + 'v4.6"/></g>';
+  }
+  function TOG(x, y, on, onColor) {
+    return R(x, y, 26, 14, { r: 7, f: on ? (onColor || '#0B5D8C') : '#fff', s: on ? null : '#94A3B8' }) +
+      C(on ? x + 19 : x + 7, y + 7, 4.5, on ? '#fff' : '#94A3B8');
+  }
+  function SVG(inner) {
+    return '<svg viewBox="0 0 360 210" xmlns="http://www.w3.org/2000/svg" role="img" ' +
+      'font-family="IBM Plex Sans Thai, Sarabun, Segoe UI, sans-serif">' + inner + '</svg>';
+  }
+  function PLAIN(c) { return R(0, 0, 360, 210, { f: c || '#F1F5F9', r: 0 }); }
+
+  // เดสก์ท็อป Windows + ทาสก์บาร์ (ไอคอนมุมขวา: OneDrive 282, Wi-Fi 300)
+  function DESK(inner) {
+    return R(0, 0, 360, 210, { f: '#DBEAFE', r: 0 }) +
+      '<path d="M0 150 Q120 110 360 160 V210 H0z" fill="#BFDBFE"/>' +
+      R(0, 188, 360, 22, { f: '#F8FAFC', r: 0 }) + L(0, 188, 360, 188, '#CBD5E1') +
+      R(170, 193, 5, 5, { f: '#0B5D8C', r: 1 }) + R(176, 193, 5, 5, { f: '#0B5D8C', r: 1 }) +
+      R(170, 199, 5, 5, { f: '#0B5D8C', r: 1 }) + R(176, 199, 5, 5, { f: '#0B5D8C', r: 1 }) +
+      CLOUD(282, 199, '#64748B') + WIFI(300, 201, '#334155') +
+      R(311, 195, 11, 7, { f: 'none', s: '#334155', r: 1.5 }) + T(343, 202, '10:30', { s: 8, a: 'middle', c: '#334155' }) +
+      inner;
+  }
+  function WINF(x, y, w, h, title, barColor, titleColor) {
+    return R(x, y, w, h, { f: '#fff', s: '#94A3B8', r: 8 }) +
+      '<path d="M' + x + ' ' + (y + 8) + 'a8 8 0 0 1 8 -8h' + (w - 16) + 'a8 8 0 0 1 8 8v14h-' + w + 'z" fill="' + (barColor || '#F1F5F9') + '"/>' +
+      L(x, y + 22, x + w, y + 22, '#E2E8F0') +
+      T(x + 10, y + 15, title, { s: 9, c: titleColor || '#334155', w: 700 }) +
+      T(x + w - 10, y + 15, '—   ▢   ✕', { s: 8, c: titleColor || '#64748B', a: 'end' });
+  }
+  // โทรศัพท์ (พื้นที่จอ x 117-243)
+  function PHONE(inner, dark) {
+    return PLAIN('#E2E8F0') + R(112, 5, 136, 200, { f: '#0F172A', r: 20 }) +
+      R(117, 10, 126, 190, { f: dark ? '#1E293B' : '#fff', r: 16 }) +
+      T(130, 23, '9:41', { s: 8, w: 700, c: dark ? '#fff' : '#0F172A' }) + R(160, 14, 40, 9, { f: '#0F172A', r: 5 }) +
+      inner;
+  }
+  function BROWSER(tab, url, inner) {
+    return PLAIN('#E2E8F0') + R(10, 10, 340, 190, { f: '#fff', s: '#94A3B8', r: 8 }) +
+      '<path d="M10 18a8 8 0 0 1 8 -8h324a8 8 0 0 1 8 8v14h-340z" fill="#E2E8F0"/>' +
+      R(18, 14, 110, 18, { f: '#fff', r: 5 }) + T(26, 26, tab, { s: 8, c: '#334155' }) +
+      T(18, 50, '←  →', { s: 9, c: '#64748B' }) + T(57, 50, '⟳', { s: 11, c: '#334155', a: 'middle' }) +
+      R(70, 38, 250, 18, { f: '#F1F5F9', r: 9 }) + T(82, 50, '🔒 ' + url, { s: 8.5, c: '#334155' }) +
+      L(10, 62, 350, 62, '#E2E8F0') + inner;
+  }
+
+  /* ---------- ฉากภาพแต่ละขั้น ---------- */
+  function sWinWifiList() {
+    return SVG(DESK(
+      R(168, 22, 184, 160, { f: '#fff', s: '#CBD5E1', r: 10 }) +
+      T(180, 40, 'Wi-Fi', { s: 11, w: 700 }) + TOG(316, 30, true) +
+      R(176, 50, 168, 36, { f: '#EFF8FF', r: 6 }) + WIFI(190, 68) +
+      T(204, 65, 'PTTLNG-WLAN', { s: 10, w: 700 }) + T(204, 78, 'Connected, secured', { s: 8, c: '#047857' }) +
+      WIFI(190, 104, '#64748B') + T(204, 107, 'Guest-WiFi', { s: 10, c: '#334155' }) + T(330, 107, '✕', { s: 11, c: '#E11D48', w: 700, a: 'middle' }) +
+      WIFI(190, 132, '#64748B') + T(204, 135, 'iPhone Hotspot', { s: 10, c: '#334155' }) + T(330, 135, '✕', { s: 11, c: '#E11D48', w: 700, a: 'middle' }) +
+      T(180, 170, 'More Wi-Fi settings', { s: 8, c: '#0B5D8C' }) +
+      HL(292, 192, 16, 14, '1') + HL(176, 50, 168, 36, '2')
+    ));
+  }
+  function sPrinter() {
+    return SVG(PLAIN() +
+      R(100, 40, 160, 22, { f: '#CBD5E1', r: 4 }) +
+      R(70, 56, 220, 110, { f: '#E2E8F0', s: '#94A3B8', r: 12 }) +
+      R(92, 72, 120, 58, { f: '#0F172A', r: 6 }) +
+      T(100, 90, '⚠ กระดาษหมด', { s: 10, c: '#FCD34D', w: 700 }) +
+      T(100, 104, 'Paper Empty: Tray 1', { s: 8, c: '#E2E8F0' }) +
+      T(100, 120, 'งานรอพิมพ์: 3 งาน', { s: 8, c: '#7DD3FC' }) +
+      C(236, 88, 7, '#94A3B8') + C(258, 88, 7, '#94A3B8') +
+      R(228, 106, 40, 14, { f: '#10B981', r: 4 }) + T(248, 116, 'OK', { s: 8, c: '#fff', a: 'middle', w: 700 }) +
+      R(96, 144, 168, 16, { f: '#F8FAFC', s: '#94A3B8', r: 3 }) + T(180, 155, 'ถาดกระดาษ', { s: 8, c: '#64748B', a: 'middle' }) +
+      HL(92, 72, 120, 58, '1') + HL(96, 144, 168, 16, '2') +
+      T(180, 192, 'ภาพจำลองแผงเครื่องพิมพ์ (แต่ละรุ่นต่างกันเล็กน้อย)', { s: 8, c: '#64748B', a: 'middle' })
+    );
+  }
+  function sRestart() {
+    let grid = '';
+    const cols = ['#0EA5E9', '#10B981', '#F59E0B', '#6366F1', '#EF4444', '#0891B2'];
+    for (let i = 0; i < 6; i++) {
+      grid += R(96 + (i % 3) * 34, 70 + Math.floor(i / 3) * 34, 24, 24, { f: cols[i], r: 5 });
+    }
+    return SVG(DESK(
+      R(80, 20, 200, 162, { f: '#fff', s: '#CBD5E1', r: 10 }) +
+      R(92, 30, 176, 16, { f: '#F1F5F9', r: 8 }) + T(102, 41, '🔍 Search', { s: 8, c: '#64748B' }) +
+      T(92, 62, 'Pinned', { s: 9, w: 700 }) + grid +
+      L(80, 150, 280, 150) + C(100, 166, 7, '#94A3B8') + T(112, 169, 'ผู้ใช้', { s: 8 }) + PWR(262, 167) +
+      R(196, 92, 80, 54, { f: '#fff', s: '#94A3B8', r: 6 }) +
+      T(208, 107, 'Sleep', { s: 8.5 }) + T(208, 122, 'Shut down', { s: 8.5 }) +
+      R(199, 128, 74, 15, { f: '#EFF8FF', r: 4 }) + T(208, 139, 'Restart', { s: 8.5, w: 700, c: '#0B5D8C' }) +
+      HL(168, 191, 15, 15, '1') + HL(255, 160, 14, 14, '2') + HL(199, 128, 74, 15, '3')
+    ));
+  }
+  function sQuickSettings(mode) {
+    const tiles = [
+      { l: 'Wi-Fi', on: true, ic: 'wifi' }, { l: 'Bluetooth', on: true, ic: 'ᛒ' }, { l: 'Airplane mode', on: false, ic: '✈' },
+      { l: 'VPN', on: false, ic: '🛡' }, { l: 'Battery saver', on: false, ic: '🔋' }, { l: 'Accessibility', on: false, ic: '♿' }
+    ];
+    let s = R(150, 40, 200, 142, { f: '#fff', s: '#CBD5E1', r: 10 });
+    tiles.forEach(function (t, i) {
+      const x = 160 + (i % 3) * 62, y = 52 + Math.floor(i / 3) * 50;
+      s += R(x, y, 56, 40, { f: t.on ? '#0B5D8C' : '#F1F5F9', s: t.on ? null : '#CBD5E1', r: 6 });
+      s += t.ic === 'wifi' ? WIFI(x + 12, y + 15, '#fff') : T(x + 7, y + 19, t.ic, { s: 11, c: t.on ? '#fff' : '#334155' });
+      s += T(x + 5, y + 34, t.l, { s: 7, c: t.on ? '#fff' : '#334155' });
+    });
+    s += L(162, 160, 336, 160, '#CBD5E1', 3) + L(162, 160, 270, 160, '#0B5D8C', 3) + C(270, 160, 5, '#0B5D8C');
+    s += T(162, 176, '🔋 85%', { s: 8, c: '#334155' });
+    if (mode === 'wifi') s += HL(292, 192, 16, 14, '1') + HL(160, 52, 56, 40, '2');
+    else s += HL(284, 52, 56, 40, '1') + HL(160, 102, 56, 40, '2');
+    return SVG(DESK(s));
+  }
+  function sWinForget() {
+    function row(y, name, hl) {
+      return R(24, y, 312, 30, { f: hl ? '#EFF8FF' : '#F8FAFC', s: '#E2E8F0', r: 6 }) + WIFI(40, y + 17, hl ? '#0F172A' : '#64748B') +
+        T(54, y + 19, name, { s: 10, w: hl ? 700 : 400, c: hl ? '#0F172A' : '#334155' }) +
+        R(272, y + 6, 54, 18, { f: '#fff', s: '#94A3B8', r: 4 }) + T(299, y + 18, 'Forget', { s: 8.5, a: 'middle', w: 600 });
+    }
+    return SVG(PLAIN('#E2E8F0') + WINF(12, 10, 336, 190, 'Settings') +
+      T(24, 50, 'Network & internet  ›  Wi-Fi  ›  Manage known networks', { s: 9.5, w: 700 }) +
+      row(62, 'PTTLNG-WLAN', true) + row(98, 'Guest-WiFi') + row(134, 'Home-WiFi') +
+      HL(272, 68, 54, 18, '1') +
+      T(24, 188, 'จากนั้นเลือก PTTLNG-WLAN ในรายการ Wi-Fi แล้วกด Connect ใหม่', { s: 8.5, c: '#0B5D8C', w: 600 })
+    );
+  }
+  function sLan() {
+    return SVG(PLAIN() +
+      T(30, 40, 'ด้านหลังเครื่อง PC / ข้างโน้ตบุ๊ก', { s: 10, w: 700 }) +
+      R(40, 56, 230, 84, { f: '#334155', r: 10 }) +
+      R(150, 86, 46, 36, { f: '#0F172A', s: '#64748B', r: 3 }) +
+      C(158, 78, 3.5, '#22C55E') + C(188, 78, 3.5, '#F59E0B') +
+      R(194, 92, 42, 24, { f: '#E2E8F0', s: '#94A3B8', r: 3 }) +
+      L(236, 104, 350, 104, '#0EA5E9', 8) +
+      R(64, 90, 24, 10, { f: '#0F172A', r: 1 }) + R(100, 90, 24, 10, { f: '#0F172A', r: 1 }) +
+      HL(146, 72, 54, 52, '1') +
+      T(30, 166, '✓ มีไฟติดหรือกระพริบที่พอร์ต = สายมีสัญญาณ', { s: 9, c: '#047857', w: 600 }) +
+      T(30, 184, '✕ ไฟไม่ติดเลย = ถอดสายแล้วเสียบใหม่ให้แน่นจนมีเสียงคลิก', { s: 9, c: '#B91C1C', w: 600 })
+    );
+  }
+  function sIosWifi() {
+    return SVG(PHONE(
+      T(124, 40, '‹ Settings', { s: 8, c: '#0B5D8C' }) + T(124, 58, 'Wi-Fi', { s: 14, w: 700 }) +
+      R(121, 66, 118, 20, { f: '#F1F5F9', r: 6 }) + T(127, 79, 'Wi-Fi', { s: 9 }) + TOG(208, 69, true, '#22C55E') +
+      R(121, 92, 118, 22, { f: '#F1F5F9', r: 6 }) + T(126, 106, '✓ PTTLNG-WLAN', { s: 8.5, w: 700 }) +
+      C(228, 103, 5.5, 'none', '#0B5D8C') + T(228, 106, 'i', { s: 8, c: '#0B5D8C', w: 700, a: 'middle' }) +
+      T(124, 132, 'MY NETWORKS', { s: 7, c: '#64748B' }) +
+      R(121, 138, 118, 20, { f: '#F1F5F9', r: 6 }) + T(127, 151, 'Guest-WiFi', { s: 8.5, c: '#334155' }) +
+      HL(221, 96, 14, 14, '1')
+    ));
+  }
+  function sIosForget() {
+    return SVG(PHONE(
+      T(124, 40, '‹ Wi-Fi', { s: 8, c: '#0B5D8C' }) + T(124, 58, 'PTTLNG-WLAN', { s: 11, w: 700 }) +
+      R(121, 66, 118, 20, { f: '#F1F5F9', r: 6 }) + T(127, 79, 'Forget This Network', { s: 8.5, c: '#0B5D8C' }) +
+      R(121, 92, 118, 20, { f: '#F1F5F9', r: 6 }) + T(127, 105, 'Auto-Join', { s: 8.5 }) + TOG(208, 95, true, '#22C55E') +
+      R(128, 126, 104, 54, { f: '#F8FAFC', s: '#CBD5E1', r: 8 }) +
+      T(180, 142, 'Forget Wi-Fi Network?', { s: 7.5, a: 'middle', w: 700 }) + L(128, 154, 232, 154, '#CBD5E1') +
+      T(180, 170, 'Forget', { s: 9, c: '#DC2626', a: 'middle', w: 700 }) +
+      HL(121, 66, 118, 20, '1') + HL(150, 159, 60, 15, '2')
+    ));
+  }
+  function sIosAir() {
+    return SVG(PHONE(
+      R(124, 34, 60, 60, { f: '#334155', r: 12 }) +
+      C(140, 50, 9, '#64748B') + T(140, 54, '✈', { s: 10, c: '#fff', a: 'middle' }) +
+      C(168, 50, 9, '#22C55E') + T(168, 54, '📶', { s: 8, c: '#fff', a: 'middle' }) +
+      C(140, 78, 9, '#0EA5E9') + WIFI(140, 80, '#fff') +
+      C(168, 78, 9, '#0EA5E9') + T(168, 82, 'ᛒ', { s: 10, c: '#fff', a: 'middle' }) +
+      R(190, 34, 46, 60, { f: '#334155', r: 12 }) + T(213, 68, '♫', { s: 14, c: '#94A3B8', a: 'middle' }) +
+      T(136, 112, 'Settings › VPN', { s: 8, c: '#CBD5E1' }) +
+      R(124, 122, 112, 22, { f: '#F1F5F9', r: 6 }) + T(130, 136, 'VPN', { s: 9, w: 700 }) +
+      T(232, 136, 'Not Connected', { s: 7.5, c: '#64748B', a: 'end' }) +
+      HL(131, 41, 18, 18, '1') + HL(124, 122, 112, 22, '2'), true
+    ));
+  }
+  function sAndList() {
+    return SVG(PHONE(
+      T(124, 42, '←  Internet', { s: 10, w: 700 }) +
+      R(121, 52, 118, 20, { f: '#F1F5F9', r: 8 }) + T(127, 65, 'Wi-Fi', { s: 9 }) + TOG(208, 55, true) +
+      R(121, 78, 118, 28, { f: '#EFF8FF', r: 8 }) + WIFI(133, 93) +
+      T(144, 90, 'PTTLNG-WLAN', { s: 8.5, w: 700 }) + T(144, 101, 'Connected', { s: 7, c: '#047857' }) +
+      T(229, 97, '⚙', { s: 12, a: 'middle', c: '#0B5D8C' }) +
+      WIFI(133, 122, '#64748B') + T(144, 125, 'Guest-WiFi', { s: 8.5, c: '#334155' }) +
+      WIFI(133, 146, '#64748B') + T(144, 149, 'Home-WiFi', { s: 8.5, c: '#334155' }) +
+      HL(221, 85, 16, 16, '1')
+    ));
+  }
+  function sAndForget() {
+    return SVG(PHONE(
+      T(124, 42, '←  Network details', { s: 9, w: 700 }) +
+      '<g transform="translate(180 72) scale(2.2) translate(-180 -72)">' + WIFI(180, 72, '#0B5D8C') + '</g>' +
+      T(180, 100, 'PTTLNG-WLAN', { s: 10, w: 700, a: 'middle' }) +
+      C(140, 124, 9, '#E0F2FE') + R(137, 121, 6, 7, { f: '#0B5D8C', r: 1 }) + L(135.5, 120, 144.5, 120, '#0B5D8C', 1.4) +
+      T(140, 146, 'Forget', { s: 7.5, a: 'middle', w: 700 }) +
+      C(180, 124, 9, '#E0F2FE') + T(180, 128, '⏻', { s: 9, a: 'middle', c: '#0B5D8C' }) + T(180, 146, 'Disconnect', { s: 7, a: 'middle' }) +
+      C(220, 124, 9, '#E0F2FE') + T(220, 128, '⌗', { s: 9, a: 'middle', c: '#0B5D8C' }) + T(220, 146, 'Share', { s: 7, a: 'middle' }) +
+      T(180, 172, 'แล้วกลับไปเลือก PTTLNG-WLAN ใหม่', { s: 7.5, a: 'middle', c: '#0B5D8C' }) +
+      HL(126, 111, 28, 40, '1')
+    ));
+  }
+  function sAndAir() {
+    const tiles = [['Internet', true], ['Bluetooth', true], ['Airplane mode', false], ['VPN', false], ['Flashlight', false], ['Hotspot', false]];
+    let s = '';
+    tiles.forEach(function (t, i) {
+      const x = 124 + (i % 2) * 60, y = 40 + Math.floor(i / 2) * 32;
+      s += R(x, y, 52, 26, { f: t[1] ? '#0B5D8C' : '#334155', r: 13 }) + T(x + 26, y + 16, t[0], { s: 7, c: '#fff', a: 'middle' });
+    });
+    return SVG(PHONE(s + T(180, 150, 'ปัดจากขอบจอบนลงมา 2 ครั้ง', { s: 7.5, c: '#CBD5E1', a: 'middle' }) +
+      HL(124, 72, 52, 26, '1') + HL(184, 72, 52, 26, '2'), true));
+  }
+  function OD(inner) {
+    return SVG(DESK(
+      R(166, 26, 186, 156, { f: '#fff', s: '#CBD5E1', r: 10 }) +
+      CLOUD(182, 42, '#0EA5E9') + T(194, 46, 'OneDrive', { s: 10, w: 700 }) +
+      T(334, 47, '⚙', { s: 11, a: 'middle', c: '#334155' }) + L(166, 56, 352, 56) + inner
+    ));
+  }
+  function sOdSignin() {
+    return OD(
+      R(174, 64, 170, 48, { f: '#FFFBEB', s: '#FCD34D', r: 6 }) +
+      T(182, 80, '⚠ ต้องลงชื่อเข้าใช้ (Sign in)', { s: 8.5, c: '#B45309', w: 700 }) +
+      R(182, 89, 56, 16, { f: '#0B5D8C', r: 4 }) + T(210, 100, 'Sign in', { s: 8, c: '#fff', a: 'middle', w: 700 }) +
+      R(176, 124, 12, 14, { f: '#10B981', r: 2 }) + T(194, 134, 'รายงานประจำเดือน.xlsx', { s: 8 }) +
+      R(176, 148, 12, 14, { f: '#2563EB', r: 2 }) + T(194, 158, 'บันทึกการประชุม.docx', { s: 8 }) +
+      HL(274, 192, 16, 14, '1') + HL(182, 89, 56, 16, '2')
+    );
+  }
+  function sOdPath() {
+    return OD(
+      R(174, 64, 170, 40, { f: '#FEF2F2', s: '#FCA5A5', r: 6 }) +
+      T(182, 79, '✕ ซิงก์ไม่ได้: Path too long', { s: 8.5, c: '#B91C1C', w: 700 }) +
+      T(182, 94, '...\\โครงการปี2569\\เอกสารประกอบการประชุม\\...', { s: 6.8, c: '#334155' }) +
+      T(176, 122, 'แก้: ย่อชื่อโฟลเดอร์/ไฟล์ให้สั้นลง', { s: 8.5, w: 700, c: '#047857' }) +
+      R(174, 130, 170, 34, { f: '#ECFDF5', s: '#6EE7B7', r: 6 }) +
+      T(182, 144, '✓ ...\\2569\\ประชุม\\รายงาน_Q4.xlsx', { s: 7.5, c: '#047857', w: 600 }) +
+      T(182, 157, 'Up to date', { s: 7, c: '#047857' }) +
+      HL(174, 64, 170, 40, '1')
+    );
+  }
+  function sOdQuit() {
+    return OD(
+      R(240, 60, 106, 66, { f: '#fff', s: '#94A3B8', r: 6 }) +
+      T(250, 76, 'Settings', { s: 8.5 }) + T(250, 94, 'Pause syncing  ›', { s: 8.5 }) +
+      R(244, 102, 98, 18, { f: '#EFF8FF', r: 4 }) + T(250, 114, 'Quit OneDrive', { s: 8.5, w: 700, c: '#0B5D8C' }) +
+      T(176, 150, 'จากนั้นเปิด OneDrive ใหม่', { s: 8.5, c: '#0B5D8C', w: 600 }) +
+      T(176, 164, 'จาก Start Menu', { s: 8.5, c: '#0B5D8C', w: 600 }) +
+      HL(274, 192, 16, 14, '1') + HL(326, 37, 16, 16, '2') + HL(244, 102, 98, 18, '3')
+    );
+  }
+  function essPage(extra) {
+    return R(30, 74, 110, 16, { f: '#fff', r: 0 }) + T(30, 86, 'ข้อมูลเงินเดือน', { s: 11, w: 700 }) +
+      R(30, 98, 90, 22, { f: '#0B5D8C', r: 6 }) + T(75, 113, 'ดูสลิปเงินเดือน', { s: 8.5, c: '#fff', a: 'middle', w: 600 }) +
+      L(30, 134, 150, 134, '#E2E8F0', 6) + L(30, 148, 130, 148, '#E2E8F0', 6) + (extra || '');
+  }
+  function popIcon() {
+    return R(300, 41, 13, 11, { f: 'none', s: '#334155', r: 2 }) + L(298, 55, 315, 39, '#DC2626', 1.6);
+  }
+  function sEssIcon() {
+    return SVG(BROWSER('D-ESS', 'เว็บ D-ESS', popIcon() + essPage(
+      T(30, 172, 'กดปุ่มแล้วไม่มีหน้าต่างเด้งขึ้นมา = Pop-up ถูกบล็อก', { s: 8.5, c: '#B91C1C', w: 600 })
+    ) + HL(297, 39, 20, 16, '1')));
+  }
+  function sEssAllow() {
+    return SVG(BROWSER('D-ESS', 'เว็บ D-ESS', popIcon() + essPage() +
+      R(176, 64, 170, 96, { f: '#fff', s: '#94A3B8', r: 8 }) +
+      T(186, 80, 'Pop-ups blocked:', { s: 9, w: 700 }) +
+      C(191, 97, 4, '#0B5D8C') + T(199, 99, 'Always allow pop-ups and', { s: 7.5 }) + T(199, 109, 'redirects from this site', { s: 7.5 }) +
+      C(191, 125, 4, '#fff', '#64748B') + T(199, 128, 'Continue blocking', { s: 7.5, c: '#475569' }) +
+      R(290, 138, 48, 16, { f: '#0B5D8C', r: 4 }) + T(314, 149, 'Done', { s: 8, c: '#fff', a: 'middle', w: 700 }) +
+      HL(184, 89, 154, 24, '1') + HL(290, 138, 48, 16, '2')
+    ));
+  }
+  function sEssReload() {
+    return SVG(BROWSER('D-ESS', 'เว็บ D-ESS', essPage() +
+      R(170, 72, 168, 112, { f: '#fff', s: '#0B5D8C', sw: 1.5, r: 6 }) +
+      R(170, 72, 168, 16, { f: '#0B5D8C', r: 0 }) + T(178, 84, 'สลิปเงินเดือน (หน้าต่างใหม่)', { s: 7.5, c: '#fff', w: 600 }) +
+      L(182, 102, 320, 102, '#E2E8F0', 6) + L(182, 118, 300, 118, '#E2E8F0', 6) + L(182, 134, 310, 134, '#E2E8F0', 6) +
+      L(182, 150, 270, 150, '#E2E8F0', 6) +
+      HL(50, 41, 14, 14, '1') + HL(30, 98, 90, 22, '2')
+    ));
+  }
+  function OUTLOOK(inner) {
+    const folders = ['Inbox', 'Sent Items', 'Deleted Items', 'Archive'];
+    let f = '';
+    folders.forEach(function (n, i) { f += T(18, 96 + i * 16, n, { s: 8, c: '#334155' }); });
+    let mails = '';
+    for (let i = 0; i < 4; i++) {
+      mails += L(100, 92 + i * 22, 300, 92 + i * 22, '#E2E8F0', 5) + L(100, 100 + i * 22, 250, 100 + i * 22, '#F1F5F9', 4);
+    }
+    return SVG(PLAIN('#E2E8F0') + WINF(10, 10, 340, 190, 'Outlook', '#0B5D8C', '#fff') +
+      T(18, 42, 'File', { s: 8.5, c: '#334155' }) + T(44, 42, 'Home', { s: 8.5, c: '#334155' }) +
+      T(76, 42, 'Send / Receive', { s: 8.5, c: '#0B5D8C', w: 700 }) + L(76, 46, 136, 46, '#0B5D8C', 2) +
+      T(146, 42, 'View', { s: 8.5, c: '#334155' }) +
+      R(11, 50, 338, 24, { f: '#F8FAFC', r: 0 }) +
+      R(20, 53, 60, 18, { f: '#fff', s: '#CBD5E1', r: 4 }) + T(50, 65, 'Send/Receive', { s: 7, a: 'middle' }) +
+      R(150, 53, 70, 18, { f: '#fff', s: '#CBD5E1', r: 4 }) + T(185, 65, 'Work Offline', { s: 8, a: 'middle' }) +
+      L(90, 74, 90, 186, '#E2E8F0') + f + mails +
+      R(11, 186, 338, 13, { f: '#E2E8F0', r: 0 }) + T(18, 195, 'Items: 1,245', { s: 7, c: '#334155' }) +
+      T(342, 195, 'Connected to: Microsoft Exchange', { s: 7, a: 'end', c: '#047857', w: 700 }) + inner);
+  }
+  function sOutStatus() { return OUTLOOK(HL(222, 186, 122, 11, '1') + HL(150, 53, 70, 18, '2')); }
+  function sOutSearch() {
+    return OUTLOOK(
+      R(120, 13, 140, 14, { f: '#fff', r: 7 }) + T(130, 23, '🔍 Search', { s: 7.5, c: '#64748B' }) +
+      R(176, 30, 118, 56, { f: '#fff', s: '#94A3B8', r: 6 }) +
+      T(184, 44, 'Current Folder', { s: 8 }) +
+      R(180, 50, 110, 16, { f: '#EFF8FF', r: 4 }) + T(186, 62, 'All Mailboxes', { s: 8, w: 700, c: '#0B5D8C' }) +
+      T(184, 78, 'All Outlook Items', { s: 8 }) +
+      HL(120, 13, 52, 14, '1') + HL(180, 50, 110, 16, '2') + HL(14, 117, 72, 30, '3')
+    );
+  }
+  function sOutWeb() {
+    let rows = '';
+    for (let i = 0; i < 5; i++) rows += C(80, 84 + i * 22, 6, '#CBD5E1') + L(94, 82 + i * 22, 220, 82 + i * 22, '#E2E8F0', 5) + L(94, 90 + i * 22, 180, 90 + i * 22, '#F1F5F9', 4);
+    return SVG(BROWSER('Outlook', 'outlook.office.com', R(11, 63, 50, 136, { f: '#0B5D8C', r: 0 }) +
+      T(36, 84, '✉', { s: 13, c: '#fff', a: 'middle' }) + T(36, 108, '📅', { s: 11, a: 'middle' }) + rows +
+      R(236, 74, 104, 110, { f: '#F8FAFC', s: '#E2E8F0', r: 6 }) + T(244, 92, 'เข้าด้วยบัญชีบริษัท', { s: 8, w: 700 }) +
+      T(244, 106, 'ถ้าเว็บเห็นอีเมลครบ', { s: 7.5, c: '#334155' }) + T(244, 118, 'แต่โปรแกรมไม่เห็น =', { s: 7.5, c: '#334155' }) +
+      T(244, 130, 'ปัญหาที่ตัวโปรแกรม', { s: 7.5, c: '#334155' }) + T(244, 142, 'แจ้งซ่อมได้เลย', { s: 7.5, c: '#B91C1C', w: 700 }) +
+      HL(70, 38, 250, 18, '1')));
+  }
+  function sDiskC() {
+    return SVG(PLAIN('#E2E8F0') + WINF(12, 10, 336, 190, 'File Explorer › This PC') +
+      T(24, 50, 'Devices and drives', { s: 9.5, w: 700 }) +
+      R(30, 64, 26, 20, { f: '#CBD5E1', r: 3 }) + R(34, 78, 18, 3, { f: '#0EA5E9', r: 1 }) +
+      T(64, 71, 'Local Disk (C:)', { s: 9, w: 700 }) +
+      R(64, 76, 180, 8, { f: '#E2E8F0', r: 4 }) + R(64, 76, 172, 8, { f: '#DC2626', r: 4 }) +
+      T(64, 97, '8.2 GB free of 237 GB', { s: 8, c: '#B91C1C', w: 700 }) +
+      R(30, 116, 26, 20, { f: '#CBD5E1', r: 3 }) + T(64, 123, 'Data (D:)', { s: 9 }) +
+      R(64, 128, 180, 8, { f: '#E2E8F0', r: 4 }) + R(64, 128, 80, 8, { f: '#0B5D8C', r: 4 }) +
+      T(64, 149, '120 GB free of 237 GB', { s: 8, c: '#64748B' }) +
+      HL(26, 60, 222, 42, '1') +
+      T(24, 184, 'เหลือต่ำกว่า 10 GB → ล้าง Recycle Bin และโฟลเดอร์ Downloads', { s: 8.5, c: '#0B5D8C', w: 600 })
+    );
+  }
+  function sPorts() {
+    return SVG(PLAIN() +
+      T(30, 42, 'พอร์ตข้างโน้ตบุ๊ก / หลังเครื่อง PC', { s: 10, w: 700 }) +
+      R(30, 62, 300, 34, { f: '#94A3B8', r: 8 }) +
+      R(66, 73, 26, 11, { f: '#0F172A', r: 1 }) + R(106, 74, 18, 9, { f: '#0F172A', r: 4.5 }) +
+      '<path d="M140 73h32v7l-4 4h-24l-4 -4z" fill="#0F172A"/>' + C(196, 79, 4, '#0F172A') +
+      T(79, 112, 'USB', { s: 8.5, a: 'middle', w: 700 }) + T(115, 112, 'USB-C', { s: 8.5, a: 'middle', w: 700 }) +
+      T(156, 112, 'HDMI', { s: 8.5, a: 'middle', w: 700 }) +
+      HL(60, 68, 118, 20, '1') +
+      T(30, 148, '• เมาส์/คีย์บอร์ดไม่ติด → ย้ายไปเสียบอีกพอร์ต USB', { s: 9 }) +
+      T(30, 166, '• จอไม่ขึ้นภาพ → ถอดสาย HDMI แล้วเสียบใหม่ให้แน่น', { s: 9 }) +
+      T(30, 184, '• ใช้ Dock/Hub อยู่ → ลองเสียบตรงเข้าตัวเครื่อง', { s: 9 })
+    );
+  }
+
+  /* ---------- เนื้อหาคู่มือ ---------- */
+  const GUIDES = {
+    printer: {
+      platforms: [{
+        id: 'win', label: 'Windows', steps: [
+          { svg: sWinWifiList, cap: 'คลิกไอคอน Wi-Fi มุมขวาล่าง (1) ตรวจว่าต่อ <b>PTTLNG-WLAN</b> อยู่ (2) ถ้าต่อ Guest หรือ Hotspot จะสั่งพิมพ์ไม่ได้' },
+          { svg: sPrinter, cap: 'ดูหน้าจอเครื่องพิมพ์ (1) ว่ามีงานคนอื่นค้าง กระดาษติด หรือหมึกหมดไหม ถ้ากระดาษหมดให้เติมที่ถาด (2)' },
+          { svg: sRestart, cap: 'กด Start (1) → ปุ่ม Power (2) → <b>Restart</b> (3) แล้วลองสั่งพิมพ์ใหม่อีกครั้ง' }
+        ]
+      }]
+    },
+    wifi: {
+      platforms: [
+        {
+          id: 'win', label: 'Windows', steps: [
+            { svg: function () { return sQuickSettings('wifi'); }, cap: 'คลิกไอคอน Wi-Fi มุมขวาล่าง (1) → กดปุ่ม Wi-Fi (2) ให้ปิด รอ 5 วินาที แล้วกดเปิดใหม่' },
+            { svg: sWinForget, cap: 'ถ้ายังไม่ได้ ไปที่ Settings → Network & internet → Wi-Fi → Manage known networks → กด <b>Forget</b> ที่ PTTLNG-WLAN (1) แล้วเชื่อมต่อใหม่' },
+            { svg: function () { return sQuickSettings('air'); }, cap: 'ตรวจว่า <b>Airplane mode</b> (1) และ <b>VPN</b> (2) ปิดอยู่ (ปุ่มต้องเป็นสีเทา ไม่ใช่สีน้ำเงิน)' },
+            { svg: sLan, cap: 'ถ้าใช้สาย LAN ให้ดูไฟที่พอร์ต (1) ถ้าไม่ติดให้ถอดแล้วเสียบใหม่ หรือลองเปลี่ยนสาย' }
+          ]
+        },
+        {
+          id: 'ios', label: 'iPhone / iPad', steps: [
+            { svg: sIosWifi, cap: 'เปิด Settings → Wi-Fi → แตะปุ่ม <b>ⓘ</b> ท้ายชื่อ PTTLNG-WLAN (1)' },
+            { svg: sIosForget, cap: 'แตะ <b>Forget This Network</b> (1) → ยืนยัน <b>Forget</b> (2) แล้วกลับไปเลือก PTTLNG-WLAN เชื่อมต่อใหม่' },
+            { svg: sIosAir, cap: 'ปัดเปิด Control Center ตรวจว่า <b>Airplane Mode</b> ปิดอยู่ (1) และใน Settings → VPN ต้องเป็น Not Connected (2)' }
+          ]
+        },
+        {
+          id: 'android', label: 'Android', steps: [
+            { svg: sAndList, cap: 'เปิด Settings → Network & internet → Internet → แตะ <b>⚙</b> ท้ายชื่อ PTTLNG-WLAN (1)' },
+            { svg: sAndForget, cap: 'แตะ <b>Forget</b> (1) แล้วกลับไปเลือก PTTLNG-WLAN เชื่อมต่อใหม่ (ชื่อเมนูอาจต่างกันตามยี่ห้อมือถือ)' },
+            { svg: sAndAir, cap: 'ปัดแผงด่วนลงมา ตรวจว่า <b>Airplane mode</b> (1) และ <b>VPN</b> (2) ปิดอยู่' }
+          ]
+        }
+      ]
+    },
+    onedrive: {
+      platforms: [{
+        id: 'win', label: 'Windows', steps: [
+          { svg: sOdSignin, cap: 'คลิกไอคอนก้อนเมฆ OneDrive มุมขวาล่าง (1) ถ้าขึ้นแถบเหลืองให้กด <b>Sign in</b> (2) แล้วยืนยันตัวตนด้วยบัญชีบริษัท' },
+          { svg: sOdPath, cap: 'ถ้าขึ้น <b>Path too long</b> (1) ให้ย่อชื่อโฟลเดอร์หรือชื่อไฟล์ให้สั้นลง แล้วรอให้ซิงก์ใหม่' },
+          { svg: sOdQuit, cap: 'คลิกไอคอน OneDrive (1) → ⚙ (2) → <b>Quit OneDrive</b> (3) แล้วเปิด OneDrive ใหม่จาก Start Menu' }
+        ]
+      }]
+    },
+    ess: {
+      platforms: [{
+        id: 'web', label: 'Edge / Chrome', steps: [
+          { svg: sEssIcon, cap: 'สังเกตไอคอน <b>Pop-up blocked</b> ที่ท้ายช่อง URL (1) จะขึ้นหลังจากกดดูสลิปแล้วไม่มีหน้าต่างเด้ง' },
+          { svg: sEssAllow, cap: 'คลิกไอคอนนั้น เลือก <b>Always allow pop-ups and redirects</b> (1) แล้วกด <b>Done</b> (2)' },
+          { svg: sEssReload, cap: 'กดรีเฟรชหน้าเว็บ (1) แล้วกดดูข้อมูลเงินเดือนอีกครั้ง (2) หน้าต่างสลิปจะเปิดขึ้นมา' }
+        ]
+      }]
+    },
+    outlook: {
+      platforms: [{
+        id: 'win', label: 'Outlook (Windows)', steps: [
+          { svg: sOutStatus, cap: 'ดูมุมขวาล่างต้องขึ้น <b>Connected</b> (1) ถ้าขึ้น Working Offline ให้ไปแท็บ Send / Receive แล้วกด <b>Work Offline</b> (2) เพื่อปิด' },
+          { svg: sOutSearch, cap: 'ค้นหาอีเมลไม่เจอ: คลิกช่อง Search (1) เปลี่ยนเป็น <b>All Mailboxes</b> (2) และลองดูในโฟลเดอร์ Deleted Items / Archive (3)' },
+          { svg: sOutWeb, cap: 'ลองเปิดเว็บ <b>outlook.office.com</b> (1) ถ้าเว็บเห็นอีเมลครบแต่โปรแกรมไม่เห็น แปลว่าปัญหาอยู่ที่โปรแกรม แจ้งซ่อมได้เลย' }
+        ]
+      }]
+    },
+    pc: {
+      platforms: [{
+        id: 'win', label: 'Windows', steps: [
+          { svg: sRestart, cap: 'กด Start (1) → Power (2) → <b>Restart</b> (3) ใช้ Restart ไม่ใช่ Shut down เพื่อเคลียร์หน่วยความจำและอัปเดตที่ค้าง' },
+          { svg: sDiskC, cap: 'เปิด File Explorer → This PC ดูไดรฟ์ <b>C:</b> (1) ถ้าแถบเป็นสีแดงหรือเหลือต่ำกว่า 10 GB ให้ล้าง Recycle Bin และ Downloads' },
+          { svg: sPorts, cap: 'อุปกรณ์ต่อพ่วงไม่ติด ให้ลองย้ายพอร์ต USB / HDMI (1) หรือเสียบตรงเข้าตัวเครื่องแทน Dock' }
+        ]
+      }]
+    }
+  };
+
+  /* ---------- หน้าต่างคู่มือ ---------- */
+  const CSS = [
+    '.gd-bg{position:fixed;inset:0;background:rgba(4,30,51,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:210;display:none;align-items:flex-end;justify-content:center}',
+    '.gd-bg.show{display:flex}',
+    '.gd-card{width:100%;max-width:560px;max-height:94vh;background:#fff;border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 20px 44px -12px rgba(4,30,51,.28);animation:gdUp .22s ease}',
+    '@keyframes gdUp{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}',
+    '@media(min-width:640px){.gd-bg{align-items:center;padding:18px}.gd-card{border-radius:22px}}',
+    '.gd-head{display:flex;gap:10px;align-items:flex-start;padding:16px 18px 10px}',
+    '.gd-ico{flex:0 0 38px;height:38px;border-radius:12px;background:#E0F2FE;display:flex;align-items:center;justify-content:center;font-size:19px}',
+    '.gd-title{font-weight:700;font-size:16px;color:#063552;line-height:1.35}',
+    '.gd-sub{font-size:12px;color:#64748B}',
+    '.gd-x{margin-left:auto;flex:0 0 32px;height:32px;border:none;background:#F1F5F9;border-radius:10px;font-size:15px;cursor:pointer;color:#334155}',
+    '.gd-tabs{display:flex;gap:6px;padding:0 18px 10px;flex-wrap:wrap;border-bottom:1px solid #E2E8F0}',
+    '.gd-tab{padding:6px 13px;border-radius:999px;border:1.5px solid #CBD5E1;background:#fff;color:#063552;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}',
+    '.gd-tab.on{background:#063552;border-color:#063552;color:#fff}',
+    '.gd-body{overflow-y:auto;padding:14px 18px 4px;-webkit-overflow-scrolling:touch}',
+    '.gd-step{border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;margin-bottom:14px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.05)}',
+    '.gd-img{background:#F8FAFC;border-bottom:1px solid #E2E8F0}',
+    '.gd-img svg,.gd-img img{display:block;width:100%;height:auto}',
+    '.gd-cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;font-size:13.5px;color:#334155;line-height:1.55}',
+    '.gd-num{flex:0 0 24px;height:24px;border-radius:50%;background:#0B5D8C;color:#fff;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}',
+    '.gd-note{font-size:11.5px;color:#64748B;padding:0 2px 10px}',
+    '.gd-foot{padding:10px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid #E2E8F0}',
+    '.gd-cta{width:100%;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#0B5D8C,#063552);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}',
+    '.h-guide{background:linear-gradient(135deg,#0B5D8C,#063552)!important;color:#fff!important;border-color:transparent!important}',
+    '.h-guide:hover{filter:brightness(1.08)}'
+  ].join('\n');
+
+  const ICONS = { printer: '🖨️', wifi: '📶', onedrive: '☁️', ess: '🧾', outlook: '📧', pc: '💻' };
+  let current = { key: '', plat: 0 };
+
+  function ensureModal() {
+    if (document.getElementById('guideModal')) return;
+    const st = document.createElement('style');
+    st.textContent = CSS;
+    document.head.appendChild(st);
+    const m = document.createElement('div');
+    m.id = 'guideModal';
+    m.className = 'gd-bg';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.innerHTML =
+      '<div class="gd-card">' +
+      '<div class="gd-head"><div class="gd-ico" id="gdIco">📖</div><div><div class="gd-title" id="gdTitle"></div>' +
+      '<div class="gd-sub">ทำตามทีละขั้น ดูจุดที่มีกรอบสีแดงในภาพ</div></div>' +
+      '<button type="button" class="gd-x" aria-label="ปิด" onclick="closeHelpGuide()">✕</button></div>' +
+      '<div class="gd-tabs" id="gdTabs"></div>' +
+      '<div class="gd-body" id="gdBody"></div>' +
+      '<div class="gd-foot"><button type="button" class="gd-cta" id="gdCta">🛠️ ลองแล้วยังไม่หาย เปิดใบแจ้งซ่อมหมวดนี้</button></div>' +
+      '</div>';
+    m.addEventListener('click', function (ev) { if (ev.target === m) closeHelpGuide(); });
+    document.body.appendChild(m);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && m.classList.contains('show')) closeHelpGuide();
+    });
+  }
+
+  function defaultPlatform(g) {
+    const ua = navigator.userAgent || '';
+    const want = /iPhone|iPad|iPod/i.test(ua) ? 'ios' : (/Android/i.test(ua) ? 'android' : 'win');
+    const idx = g.platforms.findIndex(function (p) { return p.id === want; });
+    return idx >= 0 ? idx : 0;
+  }
+
+  function render() {
+    const g = GUIDES[current.key];
+    const tabs = document.getElementById('gdTabs');
+    if (g.platforms.length > 1) {
+      tabs.style.display = '';
+      tabs.innerHTML = g.platforms.map(function (p, i) {
+        return '<button type="button" class="gd-tab' + (i === current.plat ? ' on' : '') + '" onclick="openHelpGuide(\'' + current.key + '\',' + i + ')">' + e(p.label) + '</button>';
+      }).join('');
+    } else {
+      tabs.style.display = 'none';
+    }
+    const p = g.platforms[current.plat];
+    const body = document.getElementById('gdBody');
+    body.innerHTML = p.steps.map(function (s, i) {
+      const pic = s.img
+        ? '<img src="' + e(s.img) + '" alt="ขั้นตอนที่ ' + (i + 1) + '" loading="lazy">'
+        : s.svg();
+      return '<div class="gd-step"><div class="gd-img">' + pic + '</div>' +
+        '<div class="gd-cap"><span class="gd-num">' + (i + 1) + '</span><div>' + s.cap + '</div></div></div>';
+    }).join('') +
+      '<div class="gd-note">ภาพประกอบเป็นภาพจำลอง หน้าจอจริงอาจต่างกันเล็กน้อยตามรุ่นและเวอร์ชัน</div>';
+    body.scrollTop = 0;
+  }
+
+  window.HELP_GUIDES = GUIDES;
+  window.hasHelpGuide = function (key) { return !!GUIDES[key]; };
+  window.openHelpGuide = function (key, platIdx) {
+    const g = GUIDES[key];
+    if (!g) return;
+    ensureModal();
+    current.key = key;
+    current.plat = (typeof platIdx === 'number') ? platIdx : defaultPlatform(g);
+    const kb = (typeof HELP_KB !== 'undefined' && HELP_KB[key]) ? HELP_KB[key] : null;
+    document.getElementById('gdIco').textContent = ICONS[key] || '📖';
+    document.getElementById('gdTitle').textContent = kb ? kb.title : 'ขั้นตอนแก้ไขเบื้องต้น';
+    document.getElementById('gdCta').onclick = function () {
+      closeHelpGuide();
+      if (typeof jumpToReportForm === 'function') jumpToReportForm(kb ? kb.cat : '', '');
+    };
+    render();
+    const m = document.getElementById('guideModal');
+    m.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  };
+  window.closeHelpGuide = function () {
+    const m = document.getElementById('guideModal');
+    if (m) m.classList.remove('show');
+    document.body.style.overflow = '';
+  };
+  window.helpGuideButton = function (key) {
+    return GUIDES[key]
+      ? '<button type="button" class="h-cta h-guide" onclick="openHelpGuide(\'' + key + '\')">📖 ดูขั้นตอนแบบมีภาพประกอบ</button>'
+      : '';
+  };
+})();

@@ -1363,6 +1363,7 @@ select {
   </div>
 </div>
 
+<script src="guides.js?v=1"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyjrk8MeOVboSfmlTJWA5_t-xPjdL8IWxE8xwtaPWNXOYZ97Ds1595RNcnNzRcEKmY/exec';
 const STORAGE_EMP = 'pttlng_portal_emp_v1';
@@ -2086,7 +2087,7 @@ const HELP_KB = {
     steps: [
       'คลิกไอคอนก้อนเมฆ OneDrive มุมขวาล่าง → ตรวจดูว่าขึ้นให้ <b>Sign in</b> ยืนยันตัวตนใหม่หรือไม่',
       'ถ้าแจ้งเตือน <b>Path ยาวเกิน</b> ให้ย่อชื่อโฟลเดอร์/ชื่อไฟล์ให้สั้นลงแล้วลองซิงก์ใหม่',
-      'คลิกขวาไอคอน OneDrive → <b>Quit OneDrive</b> แล้วเปิดใหม่จาก Start Menu'
+      'คลิกไอคอน OneDrive → ⚙ → <b>Quit OneDrive</b> แล้วเปิดใหม่จาก Start Menu'
     ]
   },
   ess: {
@@ -2178,7 +2179,7 @@ function askHelpTopic(key) {
   addHelpUserMsg(kb.q);
   const list = '<ol class="h-steps">' + kb.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
   addHelpBotMsg(
-    '<strong>' + escapeHtml(kb.title) + '</strong>' + list +
+    '<strong>' + escapeHtml(kb.title) + '</strong>' + list + guideBtn_(key) +
     '<button type="button" class="h-cta" onclick="jumpToReportForm(\'' + escapeJs(kb.cat) + '\', \'\')">🛠️ ลองแล้วยังไม่หาย — เปิดใบแจ้งซ่อมหมวดนี้เลย</button>'
   );
 }
@@ -2285,9 +2286,12 @@ function replyMatchedKb_(key, originalText) {
   const kb = HELP_KB[key];
   const list = '<ol class="h-steps">' + kb.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
   addHelpBotMsg(
-    '<strong>' + escapeHtml(kb.title) + '</strong>' + list +
+    '<strong>' + escapeHtml(kb.title) + '</strong>' + list + guideBtn_(key) +
     '<button type="button" class="h-cta" onclick="jumpToReportForm(\'' + escapeJs(kb.cat) + '\', \'' + escapeJs(originalText) + '\')">🛠️ ยังไม่หาย — นำอาการนี้เปิดใบแจ้งซ่อมเลย</button>'
   );
+}
+function guideBtn_(key) {
+  return (typeof helpGuideButton === 'function') ? helpGuideButton(key) : '';
 }
 
 function jumpToReportForm(catId, prefillText) {
