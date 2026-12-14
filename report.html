@@ -1328,7 +1328,7 @@ select {
         <button type="button" class="h-chip" onclick="askHelpTopic('onedrive')">☁️ OneDrive</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('ess')">🧾 D-ESS ป็อปอัป</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('outlook')">📧 Outlook</button>
-        <button type="button" class="h-chip" onclick="askHelpTopic('pc')">💻 คอมช้า/ค้าง</button>
+        <button type="button" class="h-chip" onclick="askHelpTopic('pc')">💻 คอม/โน้ตบุ๊ก</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('onsite')">🟢 สถานะออนไซต์</button>
       </div>
       <form class="ai-inbar" onsubmit="submitHelpInput(event)">
@@ -1363,7 +1363,7 @@ select {
   </div>
 </div>
 
-<script src="guides.js?v=1"></script>
+<script src="guides.js?v=2"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyjrk8MeOVboSfmlTJWA5_t-xPjdL8IWxE8xwtaPWNXOYZ97Ds1595RNcnNzRcEKmY/exec';
 const STORAGE_EMP = 'pttlng_portal_emp_v1';
@@ -2111,12 +2111,14 @@ const HELP_KB = {
     ]
   },
   pc: {
-    q: '💻 คอมช้า / ค้าง / คีย์บอร์ดมีปัญหา',
+    q: '💻 คอม / โน้ตบุ๊ก ช้า ค้าง หรืออุปกรณ์มีปัญหา',
     cat: 'คอมพิวเตอร์ / โน้ตบุ๊ก',
     title: 'เช็กเบื้องต้นสำหรับคอมพิวเตอร์ / โน้ตบุ๊ก',
     steps: [
       'ลองกด <b>Restart</b> เครื่อง (ไม่ใช้ Shut down) เพื่อเคลียร์หน่วยความจำและอัปเดตค้าง',
+      'โปรแกรมค้าง กด <b>Ctrl + Shift + Esc</b> แล้ว End task โปรแกรมที่ขึ้น Not responding',
       'ตรวจสอบพื้นที่ไดรฟ์ C: หากเหลือต่ำกว่า 10 GB แนะนำลบไฟล์ใน Recycle Bin / Downloads',
+      'โน้ตบุ๊ก: แบตไม่เข้าให้เช็กสายชาร์จ ต่อจอแล้วภาพไม่ขึ้นกด <b>Win + P</b> ทัชแพดไม่ขยับให้เช็ก Settings → Touchpad',
       'หากอุปกรณ์ต่อพ่วง (เมาส์/คีย์บอร์ด/จอ) ไม่ติด ให้ลองเปลี่ยนพอร์ต USB / HDMI'
     ]
   }
@@ -2198,7 +2200,7 @@ function fallbackReply_(q) {
   if (/onedrive|ไดรฟ์|ซิงก์|sync|path/.test(low)) return replyMatchedKb_('onedrive', q);
   if (/ess|เงินเดือน|pop|ป็อป|sap/.test(low)) return replyMatchedKb_('ess', q);
   if (/เมล|outlook|mail/.test(low)) return replyMatchedKb_('outlook', q);
-  if (/ค้าง|ช้า|คีย์บอร์ด|เมาส์|จอ|เปิดไม่ติด|ไดร์ c|คอม/.test(low)) return replyMatchedKb_('pc', q);
+  if (/ค้าง|ช้า|คีย์บอร์ด|เมาส์|จอ|เปิดไม่ติด|ไดร์ c|คอม|โน้ตบุ๊|โน๊ตบุ๊|notebook|laptop|แบต|ชาร์จ|ทัชแพด|touchpad|โปรเจก/.test(low)) return replyMatchedKb_('pc', q);
   addHelpBotMsg(
     'รับทราบอาการครับ กรณีนี้แนะนำให้เปิดใบแจ้งซ่อมเพื่อให้เจ้าหน้าที่ออนไซต์เข้าช่วยตรวจสอบโดยตรงได้เลยครับ' +
     '<button type="button" class="h-cta" onclick="jumpToReportForm(\'\', \'' + escapeJs(q) + '\')">🛠️ นำข้อความนี้ไปเปิดใบแจ้งซ่อมทันที</button>'
