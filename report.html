@@ -790,6 +790,10 @@ select {
 }
 .emp-cand:hover, .emp-cand:focus-visible { background: var(--blue-soft); border-color: #38BDF8; outline: none; }
 .emp-cand-id { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.new-emp { margin-top: 9px; padding: 11px 12px; border-radius: 12px; border: 1.5px dashed #FDBA74; background: #FFFBF5; }
+.new-emp-title { font-weight: 700; font-size: 13.5px; color: #9A3412; }
+.new-emp-sub { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.new-emp .grid-2col { margin-top: 7px; }
 
 /* ==================== Sticky Submit Dock ==================== */
 .submit-dock {
@@ -1283,6 +1287,18 @@ select {
           </div>
           <div id="empLookupMsg" class="emp-lookup-msg hidden"></div>
           <div id="empCandidates" class="emp-cands hidden"></div>
+          <div id="newEmpWrap" class="new-emp hidden">
+            <div class="new-emp-title">🆕 ลงทะเบียนผู้แจ้งใหม่ <span class="new-emp-sub">ระบบจะบันทึกเข้ารายชื่อพนักงาน ครั้งหน้าค้นเจอทันที</span></div>
+            <div class="grid-2col" style="margin-top:6px;">
+              <input type="text" id="inpNewFirst" maxlength="60" placeholder="ชื่อ *" oninput="updateProgress()">
+              <input type="text" id="inpNewLast" maxlength="60" placeholder="นามสกุล *" oninput="updateProgress()">
+            </div>
+            <div class="grid-2col">
+              <input type="text" id="inpNewDevice" maxlength="30" autocapitalize="characters" placeholder="หมายเลขเครื่อง เช่น ITNB640508">
+              <input type="text" id="inpNewEmpId" maxlength="20" inputmode="numeric" placeholder="รหัสพนักงาน (ถ้ามี)">
+            </div>
+            <div class="helper-note" style="margin-top:6px;">หมายเลขเครื่องดูได้ที่สติกเกอร์ใต้โน้ตบุ๊ก/ข้างเครื่อง (ถ้าไม่ทราบเว้นว่างได้)</div>
+          </div>
           <div class="grid-2col grid-1col">
             <input type="tel" id="inpContact" placeholder="เบอร์ติดต่อ / เบอร์ต่อภายใน" oninput="updateProgress()">
           </div>
@@ -1625,6 +1641,36 @@ function renderEmpCandidates(res) {
   setEmpLookupMsg('พบชื่อใกล้เคียง ' + (res.total || list.length) + ' คน แตะเลือกชื่อของคุณ' + more, false);
 }
 let lastEmpCandidates = [];
+
+/* New requester registration (shown only when the lookup finds nobody) */
+function isNewEmpOpen() {
+  return !document.getElementById('newEmpWrap').classList.contains('hidden');
+}
+function hideNewEmpForm() {
+  document.getElementById('newEmpWrap').classList.add('hidden');
+}
+function showNewEmpForm(query) {
+  const f = document.getElementById('inpNewFirst');
+  const l = document.getElementById('inpNewLast');
+  const idEl = document.getElementById('inpNewEmpId');
+  if (looksLikeEmpId(query)) {
+    idEl.value = query;
+  } else {
+    const parts = String(query || '').replace(/^(นางสาว|นาง|นาย|น\.ส\.|คุณ)\s*/, '').trim().split(/\s+/);
+    f.value = parts[0] || '';
+    l.value = parts.slice(1).join(' ');
+  }
+  document.getElementById('newEmpWrap').classList.remove('hidden');
+  updateProgress();
+}
+function readNewEmpForm() {
+  return {
+    firstName: document.getElementById('inpNewFirst').value.trim(),
+    lastName: document.getElementById('inpNewLast').value.trim(),
+    device: document.getElementById('inpNewDevice').value.trim().toUpperCase(),
+    empId: document.getElementById('inpNewEmpId').value.trim()
+  };
+}
 function pickEmpCandidate(i) {
   const c = lastEmpCandidates[i];
   if (!c) return;
@@ -1640,6 +1686,7 @@ function onEmpIdInput() {
   document.getElementById('empVerified').classList.remove('show');
   setEmpLookupMsg('');
   clearEmpCandidates();
+  hideNewEmpForm();
   updateProgress();
   if (looksLikeEmpId(v)) {
     if (v.length >= 6) lookupTimer = setTimeout(function () { lookupEmployee(true); }, 350);
@@ -1677,7 +1724,8 @@ function lookupEmployee(silent, pick) {
         document.getElementById('empAva').textContent = initials;
         document.getElementById('empVName').textContent = res.name;
         const contactVal = document.getElementById('inpContact').value.trim();
-        document.getElementById('empVSub').textContent = 'รหัส ' + res.empId + (contactVal ? ' · ☎️ ' + contactVal : '');
+        document.getElementById('empVSub').textContent = (res.empId ? 'รหัส ' + res.empId : 'ยังไม่มีรหัสพนักงานในระบบ') + (contactVal ? ' · ☎️ ' + contactVal : '');
+        hideNewEmpForm();
         const devEl = document.getElementById('empVDevices');
         if (res.devices && res.devices.length) {
           devEl.innerHTML = res.devices.map(function (d, i) {
@@ -1703,10 +1751,11 @@ function lookupEmployee(silent, pick) {
         syncEmpInputsVisibility();
         updateProgress();
         if (looksLikeEmpId(query)) {
-          setEmpLookupMsg('ไม่พบรหัสนี้ในรายชื่อ ลองพิมพ์ชื่อแทน หรือส่งต่อได้เลย (ระบบจะบันทึกรหัสที่กรอกไว้)', true);
+          setEmpLookupMsg('ไม่พบรหัสนี้ในรายชื่อ กรุณากรอกชื่อ นามสกุล และหมายเลขเครื่องด้านล่าง ระบบจะบันทึกเป็นข้อมูลใหม่ให้', true);
         } else {
-          setEmpLookupMsg('ไม่พบชื่อนี้ในรายชื่อ ส่งต่อได้เลย ระบบจะใช้ "' + query + '" เป็นชื่อผู้แจ้ง', true);
+          setEmpLookupMsg('ไม่พบชื่อนี้ในรายชื่อ กรุณากรอกชื่อ นามสกุล และหมายเลขเครื่องด้านล่าง ระบบจะบันทึกเป็นข้อมูลใหม่ให้', true);
         }
+        showNewEmpForm(query);
       }
     })
     .catch(function () {});
@@ -1764,8 +1813,13 @@ function submitTicket(e) {
   e.preventDefault();
   const whoQuery = document.getElementById('inpEmpId').value.trim();
   // One field accepts a name or an employee ID
-  const empId = verifiedEmp ? verifiedEmp.empId : (looksLikeEmpId(whoQuery) ? whoQuery : '');
-  const customName = verifiedEmp ? '' : (looksLikeEmpId(whoQuery) ? '' : whoQuery);
+  const newEmp = (!verifiedEmp && isNewEmpOpen()) ? readNewEmpForm() : null;
+  let empId = verifiedEmp ? verifiedEmp.empId : (looksLikeEmpId(whoQuery) ? whoQuery : '');
+  let customName = verifiedEmp ? '' : (looksLikeEmpId(whoQuery) ? '' : whoQuery);
+  if (newEmp) {
+    empId = newEmp.empId;
+    customName = ('คุณ' + newEmp.firstName.replace(/^(นางสาว|นาง|นาย|น\.ส\.|คุณ)\s*/, '') + ' ' + newEmp.lastName).trim();
+  }
   const contact = document.getElementById('inpContact').value.trim();
   const location = document.getElementById('selLocation').value;
   const extraLocation = document.getElementById('inpExtraLoc').value.trim();
@@ -1789,8 +1843,16 @@ function submitTicket(e) {
     document.getElementById('inpEmpId').focus();
     return;
   }
+  if (newEmp && (!newEmp.firstName || !newEmp.lastName)) {
+    empEditOpen = true;
+    syncEmpInputsVisibility();
+    showToast('ไม่พบชื่อในรายชื่อ กรุณากรอกชื่อและนามสกุลเพื่อลงทะเบียนครับ', 'error');
+    document.getElementById(newEmp.firstName ? 'inpNewLast' : 'inpNewFirst').focus();
+    return;
+  }
 
-  if (empId || whoQuery) safeSet(STORAGE_EMP, empId || whoQuery);
+  if (newEmp) safeSet(STORAGE_EMP, empId || finalName);
+  else if (empId || whoQuery) safeSet(STORAGE_EMP, empId || whoQuery);
   if (contact) safeSet(STORAGE_CONTACT, contact);
 
   const btn = document.getElementById('btnSubmitTicket');
@@ -1800,7 +1862,8 @@ function submitTicket(e) {
   apiCall('submitPublicTicket', {
     empId: empId,
     name: finalName,
-    device: selectedDevice,
+    device: newEmp ? newEmp.device : selectedDevice,
+    newEmployee: newEmp,
     contact: contact,
     location: location,
     extraLocation: extraLocation,
@@ -1813,6 +1876,11 @@ function submitTicket(e) {
     btn.innerHTML = '<span>ส่งใบแจ้งซ่อมและรับบัตรคิว</span><span>→</span>';
     const t = res.ticket;
     lastReceiptTicketId = t.ticketId;
+    if (res.newEmployeeSaved) {
+      showToast('ลงทะเบียนผู้แจ้งใหม่เข้ารายชื่อพนักงานแล้ว ครั้งหน้าค้นเจอทันที', 'success');
+      hideNewEmpForm();
+      document.getElementById('inpEmpId').value = empId || finalName;
+    }
     safeSet(STORAGE_LAST_TICKET, t.ticketId);
     document.getElementById('inpTrackQuery').value = empId || t.ticketId;
     if (res.portalInfo) {
