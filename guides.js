@@ -91,12 +91,13 @@
   }
 
   /* ---------- ฉากภาพแต่ละขั้น ---------- */
-  function sWinWifiList() {
+  function sWinWifiList(ssid) {
+    ssid = (typeof ssid === 'string') ? ssid : 'PTTLNG-WLAN';
     return SVG(DESK(
       R(168, 22, 184, 160, { f: '#fff', s: '#CBD5E1', r: 10 }) +
       T(180, 40, 'Wi-Fi', { s: 11, w: 700 }) + TOG(316, 30, true) +
       R(176, 50, 168, 36, { f: '#EFF8FF', r: 6 }) + WIFI(190, 68) +
-      T(204, 65, 'PTTLNG-WLAN', { s: 10, w: 700 }) + T(204, 78, 'Connected, secured', { s: 8, c: '#047857' }) +
+      T(204, 65, ssid, { s: 10, w: 700 }) + T(204, 78, 'Connected, secured', { s: 8, c: '#047857' }) +
       WIFI(190, 104, '#64748B') + T(204, 107, 'Guest-WiFi', { s: 10, c: '#334155' }) + T(330, 107, '✕', { s: 11, c: '#E11D48', w: 700, a: 'middle' }) +
       WIFI(190, 132, '#64748B') + T(204, 135, 'iPhone Hotspot', { s: 10, c: '#334155' }) + T(330, 135, '✕', { s: 11, c: '#E11D48', w: 700, a: 'middle' }) +
       T(180, 170, 'More Wi-Fi settings', { s: 8, c: '#0B5D8C' }) +
@@ -153,7 +154,8 @@
     else s += HL(284, 52, 56, 40, '1') + HL(160, 102, 56, 40, '2');
     return SVG(DESK(s));
   }
-  function sWinForget() {
+  function sWinForget(ssid) {
+    ssid = (typeof ssid === 'string') ? ssid : 'PTTLNG-WLAN';
     function row(y, name, hl) {
       return R(24, y, 312, 30, { f: hl ? '#EFF8FF' : '#F8FAFC', s: '#E2E8F0', r: 6 }) + WIFI(40, y + 17, hl ? '#0F172A' : '#64748B') +
         T(54, y + 19, name, { s: 10, w: hl ? 700 : 400, c: hl ? '#0F172A' : '#334155' }) +
@@ -161,9 +163,9 @@
     }
     return SVG(PLAIN('#E2E8F0') + WINF(12, 10, 336, 190, 'Settings') +
       T(24, 50, 'Network & internet  ›  Wi-Fi  ›  Manage known networks', { s: 9.5, w: 700 }) +
-      row(62, 'PTTLNG-WLAN', true) + row(98, 'Guest-WiFi') + row(134, 'Home-WiFi') +
+      row(62, ssid, true) + row(98, 'Guest-WiFi') + row(134, 'Home-WiFi') +
       HL(272, 68, 54, 18, '1') +
-      T(24, 188, 'จากนั้นเลือก PTTLNG-WLAN ในรายการ Wi-Fi แล้วกด Connect ใหม่', { s: 8.5, c: '#0B5D8C', w: 600 })
+      T(24, 188, 'จากนั้นเลือก ' + ssid + ' ในรายการ Wi-Fi แล้วกด Connect ใหม่', { s: 8.5, c: '#0B5D8C', w: 600 })
     );
   }
   function sLan() {
@@ -482,12 +484,230 @@
     );
   }
 
+  /* ---------- ไดรฟ์ C เต็ม ---------- */
+  function CHK(x, y, on) {
+    return R(x, y, 11, 11, { f: on ? '#0B5D8C' : '#fff', s: on ? null : '#94A3B8', r: 2 }) +
+      (on ? '<path d="M' + (x + 2.5) + ' ' + (y + 5.8) + 'l2.2 2.2l4 -4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>' : '');
+  }
+  function sStorageTemp() {
+    const rows = [['Temporary files', '2.1 GB', true], ['Recycle Bin', '3.4 GB', true], ['Delivery Optimization Files', '1.2 GB', true], ['Downloads (เช็กก่อนลบ)', '6.8 GB', false]];
+    let s = '';
+    rows.forEach(function (r, i) {
+      const y = 76 + i * 20;
+      s += CHK(28, y - 9, r[2]) + T(46, y, r[0], { s: 8.5, w: r[2] ? 600 : 400, c: i === 3 ? '#B45309' : '#0F172A' }) +
+        T(330, y, r[1], { s: 8, a: 'end', c: '#334155' });
+    });
+    return SVG(PLAIN('#E2E8F0') + WINF(12, 10, 336, 190, 'Settings') +
+      T(24, 50, 'System  ›  Storage  ›  Temporary files', { s: 9.5, w: 700 }) +
+      s + L(24, 144, 336, 144) +
+      R(24, 152, 96, 16, { f: '#0B5D8C', r: 4 }) + T(72, 163, 'Remove files', { s: 8, c: '#fff', a: 'middle', w: 700 }) +
+      T(128, 163, 'รวมที่เลือก 6.7 GB', { s: 8, c: '#047857', w: 600 }) +
+      HL(26, 64, 306, 56, '1') + HL(24, 152, 96, 16, '2') +
+      T(24, 184, 'Downloads มีไฟล์ของเราอยู่ ให้เปิดดูและย้ายไฟล์สำคัญก่อนติ๊ก', { s: 8.5, c: '#B45309', w: 600 })
+    );
+  }
+  function sStorageSense() {
+    return SVG(PLAIN('#E2E8F0') + WINF(12, 10, 336, 190, 'Settings') +
+      T(24, 50, 'System  ›  Storage', { s: 9.5, w: 700 }) +
+      T(24, 70, 'Local Disk (C:)  229 GB used / 237 GB', { s: 8.5, c: '#B91C1C', w: 600 }) +
+      R(24, 76, 312, 8, { f: '#E2E8F0', r: 4 }) + R(24, 76, 300, 8, { f: '#DC2626', r: 4 }) +
+      R(24, 96, 312, 30, { f: '#F8FAFC', s: '#E2E8F0', r: 6 }) +
+      T(36, 109, 'Storage Sense', { s: 9.5, w: 700 }) + T(36, 120, 'ล้างไฟล์ชั่วคราวให้อัตโนมัติ', { s: 7.5, c: '#64748B' }) +
+      T(276, 115, 'On', { s: 8.5, a: 'end' }) + TOG(290, 104, true) +
+      R(24, 132, 312, 26, { f: '#F8FAFC', s: '#E2E8F0', r: 6 }) +
+      T(36, 149, 'Cleanup recommendations', { s: 9, w: 600 }) + T(326, 149, '›', { s: 11, a: 'end', c: '#64748B' }) +
+      HL(286, 101, 34, 20, '1') + HL(24, 132, 312, 26, '2') +
+      T(24, 184, 'เปิดครั้งเดียว Windows จะล้างไฟล์ขยะและถังขยะให้เองเป็นระยะ', { s: 8.5, c: '#0B5D8C', w: 600 })
+    );
+  }
+  function sOdFree() {
+    function file(y, name, ic) {
+      return R(26, y - 9, 12, 12, { f: '#FCD34D', r: 2 }) + T(44, y, name, { s: 8.5 }) + ic;
+    }
+    return SVG(PLAIN('#E2E8F0') + WINF(12, 10, 336, 190, 'File Explorer › OneDrive - PTTLNG') +
+      R(20, 44, 150, 18, { f: '#EFF8FF', r: 4 }) +
+      file(57, 'รูปงานอีเวนต์ 2568', '') + file(81, 'เอกสารโครงการ', '') + file(105, 'วิดีโอประชุม', '') +
+      R(180, 48, 160, 76, { f: '#fff', s: '#94A3B8', r: 6 }) +
+      T(190, 64, 'Open', { s: 8.5 }) + T(190, 82, 'Always keep on this device', { s: 8.5 }) +
+      R(184, 90, 152, 18, { f: '#EFF8FF', r: 4 }) + T(190, 103, 'Free up space', { s: 8.5, w: 700, c: '#0B5D8C' }) +
+      T(190, 119, 'Share', { s: 8.5, c: '#64748B' }) +
+      CLOUD(36, 140, '#0EA5E9') + T(50, 144, '= อยู่บนคลาวด์ ไม่กินพื้นที่ C: (เปิดได้เมื่อต่อเน็ต)', { s: 8, c: '#334155' }) +
+      C(36, 162, 6, '#10B981') + T(50, 165, '= เก็บไว้ในเครื่องด้วย (กินพื้นที่ C:)', { s: 8, c: '#334155' }) +
+      HL(20, 44, 150, 18, '1') + HL(184, 90, 152, 18, '2') +
+      T(24, 190, 'คลิกขวาโฟลเดอร์ใหญ่ใน OneDrive แล้วเลือก Free up space ไฟล์ไม่หาย', { s: 8, c: '#047857', w: 600 })
+    );
+  }
+
+  /* ---------- ฟอนต์เพี้ยน ---------- */
+  function WORD(inner) {
+    return SVG(PLAIN('#E2E8F0') + WINF(10, 10, 340, 190, 'Word', '#2B579A', '#fff') +
+      T(18, 42, 'File', { s: 8.5, c: '#334155' }) + T(44, 42, 'Home', { s: 8.5, c: '#2B579A', w: 700 }) + L(44, 46, 70, 46, '#2B579A', 2) +
+      T(80, 42, 'Insert', { s: 8.5, c: '#334155' }) + T(114, 42, 'Layout', { s: 8.5, c: '#334155' }) +
+      R(11, 50, 338, 26, { f: '#F8FAFC', r: 0 }) + inner);
+  }
+  function sFontWord() {
+    return WORD(
+      R(18, 54, 110, 18, { f: '#fff', s: '#CBD5E1', r: 3 }) + T(24, 66, 'TH SarabunPSK', { s: 8.5, w: 600 }) + T(122, 66, '▾', { s: 7, a: 'end', c: '#64748B' }) +
+      R(132, 54, 28, 18, { f: '#fff', s: '#CBD5E1', r: 3 }) + T(146, 66, '16', { s: 8.5, a: 'middle' }) +
+      R(60, 84, 240, 102, { f: '#fff', s: '#E2E8F0', r: 2 }) +
+      '<text x="74" y="106" font-size="12" font-family="Courier New, monospace" fill="#0F172A">รายงานประจำเดือน</text>' +
+      '<text x="74" y="124" font-size="9" font-family="Courier New, monospace" fill="#334155">สรุปผลการดำเนินงาน ไตรมาสที่ 4</text>' +
+      T(74, 146, '✕ ตัวอักษรถูกแทนด้วยฟอนต์อื่น สระลอย/ซ้อน', { s: 8, c: '#B91C1C', w: 600 }) +
+      T(74, 162, 'แปลว่าเครื่องนี้ยังไม่มีฟอนต์ที่เอกสารใช้', { s: 8, c: '#334155' }) +
+      HL(18, 54, 110, 18, '1') + HL(70, 92, 160, 38, '2')
+    );
+  }
+  function sFontInstall() {
+    return SVG(DESK(
+      R(22, 34, 48, 58, { f: '#fff', s: '#CBD5E1', r: 4 }) + T(46, 64, 'Aa', { s: 15, a: 'middle', w: 700, c: '#0B5D8C' }) +
+      T(46, 104, 'THSarabunNew.ttf', { s: 7, a: 'middle', c: '#0F172A' }) +
+      R(96, 20, 252, 160, { f: '#fff', s: '#94A3B8', r: 8 }) +
+      '<path d="M96 28a8 8 0 0 1 8 -8h236a8 8 0 0 1 8 8v12h-252z" fill="#F1F5F9"/>' +
+      T(106, 33, 'TH Sarabun New (TrueType)', { s: 8.5, w: 700, c: '#334155' }) +
+      R(106, 46, 40, 16, { f: '#fff', s: '#94A3B8', r: 3 }) + T(126, 57, 'Print', { s: 8, a: 'middle' }) +
+      R(150, 46, 44, 16, { f: '#0B5D8C', r: 3 }) + T(172, 57, 'Install', { s: 8, a: 'middle', c: '#fff', w: 700 }) +
+      L(96, 70, 348, 70) +
+      T(108, 92, 'ก ข ค ง จ ฉ ช ซ  ๑๒๓', { s: 13, c: '#0F172A' }) +
+      T(108, 118, 'สวัสดีครับ ฟอนต์ไทยพร้อมใช้งาน', { s: 11, c: '#0F172A' }) +
+      T(108, 142, 'abcdefghijklmnopqrstuvwxyz 0123456789', { s: 8, c: '#64748B' }) +
+      HL(22, 34, 48, 58, '1') + HL(150, 46, 44, 16, '2') +
+      T(108, 168, 'ติดตั้งเสร็จ ปิด Word แล้วเปิดเอกสารใหม่', { s: 8.5, c: '#047857', w: 600 })
+    ));
+  }
+  function sFontEmbed() {
+    const menu = ['General', 'Display', 'Proofing', 'Save', 'Language', 'Advanced'];
+    let m = '';
+    menu.forEach(function (n, i) {
+      const y = 48 + i * 18;
+      if (n === 'Save') m += R(16, y - 11, 74, 16, { f: '#E0F2FE', r: 3 });
+      m += T(22, y, n, { s: 8.5, w: n === 'Save' ? 700 : 400, c: n === 'Save' ? '#0B5D8C' : '#334155' });
+    });
+    return SVG(PLAIN('#E2E8F0') + WINF(10, 10, 340, 190, 'Word Options') + m + L(96, 32, 96, 198, '#E2E8F0') +
+      T(106, 48, 'Preserve fidelity when sharing this document:', { s: 8, w: 700 }) +
+      CHK(108, 60, true) + T(124, 69, 'Embed fonts in the file', { s: 8.5, w: 600 }) +
+      CHK(122, 80, false) + T(138, 89, 'Embed only the characters used', { s: 8, c: '#64748B' }) +
+      CHK(122, 98, false) + T(138, 107, 'Do not embed common system fonts', { s: 8, c: '#64748B' }) +
+      R(292, 172, 50, 18, { f: '#0B5D8C', r: 4 }) + T(317, 184, 'OK', { s: 8.5, c: '#fff', a: 'middle', w: 700 }) +
+      HL(16, 91, 74, 16, '1') + HL(106, 58, 130, 15, '2') + HL(292, 172, 50, 18, '3') +
+      T(106, 140, 'สำหรับคนส่งไฟล์: ฝังฟอนต์ไปกับเอกสาร', { s: 8.5, c: '#0B5D8C', w: 600 }) +
+      T(106, 154, 'คนรับเปิดแล้วตัวอักษรไม่เพี้ยน', { s: 8.5, c: '#0B5D8C', w: 600 })
+    );
+  }
+
+  /* ---------- PTT-WLAN ---------- */
+  function sWlanLogin() {
+    return SVG(DESK(
+      R(168, 14, 184, 170, { f: '#fff', s: '#CBD5E1', r: 10 }) +
+      T(180, 32, 'Wi-Fi', { s: 11, w: 700 }) + TOG(316, 22, true) +
+      R(176, 40, 168, 120, { f: '#EFF8FF', r: 6 }) + WIFI(190, 58) +
+      T(204, 56, 'PTT-WLAN', { s: 10, w: 700 }) + T(204, 68, 'Secured', { s: 8, c: '#64748B' }) +
+      T(184, 84, 'Enter your user name and password', { s: 7, c: '#334155' }) +
+      R(184, 90, 152, 18, { f: '#fff', s: '#94A3B8', r: 3 }) + T(190, 102, 'pttgrp\\lngรหัสพนักงาน', { s: 8 }) +
+      R(184, 112, 152, 18, { f: '#fff', s: '#94A3B8', r: 3 }) + T(190, 124, '••••••••', { s: 9 }) +
+      R(184, 136, 72, 18, { f: '#0B5D8C', r: 4 }) + T(220, 148, 'OK', { s: 8.5, c: '#fff', a: 'middle', w: 700 }) +
+      R(262, 136, 74, 18, { f: '#fff', s: '#94A3B8', r: 4 }) + T(299, 148, 'Cancel', { s: 8.5, a: 'middle' }) +
+      HL(176, 44, 90, 28, '1') + HL(184, 90, 152, 40, '2') + HL(184, 136, 72, 18, '3') +
+      R(10, 30, 146, 108, { f: '#fff', s: '#CBD5E1', r: 8 }) +
+      T(18, 46, 'พนักงาน', { s: 8.5, w: 700, c: '#0B5D8C' }) +
+      T(18, 60, 'pttgrp\\lngรหัสพนักงาน', { s: 7.5 }) + T(18, 72, 'หรือ peรหัสพนักงาน', { s: 7.5 }) +
+      T(18, 92, 'พนักงานผู้ช่วย', { s: 8.5, w: 700, c: '#0B5D8C' }) +
+      T(18, 106, 'pttgrp\\clngรหัสพนักงาน', { s: 7.5 }) + T(18, 118, 'หรือ olngรหัสพนักงาน', { s: 7.5 }) +
+      T(18, 132, 'รหัสผ่าน = รหัสเข้าเครื่อง', { s: 7.5, c: '#047857', w: 600 })
+    ));
+  }
+  function sIosWlanLogin() {
+    return SVG(PHONE(
+      T(124, 40, 'Enter the password for', { s: 7, c: '#64748B' }) + T(124, 52, '"PTT-WLAN"', { s: 10, w: 700 }) +
+      R(121, 62, 118, 20, { f: '#F1F5F9', r: 6 }) + T(126, 75, 'Username', { s: 7, c: '#64748B' }) + T(166, 75, 'pttgrp\\lng…', { s: 7.5 }) +
+      R(121, 86, 118, 20, { f: '#F1F5F9', r: 6 }) + T(126, 99, 'Password', { s: 7, c: '#64748B' }) + T(166, 99, '••••••••', { s: 8 }) +
+      T(232, 40, 'Join', { s: 8.5, c: '#0B5D8C', w: 700, a: 'end' }) +
+      T(124, 126, 'ใช้ Username / Password', { s: 7.5, c: '#334155' }) + T(124, 138, 'แบบเดียวกับบนคอม', { s: 7.5, c: '#334155' }) +
+      HL(121, 62, 118, 44, '1') + HL(212, 31, 22, 13, '2')
+    ));
+  }
+  function sIosTrust() {
+    return SVG(PHONE(
+      T(124, 40, 'Cancel', { s: 8, c: '#0B5D8C' }) + T(180, 52, 'Certificate', { s: 10, w: 700, a: 'middle' }) +
+      T(232, 40, 'Trust', { s: 8.5, c: '#0B5D8C', w: 700, a: 'end' }) +
+      R(121, 62, 118, 52, { f: '#F1F5F9', r: 6 }) +
+      R(128, 70, 18, 22, { f: '#fff', s: '#94A3B8', r: 2 }) + C(137, 88, 4, '#F59E0B') +
+      T(152, 78, 'เซิร์ฟเวอร์ Wi-Fi', { s: 7.5, w: 700 }) + T(152, 90, 'Not Verified', { s: 7, c: '#B91C1C' }) +
+      T(124, 134, 'ถ้าเชื่อมต่อในบริษัท', { s: 7.5, c: '#334155' }) + T(124, 146, 'และขึ้นหน้านี้ให้กด Trust', { s: 7.5, c: '#334155' }) +
+      HL(210, 31, 24, 13, '1')
+    ));
+  }
+
+  /* ---------- Outlook โปรไฟล์ใหม่ ---------- */
+  function sMailCp() {
+    return SVG(PLAIN('#E2E8F0') + WINF(12, 10, 336, 190, 'Control Panel') +
+      R(206, 36, 132, 18, { f: '#fff', s: '#0B5D8C', r: 4 }) + T(214, 48, '🔍 Mail', { s: 8.5 }) +
+      T(24, 50, 'All Control Panel Items', { s: 9.5, w: 700 }) +
+      R(24, 66, 22, 18, { f: '#0B5D8C', r: 3 }) + T(35, 79, '✉', { s: 10, c: '#fff', a: 'middle' }) +
+      T(54, 79, 'Mail (Microsoft Outlook)', { s: 9, w: 700, c: '#0B5D8C' }) +
+      T(24, 120, 'วิธีเปิด: กดปุ่ม Start พิมพ์ Control Panel', { s: 8.5, c: '#334155' }) +
+      T(24, 136, 'แล้วพิมพ์ Mail ในช่องค้นหามุมขวาบน', { s: 8.5, c: '#334155' }) +
+      T(24, 166, '⚠ ปิด Outlook ให้หมดก่อน (ถ้าค้างให้ End task)', { s: 8.5, c: '#B91C1C', w: 600 }) +
+      HL(206, 36, 132, 18, '1') + HL(24, 66, 160, 18, '2')
+    );
+  }
+  function sMailSetup() {
+    return SVG(PLAIN('#E2E8F0') + WINF(40, 24, 280, 160, 'Mail Setup - Outlook') +
+      T(52, 66, 'Email Accounts', { s: 9, w: 700 }) +
+      R(208, 54, 100, 18, { f: '#fff', s: '#94A3B8', r: 3 }) + T(258, 66, 'Email Accounts...', { s: 7.5, a: 'middle' }) +
+      T(52, 98, 'Data Files', { s: 9, w: 700 }) +
+      R(208, 86, 100, 18, { f: '#fff', s: '#94A3B8', r: 3 }) + T(258, 98, 'Data Files...', { s: 7.5, a: 'middle' }) +
+      T(52, 130, 'Profiles', { s: 9, w: 700 }) +
+      R(208, 118, 100, 18, { f: '#EFF8FF', s: '#0B5D8C', r: 3 }) + T(258, 130, 'Show Profiles...', { s: 7.5, a: 'middle', w: 700, c: '#0B5D8C' }) +
+      HL(208, 118, 100, 18, '1')
+    );
+  }
+  function sMailList(mode) {
+    let s = PLAIN('#E2E8F0') + WINF(30, 10, 300, 190, 'Mail') +
+      T(42, 48, 'The following profiles are set up on this computer:', { s: 7.5 }) +
+      R(42, 56, 190, 56, { f: '#fff', s: '#94A3B8', r: 2 }) +
+      T(48, 70, 'Outlook', { s: 8.5 }) +
+      (mode === 'pick' ? R(43, 77, 188, 14, { f: '#EFF8FF', r: 0 }) + T(48, 88, 'Outlook-New', { s: 8.5, w: 700, c: '#0B5D8C' }) : '');
+    ['Add...', 'Remove', 'Properties', 'Copy...'].forEach(function (b, i) {
+      s += R(242, 56 + i * 20, 76, 16, { f: (mode === 'add' && i === 0) ? '#EFF8FF' : '#fff', s: (mode === 'add' && i === 0) ? '#0B5D8C' : '#94A3B8', r: 3 }) +
+        T(280, 67 + i * 20, b, { s: 7.5, a: 'middle', w: (mode === 'add' && i === 0) ? 700 : 400 });
+    });
+    s += T(42, 136, 'When starting Microsoft Outlook, use this profile:', { s: 7.5 }) +
+      C(48, 150, 4, '#fff', '#64748B') + T(58, 153, 'Prompt for a profile to be used', { s: 7.5 }) +
+      C(48, 166, 4, '#0B5D8C') + T(58, 169, 'Always use this profile', { s: 7.5, w: 600 }) +
+      R(170, 160, 100, 15, { f: '#fff', s: '#94A3B8', r: 2 }) + T(176, 171, mode === 'pick' ? 'Outlook-New' : 'Outlook', { s: 7.5, w: mode === 'pick' ? 700 : 400 }) +
+      T(264, 171, '▾', { s: 7, a: 'end', c: '#64748B' }) +
+      R(280, 180, 44, 16, { f: '#0B5D8C', r: 3 }) + T(302, 191, 'OK', { s: 8, c: '#fff', a: 'middle', w: 700 });
+    if (mode === 'add') {
+      s += '<rect x="30" y="32" width="300" height="168" fill="#0F172A" opacity=".28"/>' +
+        R(242, 56, 76, 16, { f: '#EFF8FF', s: '#0B5D8C', r: 3 }) + T(280, 67, 'Add...', { s: 7.5, a: 'middle', w: 700 }) +
+        R(56, 104, 248, 64, { f: '#fff', s: '#0B5D8C', sw: 1.5, r: 8 }) +
+        T(68, 122, 'New Profile', { s: 8.5, w: 700 }) +
+        T(68, 142, 'Profile Name:', { s: 7.5, w: 700 }) + R(136, 132, 156, 15, { f: '#fff', s: '#94A3B8', r: 2 }) +
+        T(141, 143, 'Outlook-New', { s: 7.5 }) + T(68, 160, 'ตั้งชื่อใหม่ แล้วกด OK', { s: 7.5, c: '#0B5D8C' });
+      s += HL(242, 56, 76, 16, '1') + HL(136, 132, 156, 15, '2');
+    } else {
+      s += HL(44, 162, 228, 15, '1') + HL(280, 180, 44, 16, '2');
+    }
+    return SVG(s);
+  }
+  function sMailAdd() {
+    return SVG(PLAIN('#E2E8F0') + R(60, 16, 240, 178, { f: '#fff', s: '#94A3B8', r: 10 }) +
+      R(170, 30, 20, 20, { f: '#0B5D8C', r: 4 }) + T(180, 44, 'O', { s: 11, c: '#fff', a: 'middle', w: 700 }) +
+      T(180, 66, 'Outlook', { s: 11, w: 700, a: 'middle' }) +
+      R(80, 78, 200, 20, { f: '#fff', s: '#0B5D8C', r: 4 }) + T(88, 92, 'ชื่อ@pttlng.com', { s: 8.5 }) +
+      R(140, 108, 80, 20, { f: '#0B5D8C', r: 4 }) + T(180, 122, 'Connect', { s: 8.5, c: '#fff', a: 'middle', w: 700 }) +
+      T(180, 148, 'ลงชื่อเข้าใช้ด้วยบัญชีบริษัท', { s: 8, a: 'middle', c: '#334155' }) +
+      T(180, 162, 'จนขึ้น Account successfully added → Done', { s: 8, a: 'middle', c: '#047857', w: 600 }) +
+      HL(80, 78, 200, 20, '1') + HL(140, 108, 80, 20, '2')
+    );
+  }
+
   /* ---------- เนื้อหาคู่มือ ---------- */
   const GUIDES = {
     printer: {
       platforms: [{
         id: 'win', label: 'Windows', steps: [
-          { svg: sWinWifiList, cap: 'คลิกไอคอน Wi-Fi มุมขวาล่าง (1) ตรวจว่าต่อ <b>PTTLNG-WLAN</b> อยู่ (2) ถ้าต่อ Guest หรือ Hotspot จะสั่งพิมพ์ไม่ได้' },
+          { svg: function () { return sWinWifiList('PTT-WLAN'); }, cap: 'คลิกไอคอน Wi-Fi มุมขวาล่าง (1) ตรวจว่าต่อ <b>PTT-WLAN</b> หรือ <b>PTT-PE</b> อยู่ (2) ถ้าต่อ Guest หรือ Hotspot จะสั่งพิมพ์ไม่ได้' },
           { svg: sPrinter, cap: 'ดูหน้าจอเครื่องพิมพ์ (1) ว่ามีงานคนอื่นค้าง กระดาษติด หรือหมึกหมดไหม ถ้ากระดาษหมดให้เติมที่ถาด (2)' },
           { svg: sRestart, cap: 'กด Start (1) → ปุ่ม Power (2) → <b>Restart</b> (3) แล้วลองสั่งพิมพ์ใหม่อีกครั้ง' }
         ]
@@ -569,6 +789,52 @@
           ]
         }
       ]
+    },
+    diskc: {
+      platforms: [{
+        id: 'win', label: 'Windows', steps: [
+          { svg: sDiskC, cap: 'เปิด File Explorer → <b>This PC</b> ดูไดรฟ์ C: (1) ถ้าแถบเป็นสีแดงหรือเหลือต่ำกว่า 10 GB เครื่องจะช้า อัปเดตไม่ได้ และ Outlook / OneDrive อาจค้าง' },
+          { svg: sStorageTemp, cap: 'Settings → System → Storage → <b>Temporary files</b> ติ๊ก Temporary files, Recycle Bin, Delivery Optimization (1) แล้วกด <b>Remove files</b> (2) ส่วน Downloads ให้เปิดดูก่อน เพราะมีไฟล์ของเราอยู่' },
+          { svg: sStorageSense, cap: 'เปิด <b>Storage Sense</b> เป็น On (1) Windows จะล้างไฟล์ขยะให้อัตโนมัติ และดู <b>Cleanup recommendations</b> (2) เพื่อหาไฟล์ใหญ่ที่ไม่ได้ใช้' },
+          { svg: sOdFree, cap: 'ไฟล์ใหญ่ที่เก็บใน OneDrive: คลิกขวาโฟลเดอร์ (1) → <b>Free up space</b> (2) ไฟล์ยังอยู่บนคลาวด์ครบ แต่ไม่กินพื้นที่ C: แล้ว' }
+        ]
+      }]
+    },
+    font: {
+      platforms: [{
+        id: 'win', label: 'Word / Windows', steps: [
+          { svg: sFontWord, cap: 'คลิกที่ข้อความที่เพี้ยน แล้วดูชื่อฟอนต์ที่แท็บ Home (1) ถ้าเป็น <b>TH SarabunPSK / TH Sarabun New</b> แต่ตัวอักษรหน้าตาไม่ใช่ (2) แปลว่าเครื่องยังไม่มีฟอนต์นี้' },
+          { svg: sFontInstall, cap: 'ขอไฟล์ฟอนต์ (.ttf) จากเจ้าหน้าที่ IT แล้วดับเบิลคลิกไฟล์ (1) กด <b>Install</b> (2) จากนั้นปิด Word ทั้งหมดแล้วเปิดเอกสารใหม่ ถ้ากด Install ไม่ได้ (ไม่มีสิทธิ์) ให้แจ้งซ่อม' },
+          { svg: sFontEmbed, cap: 'สำหรับคนส่งไฟล์: Word → File → Options → <b>Save</b> (1) ติ๊ก <b>Embed fonts in the file</b> (2) กด OK (3) คนรับเปิดไฟล์แล้วฟอนต์ไม่เพี้ยน หรือส่งเป็น PDF แทน' }
+        ]
+      }]
+    },
+    pttwlan: {
+      platforms: [
+        {
+          id: 'win', label: 'Windows', steps: [
+            { svg: function () { return sWinForget('PTT-WLAN'); }, cap: 'ถ้าเคยต่อแล้วใช้ไม่ได้ หรือเพิ่งเปลี่ยนรหัสผ่าน: Settings → Network & internet → Wi-Fi → Manage known networks → <b>Forget</b> ที่ PTT-WLAN (1)' },
+            { svg: sWlanLogin, cap: 'คลิกไอคอน Wi-Fi เลือก <b>PTT-WLAN</b> (1) ใส่ Username (2) พนักงาน <b>pttgrp\\lngรหัสพนักงาน</b> หรือ <b>peรหัสพนักงาน</b> / พนักงานผู้ช่วย <b>pttgrp\\clngรหัสพนักงาน</b> หรือ <b>olngรหัสพนักงาน</b> Password คือรหัสเข้าเครื่อง แล้วกด OK (3)' }
+          ]
+        },
+        {
+          id: 'ios', label: 'iPhone / iPad', steps: [
+            { svg: sIosWlanLogin, cap: 'Settings → Wi-Fi → เลือก <b>PTT-WLAN</b> ใส่ Username / Password แบบเดียวกับบนคอม (1) แล้วกด <b>Join</b> (2)' },
+            { svg: sIosTrust, cap: 'ถ้าขึ้นหน้า <b>Certificate</b> ขณะอยู่ในบริษัท ให้กด <b>Trust</b> (1) ถ้าต่อไม่ได้ ให้ Forget This Network แล้วลองใหม่' }
+          ]
+        }
+      ]
+    },
+    outprofile: {
+      platforms: [{
+        id: 'win', label: 'Outlook (Windows)', steps: [
+          { svg: sMailCp, cap: 'ปิด Outlook ให้หมดก่อน แล้วเปิด <b>Control Panel</b> พิมพ์ Mail ในช่องค้นหา (1) → เลือก <b>Mail (Microsoft Outlook)</b> (2)' },
+          { svg: sMailSetup, cap: 'กด <b>Show Profiles...</b> (1)' },
+          { svg: function () { return sMailList('add'); }, cap: 'กด <b>Add...</b> (1) ตั้งชื่อโปรไฟล์ใหม่ เช่น Outlook-New (2) แล้วกด OK โปรไฟล์เดิมยังไม่ต้องลบ' },
+          { svg: sMailAdd, cap: 'ใส่อีเมลบริษัท (1) → <b>Connect</b> (2) ลงชื่อเข้าใช้ให้เสร็จ จนขึ้น Account successfully added แล้วกด Done' },
+          { svg: function () { return sMailList('pick'); }, cap: 'เลือก <b>Always use this profile</b> เป็นโปรไฟล์ใหม่ (1) → OK (2) เปิด Outlook รออีเมลโหลดสักครู่ ถ้ามีไฟล์เก็บอีเมลเก่า (.pst) ให้แจ้ง IT ช่วยย้าย' }
+        ]
+      }]
     }
   };
 
@@ -600,7 +866,7 @@
     '.h-guide:hover{filter:brightness(1.08)}'
   ].join('\n');
 
-  const ICONS = { printer: '🖨️', wifi: '📶', onedrive: '☁️', ess: '🧾', outlook: '📧', pc: '💻' };
+  const ICONS = { printer: '🖨️', wifi: '📶', onedrive: '☁️', ess: '🧾', outlook: '📧', pc: '💻', diskc: '🧹', font: '🔤', pttwlan: '📡', outprofile: '🔁' };
   let current = { key: '', plat: 0 };
 
   function ensureModal() {

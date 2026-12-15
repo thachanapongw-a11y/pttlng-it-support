@@ -1329,6 +1329,10 @@ select {
         <button type="button" class="h-chip" onclick="askHelpTopic('ess')">🧾 D-ESS ป็อปอัป</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('outlook')">📧 Outlook</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('pc')">💻 คอม/โน้ตบุ๊ก</button>
+        <button type="button" class="h-chip" onclick="askHelpTopic('diskc')">🧹 ไดรฟ์ C เต็ม</button>
+        <button type="button" class="h-chip" onclick="askHelpTopic('font')">🔤 ฟอนต์เพี้ยน</button>
+        <button type="button" class="h-chip" onclick="askHelpTopic('pttwlan')">📡 ต่อ PTT-WLAN</button>
+        <button type="button" class="h-chip" onclick="askHelpTopic('outprofile')">🔁 Outlook โปรไฟล์ใหม่</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('onsite')">🟢 สถานะออนไซต์</button>
       </div>
       <form class="ai-inbar" onsubmit="submitHelpInput(event)">
@@ -1363,7 +1367,7 @@ select {
   </div>
 </div>
 
-<script src="guides.js?v=2"></script>
+<script src="guides.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyjrk8MeOVboSfmlTJWA5_t-xPjdL8IWxE8xwtaPWNXOYZ97Ds1595RNcnNzRcEKmY/exec';
 const STORAGE_EMP = 'pttlng_portal_emp_v1';
@@ -2065,7 +2069,7 @@ const HELP_KB = {
     cat: 'เครื่องพิมพ์ / สแกนเนอร์',
     title: 'เช็กเบื้องต้นกรณีพิมพ์/สแกนไม่ออก',
     steps: [
-      'ตรวจสอบว่าเชื่อมต่อ Wi-Fi เครือข่ายภายใน <b>PTTLNG-WLAN</b> (ไม่ใช่ Guest / Hotspot)',
+      'ตรวจสอบว่าเชื่อมต่อ Wi-Fi <b>PTT-WLAN</b> หรือ <b>PTT-PE</b> (ไม่ใช่ Guest / Hotspot)',
       'ตรวจดูหน้าจอเครื่องพิมพ์ว่ามีงานของคนอื่นค้างหรือกระดาษ/หมึกหมดหรือไม่',
       'ลองกด Restart เครื่องคอมพิวเตอร์ 1 ครั้ง แล้วสั่งพิมพ์ใหม่'
     ]
@@ -2120,6 +2124,47 @@ const HELP_KB = {
       'ตรวจสอบพื้นที่ไดรฟ์ C: หากเหลือต่ำกว่า 10 GB แนะนำลบไฟล์ใน Recycle Bin / Downloads',
       'โน้ตบุ๊ก: แบตไม่เข้าให้เช็กสายชาร์จ ต่อจอแล้วภาพไม่ขึ้นกด <b>Win + P</b> ทัชแพดไม่ขยับให้เช็ก Settings → Touchpad',
       'หากอุปกรณ์ต่อพ่วง (เมาส์/คีย์บอร์ด/จอ) ไม่ติด ให้ลองเปลี่ยนพอร์ต USB / HDMI'
+    ]
+  },
+  diskc: {
+    q: '🧹 ไดรฟ์ C เต็ม / พื้นที่ไม่พอ',
+    cat: 'คอมพิวเตอร์ / โน้ตบุ๊ก',
+    title: 'ล้างพื้นที่ไดรฟ์ C เมื่อเต็ม',
+    steps: [
+      'เปิด File Explorer → <b>This PC</b> ถ้าไดรฟ์ C: เป็นแถบสีแดงหรือเหลือต่ำกว่า 10 GB ต้องล้างพื้นที่ (เครื่องจะช้าและอัปเดตไม่ได้)',
+      'Settings → System → Storage → <b>Temporary files</b> ติ๊ก Temporary files, Recycle Bin, Delivery Optimization แล้วกด <b>Remove files</b> (Downloads ให้เปิดดูก่อน)',
+      'เปิด <b>Storage Sense</b> เป็น On ให้ Windows ล้างไฟล์ขยะเองอัตโนมัติ',
+      'ไฟล์ใหญ่ใน OneDrive: คลิกขวาโฟลเดอร์ → <b>Free up space</b> ไฟล์ยังอยู่บนคลาวด์ แต่ไม่กินพื้นที่ C:'
+    ]
+  },
+  font: {
+    q: '🔤 ฟอนต์เพี้ยน / ตัวอักษรไทยซ้อน',
+    cat: 'อีเมล / MS 365 / OneDrive',
+    title: 'แก้ฟอนต์ไทยเพี้ยนในเอกสาร',
+    steps: [
+      'คลิกข้อความที่เพี้ยน ดูชื่อฟอนต์ที่แท็บ Home ถ้าเป็น <b>TH SarabunPSK / TH Sarabun New</b> แต่หน้าตาไม่ใช่ แปลว่าเครื่องยังไม่มีฟอนต์นี้',
+      'ขอไฟล์ฟอนต์ (.ttf) จาก IT ดับเบิลคลิกแล้วกด <b>Install</b> จากนั้นปิด Word ทั้งหมดแล้วเปิดใหม่ (กด Install ไม่ได้ให้แจ้งซ่อม)',
+      'คนส่งไฟล์: File → Options → Save → ติ๊ก <b>Embed fonts in the file</b> หรือส่งเป็น PDF แทน'
+    ]
+  },
+  pttwlan: {
+    q: '📡 ต่อ Wi-Fi PTT-WLAN ไม่ได้ / เครื่องใหม่',
+    cat: 'อินเทอร์เน็ต / Wi-Fi',
+    title: 'วิธีเชื่อมต่อ Wi-Fi PTT-WLAN',
+    steps: [
+      'ถ้าเคยต่อแล้วใช้ไม่ได้หรือเพิ่งเปลี่ยนรหัสผ่าน ให้กด <b>Forget</b> ที่ PTT-WLAN ก่อน (Settings → Network & internet → Wi-Fi → Manage known networks)',
+      'เลือก <b>PTT-WLAN</b> → Username พนักงาน: <b>pttgrp\\lngรหัสพนักงาน</b> หรือ <b>peรหัสพนักงาน</b> / พนักงานผู้ช่วย: <b>pttgrp\\clngรหัสพนักงาน</b> หรือ <b>olngรหัสพนักงาน</b>',
+      'Password คือรหัสที่ใช้ล็อกอินเข้าเครื่อง บนมือถือถ้าขึ้นหน้า Certificate ให้กด <b>Trust</b>'
+    ]
+  },
+  outprofile: {
+    q: '🔁 Outlook ค้าง Loading Profile / ถามรหัสซ้ำ',
+    cat: 'อีเมล / MS 365 / OneDrive',
+    title: 'สร้างโปรไฟล์ Outlook ใหม่',
+    steps: [
+      'ปิด Outlook ให้หมด แล้วเปิด <b>Control Panel</b> → ค้นหา Mail → <b>Mail (Microsoft Outlook)</b> → <b>Show Profiles...</b>',
+      'กด <b>Add...</b> ตั้งชื่อโปรไฟล์ใหม่ ใส่อีเมลบริษัท → Connect → ลงชื่อเข้าใช้จนขึ้น Account successfully added',
+      'เลือก <b>Always use this profile</b> เป็นโปรไฟล์ใหม่ → OK แล้วเปิด Outlook รออีเมลโหลดสักครู่ (มีไฟล์ .pst เก่าให้แจ้ง IT ช่วยย้าย)'
     ]
   }
 };
@@ -2195,6 +2240,10 @@ function pushHelpHistory_(role, text) {
 
 function fallbackReply_(q) {
   const low = q.toLowerCase();
+  if (/ฟอนต์|ฟ้อนต์|ฟร้อนต์|font|sarabun|สารบรรณ|สระลอย|ตัวอักษร.*(เพี้ยน|ซ้อน)/.test(low)) return replyMatchedKb_('font', q);
+  if (/(ไดร[์ฟ]*|drive|disk|partition)\s*c\b|\bc\s*:?\s*(เต็ม|is full|full)|พื้นที่.*(เต็ม|ไม่พอ|หมด)|storage|disk full/.test(low)) return replyMatchedKb_('diskc', q);
+  if (/profile|โปรไฟล์|loading|ถามรหัสซ้ำ|ถามพาส/.test(low)) return replyMatchedKb_('outprofile', q);
+  if (/ptt-?\s?wlan|ptt-?pe|pttgrp|ตั้งค่า\s*(wifi|ไวไฟ)|เครื่องใหม่.*(wifi|ไวไฟ)/.test(low)) return replyMatchedKb_('pttwlan', q);
   if (/ปริ้น|พิมพ์|สแกน|print|scan/.test(low)) return replyMatchedKb_('printer', q);
   if (/ไวไฟ|เน็ต|wifi|wlan|lan|vpn|internet/.test(low)) return replyMatchedKb_('wifi', q);
   if (/onedrive|ไดรฟ์|ซิงก์|sync|path/.test(low)) return replyMatchedKb_('onedrive', q);
