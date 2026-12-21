@@ -1332,6 +1332,7 @@ select {
         <button type="button" class="h-chip" onclick="askHelpTopic('diskc')">🧹 ไดรฟ์ C เต็ม</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('font')">🔤 ฟอนต์เพี้ยน</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('pttwlan')">📡 ต่อ PTT-WLAN</button>
+        <button type="button" class="h-chip" onclick="askHelpTopic('lngwlan')">♻️ ลบแล้วต่อ PTTLNG-WLAN ใหม่</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('outprofile')">🔁 Outlook โปรไฟล์ใหม่</button>
         <button type="button" class="h-chip" onclick="askHelpTopic('onsite')">🟢 สถานะออนไซต์</button>
       </div>
@@ -1367,7 +1368,7 @@ select {
   </div>
 </div>
 
-<script src="guides.js?v=3"></script>
+<script src="guides.js?v=4"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyjrk8MeOVboSfmlTJWA5_t-xPjdL8IWxE8xwtaPWNXOYZ97Ds1595RNcnNzRcEKmY/exec';
 const STORAGE_EMP = 'pttlng_portal_emp_v1';
@@ -2157,6 +2158,17 @@ const HELP_KB = {
       'Password คือรหัสที่ใช้ล็อกอินเข้าเครื่อง บนมือถือถ้าขึ้นหน้า Certificate ให้กด <b>Trust</b>'
     ]
   },
+  lngwlan: {
+    q: '♻️ ลบแล้วเชื่อมต่อ Wi-Fi PTTLNG-WLAN ใหม่',
+    cat: 'อินเทอร์เน็ต / Wi-Fi',
+    title: 'ลบแล้วเชื่อมต่อ Wi-Fi PTTLNG-WLAN ใหม่',
+    steps: [
+      'Settings → Network & internet → Wi-Fi → <b>Manage known networks</b> → กด <b>Forget</b> ที่ PTTLNG-WLAN (มือถือ: Settings → Wi-Fi → แตะ ⓘ หรือ ⚙ ท้ายชื่อ → Forget)',
+      'เลือก <b>PTTLNG-WLAN</b> ใหม่ → ติ๊ก Connect automatically → <b>Connect</b>',
+      'Username พนักงาน <b>pttgrp\\lng</b> + รหัสพนักงาน หรือ <b>pe</b> + รหัสพนักงาน / พนักงานผู้ช่วย <b>pttgrp\\clng</b> + รหัสพนักงาน หรือ <b>olng</b> + รหัสพนักงาน',
+      'Password คือรหัสที่ใช้ล็อกอินเข้าเครื่อง ต่อสำเร็จจะขึ้น <b>Connected, secured</b>'
+    ]
+  },
   outprofile: {
     q: '🔁 Outlook ค้าง Loading Profile / ถามรหัสซ้ำ',
     cat: 'อีเมล / MS 365 / OneDrive',
@@ -2243,6 +2255,7 @@ function fallbackReply_(q) {
   if (/ฟอนต์|ฟ้อนต์|ฟร้อนต์|font|sarabun|สารบรรณ|สระลอย|ตัวอักษร.*(เพี้ยน|ซ้อน)/.test(low)) return replyMatchedKb_('font', q);
   if (/(ไดร[์ฟ]*|drive|disk|partition)\s*c\b|\bc\s*:?\s*(เต็ม|is full|full)|พื้นที่.*(เต็ม|ไม่พอ|หมด)|storage|disk full/.test(low)) return replyMatchedKb_('diskc', q);
   if (/profile|โปรไฟล์|loading|ถามรหัสซ้ำ|ถามพาส/.test(low)) return replyMatchedKb_('outprofile', q);
+  if (/pttlng-?\s?wlan|(forget|ลบ|เกาะ|ต่อใหม่).*(wi-?fi|ไวไฟ|wlan)|(wi-?fi|ไวไฟ|wlan).*(forget|ลบ|เกาะ|ต่อใหม่)/.test(low)) return replyMatchedKb_('lngwlan', q);
   if (/ptt-?\s?wlan|ptt-?pe|pttgrp|ตั้งค่า\s*(wifi|ไวไฟ)|เครื่องใหม่.*(wifi|ไวไฟ)/.test(low)) return replyMatchedKb_('pttwlan', q);
   if (/ปริ้น|พิมพ์|สแกน|print|scan/.test(low)) return replyMatchedKb_('printer', q);
   if (/ไวไฟ|เน็ต|wifi|wlan|lan|vpn|internet/.test(low)) return replyMatchedKb_('wifi', q);

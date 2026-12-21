@@ -595,29 +595,32 @@
   }
 
   /* ---------- PTT-WLAN ---------- */
-  function sWlanLogin() {
+  function sWlanLogin(ssid) {
+    const id = (ssid ? ' + ' : '') + 'รหัสพนักงาน';
+    ssid = ssid || 'PTT-WLAN';
     return SVG(DESK(
       R(168, 14, 184, 170, { f: '#fff', s: '#CBD5E1', r: 10 }) +
       T(180, 32, 'Wi-Fi', { s: 11, w: 700 }) + TOG(316, 22, true) +
       R(176, 40, 168, 120, { f: '#EFF8FF', r: 6 }) + WIFI(190, 58) +
-      T(204, 56, 'PTT-WLAN', { s: 10, w: 700 }) + T(204, 68, 'Secured', { s: 8, c: '#64748B' }) +
+      T(204, 56, ssid, { s: 10, w: 700 }) + T(204, 68, 'Secured', { s: 8, c: '#64748B' }) +
       T(184, 84, 'Enter your user name and password', { s: 7, c: '#334155' }) +
-      R(184, 90, 152, 18, { f: '#fff', s: '#94A3B8', r: 3 }) + T(190, 102, 'pttgrp\\lngรหัสพนักงาน', { s: 8 }) +
+      R(184, 90, 152, 18, { f: '#fff', s: '#94A3B8', r: 3 }) + T(190, 102, 'pttgrp\\lng' + id, { s: 8 }) +
       R(184, 112, 152, 18, { f: '#fff', s: '#94A3B8', r: 3 }) + T(190, 124, '••••••••', { s: 9 }) +
       R(184, 136, 72, 18, { f: '#0B5D8C', r: 4 }) + T(220, 148, 'OK', { s: 8.5, c: '#fff', a: 'middle', w: 700 }) +
       R(262, 136, 74, 18, { f: '#fff', s: '#94A3B8', r: 4 }) + T(299, 148, 'Cancel', { s: 8.5, a: 'middle' }) +
-      HL(176, 44, 90, 28, '1') + HL(184, 90, 152, 40, '2') + HL(184, 136, 72, 18, '3') +
+      HL(176, 44, ssid === 'PTT-WLAN' ? 90 : 106, 28, '1') + HL(184, 90, 152, 40, '2') + HL(184, 136, 72, 18, '3') +
       R(10, 30, 146, 108, { f: '#fff', s: '#CBD5E1', r: 8 }) +
       T(18, 46, 'พนักงาน', { s: 8.5, w: 700, c: '#0B5D8C' }) +
-      T(18, 60, 'pttgrp\\lngรหัสพนักงาน', { s: 7.5 }) + T(18, 72, 'หรือ peรหัสพนักงาน', { s: 7.5 }) +
+      T(18, 60, 'pttgrp\\lng' + id, { s: 7.5 }) + T(18, 72, 'หรือ pe' + id, { s: 7.5 }) +
       T(18, 92, 'พนักงานผู้ช่วย', { s: 8.5, w: 700, c: '#0B5D8C' }) +
-      T(18, 106, 'pttgrp\\clngรหัสพนักงาน', { s: 7.5 }) + T(18, 118, 'หรือ olngรหัสพนักงาน', { s: 7.5 }) +
+      T(18, 106, 'pttgrp\\clng' + id, { s: 7.5 }) + T(18, 118, 'หรือ olng' + id, { s: 7.5 }) +
       T(18, 132, 'รหัสผ่าน = รหัสเข้าเครื่อง', { s: 7.5, c: '#047857', w: 600 })
     ));
   }
-  function sIosWlanLogin() {
+  function sIosWlanLogin(ssid) {
+    ssid = ssid || 'PTT-WLAN';
     return SVG(PHONE(
-      T(124, 40, 'Enter the password for', { s: 7, c: '#64748B' }) + T(124, 52, '"PTT-WLAN"', { s: 10, w: 700 }) +
+      T(124, 40, 'Enter the password for', { s: 7, c: '#64748B' }) + T(124, 52, '"' + ssid + '"', { s: 10, w: 700 }) +
       R(121, 62, 118, 20, { f: '#F1F5F9', r: 6 }) + T(126, 75, 'Username', { s: 7, c: '#64748B' }) + T(166, 75, 'pttgrp\\lng…', { s: 7.5 }) +
       R(121, 86, 118, 20, { f: '#F1F5F9', r: 6 }) + T(126, 99, 'Password', { s: 7, c: '#64748B' }) + T(166, 99, '••••••••', { s: 8 }) +
       T(232, 40, 'Join', { s: 8.5, c: '#0B5D8C', w: 700, a: 'end' }) +
@@ -635,6 +638,53 @@
       T(124, 134, 'ถ้าเชื่อมต่อในบริษัท', { s: 7.5, c: '#334155' }) + T(124, 146, 'และขึ้นหน้านี้ให้กด Trust', { s: 7.5, c: '#334155' }) +
       HL(210, 31, 24, 13, '1')
     ));
+  }
+
+  /* ---------- PTTLNG-WLAN: ลบแล้วเชื่อมต่อใหม่ ---------- */
+  function wifiPanel(inner) {
+    return SVG(DESK(R(168, 22, 184, 160, { f: '#fff', s: '#CBD5E1', r: 10 }) +
+      T(180, 40, '←  Wi-Fi', { s: 11, w: 700 }) + TOG(316, 30, true) + inner));
+  }
+  function sLngMore() {
+    return wifiPanel(WIFI(190, 66) + T(204, 69, 'PTTLNG-WLAN', { s: 10, w: 700 }) +
+      WIFI(190, 94, '#64748B') + T(204, 97, 'Guest-WiFi', { s: 10, c: '#334155' }) + L(168, 150, 352, 150) +
+      T(180, 170, 'More Wi-Fi settings', { s: 9.5, c: '#0B5D8C', w: 600 }) +
+      HL(292, 192, 16, 14, '1') + HL(176, 158, 102, 17, '2'));
+  }
+  function sLngKnown() {
+    function row(y, a, b) {
+      return R(24, y, 312, 30, { f: '#F8FAFC', s: '#E2E8F0' }) + T(36, y + 14, a, { s: 9.5, w: 600 }) +
+        T(36, y + 25, b, { s: 7.5, c: '#64748B' }) + T(324, y + 19, '›', { s: 13, a: 'middle', c: '#334155' });
+    }
+    return SVG(PLAIN('#E2E8F0') + WINF(12, 10, 336, 190, 'Settings') +
+      T(24, 50, 'Network & internet  ›  Wi-Fi', { s: 10.5, w: 700 }) +
+      R(24, 60, 312, 26, { f: '#F8FAFC', s: '#E2E8F0' }) + WIFI(40, 75) + T(54, 77, 'Wi-Fi', { s: 9.5, w: 600 }) + TOG(300, 66, true) +
+      row(92, 'Show available networks', 'View all networks in range') +
+      row(128, 'Manage known networks', 'Add, remove, and edit networks') + HL(24, 128, 312, 30, '1'));
+  }
+  function sLngPick() {
+    return wifiPanel(R(176, 50, 168, 92, { f: '#EFF8FF' }) + WIFI(190, 68) +
+      T(204, 65, 'PTTLNG-WLAN', { s: 10, w: 700 }) + T(204, 77, 'Secured', { s: 8, c: '#64748B' }) +
+      R(186, 91, 10, 10, { f: '#0B5D8C', r: 2 }) + T(191, 99.5, '✓', { s: 8.5, c: '#fff', a: 'middle', w: 700 }) +
+      T(202, 100, 'Connect automatically', { s: 8.5 }) +
+      R(258, 118, 78, 17, { f: '#0B5D8C', r: 4 }) + T(297, 130, 'Connect', { s: 8.5, c: '#fff', a: 'middle', w: 700 }) +
+      WIFI(190, 160, '#64748B') + T(204, 163, 'Guest-WiFi', { s: 10, c: '#334155' }) +
+      HL(176, 52, 168, 28, '1') + HL(184, 90, 112, 13, '2') + HL(258, 118, 78, 17, '3'));
+  }
+  function sLngDone() {
+    return wifiPanel(R(176, 48, 168, 66, { f: '#EFF8FF' }) + WIFI(190, 68) +
+      T(204, 61, 'PTTLNG-WLAN', { s: 10, w: 700 }) + T(204, 79, 'Connected, secured', { s: 8.5, c: '#047857', w: 600 }) +
+      R(258, 92, 78, 16, { f: '#fff', s: '#94A3B8', r: 4 }) + T(297, 103, 'Disconnect', { s: 8, a: 'middle' }) +
+      WIFI(190, 128, '#64748B') + T(204, 131, 'Guest-WiFi', { s: 10, c: '#334155' }) + HL(203, 71, 84, 11, '1') +
+      R(14, 50, 140, 64, { f: '#ECFDF5', s: '#10B981', r: 8 }) + T(84, 74, '✓ สำเร็จ', { s: 12, w: 700, c: '#047857', a: 'middle' }) +
+      T(84, 94, 'เปิดเว็บทดสอบได้เลย', { s: 9, c: '#065F46', a: 'middle' }));
+  }
+  function sLngAndLogin() {
+    return SVG(PHONE(T(124, 42, 'PTTLNG-WLAN', { s: 10.5, w: 700 }) +
+      T(130, 57, 'Identity (Username)', { s: 7, c: '#64748B' }) + R(121, 64, 118, 20, { f: '#F1F5F9' }) + T(127, 77, 'pttgrp\\lng…', { s: 8 }) +
+      T(124, 98, 'Password', { s: 7, c: '#64748B' }) + R(121, 102, 118, 20, { f: '#F1F5F9' }) + T(127, 115, '••••••••', { s: 8 }) +
+      R(178, 138, 58, 20, { f: '#0B5D8C', r: 10 }) + T(207, 151, 'Connect', { s: 8, c: '#fff', a: 'middle', w: 700 }) +
+      HL(121, 64, 118, 58, '1') + HL(178, 138, 58, 20, '2')));
   }
 
   /* ---------- Outlook โปรไฟล์ใหม่ ---------- */
@@ -825,6 +875,35 @@
         }
       ]
     },
+    lngwlan: {
+      pdf: 'manual-wifi-pttlng-wlan.pdf',
+      platforms: [
+        {
+          id: 'win', label: 'Windows', steps: [
+            { svg: sLngMore, cap: 'คลิกไอคอน Wi-Fi มุมขวาล่าง (1) กดลูกศร <b>›</b> ข้างปุ่ม Wi-Fi แล้วเลือก <b>More Wi-Fi settings</b> (2)' },
+            { svg: sLngKnown, cap: 'เลือก <b>Manage known networks</b> (1)' },
+            { svg: sWinForget, cap: 'หา <b>PTTLNG-WLAN</b> แล้วกด <b>Forget</b> (1) ถ้าไม่มีปุ่ม Forget ให้แจ้งซ่อม' },
+            { svg: sLngPick, cap: 'คลิกไอคอน Wi-Fi เลือก <b>PTTLNG-WLAN</b> (1) ติ๊ก <b>Connect automatically</b> (2) แล้วกด <b>Connect</b> (3)' },
+            { svg: function () { return sWlanLogin('PTTLNG-WLAN'); }, cap: 'ใส่ Username (2) พนักงาน <b>pttgrp\\lng</b> + รหัสพนักงาน หรือ <b>pe</b> + รหัสพนักงาน / พนักงานผู้ช่วย <b>pttgrp\\clng</b> + รหัสพนักงาน หรือ <b>olng</b> + รหัสพนักงาน Password คือรหัสเข้าเครื่อง แล้วกด <b>OK</b> (3) บางเครื่องล็อกอินให้เอง จะไม่ขึ้นช่องนี้' },
+            { svg: sLngDone, cap: 'ต้องขึ้น <b>Connected, secured</b> (1) ถ้าถาม <b>Continue connecting?</b> ขณะอยู่ในบริษัท ให้กด <b>Connect</b>' }
+          ]
+        },
+        {
+          id: 'ios', label: 'iPhone / iPad', steps: [
+            { svg: sIosWifi, cap: 'เปิด Settings → Wi-Fi → แตะปุ่ม <b>ⓘ</b> ท้ายชื่อ PTTLNG-WLAN (1)' },
+            { svg: sIosForget, cap: 'แตะ <b>Forget This Network</b> (1) → ยืนยัน <b>Forget</b> (2)' },
+            { svg: function () { return sIosWlanLogin('PTTLNG-WLAN'); }, cap: 'เลือก <b>PTTLNG-WLAN</b> ใส่ Username / Password (1) พนักงาน <b>pttgrp\\lng</b> + รหัสพนักงาน หรือ <b>pe</b> + รหัสพนักงาน / พนักงานผู้ช่วย <b>pttgrp\\clng</b> + รหัสพนักงาน หรือ <b>olng</b> + รหัสพนักงาน แล้วกด <b>Join</b> (2) ถ้าขึ้น Certificate ขณะอยู่ในบริษัท ให้กด <b>Trust</b>' }
+          ]
+        },
+        {
+          id: 'android', label: 'Android', steps: [
+            { svg: sAndList, cap: 'เปิด Settings → Network & internet → Internet → แตะ <b>⚙</b> ท้ายชื่อ PTTLNG-WLAN (1)' },
+            { svg: sAndForget, cap: 'แตะ <b>Forget</b> (1) ชื่อเมนูอาจต่างกันตามยี่ห้อมือถือ' },
+            { svg: sLngAndLogin, cap: 'เลือก <b>PTTLNG-WLAN</b> ใส่ Username / Password (1) พนักงาน <b>pttgrp\\lng</b> + รหัสพนักงาน หรือ <b>pe</b> + รหัสพนักงาน / พนักงานผู้ช่วย <b>pttgrp\\clng</b> + รหัสพนักงาน หรือ <b>olng</b> + รหัสพนักงาน แล้วกด <b>Connect</b> (2) ถ้าถาม EAP หรือ CA certificate ให้ติดต่อ IT' }
+          ]
+        }
+      ]
+    },
     outprofile: {
       platforms: [{
         id: 'win', label: 'Outlook (Windows)', steps: [
@@ -860,13 +939,14 @@
     '.gd-cap{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;font-size:13.5px;color:#334155;line-height:1.55}',
     '.gd-num{flex:0 0 24px;height:24px;border-radius:50%;background:#0B5D8C;color:#fff;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}',
     '.gd-note{font-size:11.5px;color:#64748B;padding:0 2px 10px}',
+    '.gd-pdf{display:block;text-align:center;padding:10px;margin-bottom:12px;border:1.5px solid #0B5D8C;border-radius:12px;color:#0B5D8C;font-weight:700;font-size:13.5px;text-decoration:none}',
     '.gd-foot{padding:10px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid #E2E8F0}',
     '.gd-cta{width:100%;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#0B5D8C,#063552);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}',
     '.h-guide{background:linear-gradient(135deg,#0B5D8C,#063552)!important;color:#fff!important;border-color:transparent!important}',
     '.h-guide:hover{filter:brightness(1.08)}'
   ].join('\n');
 
-  const ICONS = { printer: '🖨️', wifi: '📶', onedrive: '☁️', ess: '🧾', outlook: '📧', pc: '💻', diskc: '🧹', font: '🔤', pttwlan: '📡', outprofile: '🔁' };
+  const ICONS = { printer: '🖨️', wifi: '📶', onedrive: '☁️', ess: '🧾', outlook: '📧', pc: '💻', diskc: '🧹', font: '🔤', pttwlan: '📡', lngwlan: '♻️', outprofile: '🔁' };
   let current = { key: '', plat: 0 };
 
   function ensureModal() {
@@ -922,6 +1002,7 @@
       return '<div class="gd-step"><div class="gd-img">' + pic + '</div>' +
         '<div class="gd-cap"><span class="gd-num">' + (i + 1) + '</span><div>' + s.cap + '</div></div></div>';
     }).join('') +
+      (g.pdf ? '<a class="gd-pdf" href="' + e(g.pdf) + '" target="_blank" rel="noopener">📄 เปิดคู่มือฉบับ PDF (พิมพ์ได้ 2 หน้า)</a>' : '') +
       '<div class="gd-note">ภาพประกอบเป็นภาพจำลอง หน้าจอจริงอาจต่างกันเล็กน้อยตามรุ่นและเวอร์ชัน</div>';
     body.scrollTop = 0;
   }
